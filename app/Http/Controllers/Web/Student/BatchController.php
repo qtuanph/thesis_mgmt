@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Http\Controllers\Web\Student;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class BatchController extends Controller
+{
+    /**
+     * Get available batches cho student registration
+     */
+    public function getAvailableBatches()
+    {
+        $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
+                                ->whereHas('semester', function($q) {
+                                    $q->where('end_date', '>=', now());
+                                })
+                                ->where('end_date', '>=', now())
+                                ->orderBy('start_date', 'asc')
+                                ->get();
+
+        return response()->json([
+            'success' => true,
+            'batches' => $availableBatches
+        ]);
+    }
+
+    /**
+     * Check if student can register for batch
+     */
+    public function checkRegistrationEligibility($batchId)
+    {
+        $batch = \App\Models\Batch::with('milestones')->findOrFail($batchId);
+        
+        $registrationMilestone = $batch->milestones()
+                                      ->where('name', 'Chọn đợt làm đồ án')
+                                      ->first();
+
+        $canRegister = $registrationMilestone && now()->lte($registrationMilestone->end_date);
+        
+        return response()->json([
+            'success' => true,
+            'can_register' => $canRegister,
+            'batch' => $batch,
+            'registration_deadline' => $registrationMilestone?->end_date
+        ]);
+    }
+
+    /**
+     * Show all available batches for student (web view)
+     */
+    public function index()
+    {
+        $user = Auth::user();
+        
+        $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
+                                ->whereHas('semester', function($q) {
+                                    $q->where('end_date', '>=', now());
+                                })
+                                ->orderBy('start_date', 'asc')
+                                ->get();
+
+        // Phân loại batches
+        $currentBatches = collect();
+        $upcomingBatches = collect();
+        $completedBatches = collect();
+        
+        foreach ($availableBatches as $batch) {
+            if ($batch->isCurrent()) {
+                $currentBatches->push($batch);
+            } elseif ($batch->isUpcoming()) {
+                $upcomingBatches->push($batch);
+            } else {
+                $completedBatches->push($batch);
+            }
+        }
+
+        return view('student.batches.index', compact(
+            'user', 
+            'currentBatches', 
+            'upcomingBatches', 
+            'completedBatches'
+        ));
+    }
+
+    /**
+     * Show detailed view of a batch for student
+     */
+    public function show($id)
+    {
+        $user = Auth::user();
+        $batch = \App\Models\Batch::with(['semester', 'milestones', 'projects.student'])
+                                 ->findOrFail($id);
+
+        // Check if student can register
+        $registrationMilestone = $batch->milestones()
+                                      ->where('name', 'Chọn đợt làm đồ án')
+                                      ->first();
+        
+        $canRegister = $registrationMilestone && now()->lte($registrationMilestone->end_date);
+        
+        // Check if student already registered
+        $studentBatch = $user->studentBatches()->where('batch_id', $id)->first();
+        $hasProject = $user->projects && $user->projects->batch_id == $id;
+
+        return view('student.batches.show', compact(
+            'user',
+            'batch', 
+            'canRegister', 
+            'studentBatch',
+            'hasProject'
+        ));
+    }
+}

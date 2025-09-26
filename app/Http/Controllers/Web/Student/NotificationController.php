@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Controllers\Web\Student;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Notification;
+
+class NotificationController extends Controller
+{
+    /**
+     * Display all notifications for student
+     */
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        
+        $query = $user->notifications();
+        
+        // Filter by read status
+        if ($request->has('status') && $request->status !== '') {
+            $isRead = $request->status === 'read';
+            $query->where('is_read', $isRead);
+        }
+        
+        // Filter by type
+        if ($request->has('type') && $request->type) {
+            $query->where('type', $request->type);
+        }
+        
+        // Search by title or message
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%")
+                  ->orWhere('message', 'LIKE', "%{$search}%");
+            });
+        }
+        
+        $notifications = $query->orderBy('created_at', 'desc')->paginate(20);
+        
+        // Statistics
+        $stats = [
+            'total' => $user->notifications->count(),
+            'unread' => $user->notifications->where('is_read', false)->count(),
+            'read' => $user->notifications->where('is_read', true)->count(),
+        ];
+        
+        return view('student.notifications.index', compact('notifications', 'stats', 'user'));
+    }
+
+    /**
+     * Display the specified notification
+     */
+    public function show($id)
+    {
+        $user = Auth::user();
+        $notification = $user->notifications()->findOrFail($id);
+        
+        // Mark as read when viewing
+        if (!$notification->is_read) {
+            $notification->update(['is_read' => true]);
+        }
+        
+        return view('student.notifications.show', compact('notification', 'user'));
+    }
+
+    /**
+     * Mark notification as read
+     */
+    public function markAsRead($id)
+    {
+        $user = Auth::user();
+        $notification = $user->notifications()->findOrFail($id);
+        
+        $notification->update(['is_read' => true]);
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Đã đánh dấu thông báo đã đọc'
+        ]);
+    }
+
+    /**
+     * Mark multiple notifications as read
+     */
+    public function markMultipleAsRead(Request $request)
+    {
+        $request->validate([
+            'notification_ids' => 'required|array',
+            'notification_ids.*' => 'exists:notifications,id'
+        ]);
+
+        $user = Auth::user();
+        
+        $count = $user->notifications()
+                     ->whereIn('id', $request->notification_ids)
+                     ->where('is_read', false)
+                     ->update(['is_read' => true]);
+
+        return back()->with('success', "Đã đánh dấu {$count} thông báo đã đọc!");
+    }
+
+    /**
+     * Mark all notifications as read
+     */
+    public function markAllAsRead()
+    {
+        $user = Auth::user();
+        
+        $count = $user->notifications()
+                     ->where('is_read', false)
+                     ->update(['is_read' => true]);
+
+        return back()->with('success', "Đã đánh dấu tất cả {$count} thông báo đã đọc!");
+    }
+
+    /**
+     * Delete notification
+     */
+    public function destroy($id)
+    {
+        $user = Auth::user();
+        $notification = $user->notifications()->findOrFail($id);
+        
+        $notification->delete();
+        
+        return back()->with('success', 'Đã xóa thông báo!');
+    }
+
+    /**
+     * Delete multiple notifications
+     */
+    public function destroyMultiple(Request $request)
+    {
+        $request->validate([
+            'notification_ids' => 'required|array',
+            'notification_ids.*' => 'exists:notifications,id'
+        ]);
+
+        $user = Auth::user();
+        
+        $count = $user->notifications()
+                     ->whereIn('id', $request->notification_ids)
+                     ->delete();
+
+        return back()->with('success', "Đã xóa {$count} thông báo!");
+    }
+
+    /**
+     * Delete all notifications
+     */
+    public function destroyAll()
+    {
+        $user = Auth::user();
+        
+        $count = $user->notifications()->count();
+        $user->notifications()->delete();
+
+        return back()->with('success', "Đã xóa tất cả {$count} thông báo!");
+    }
+
+    /**
+     * Get unread notifications count for AJAX
+     */
+    public function getUnreadCount()
+    {
+        $user = Auth::user();
+        $count = $user->notifications()->where('is_read', false)->count();
+        
+        return response()->json([
+            'success' => true,
+            'count' => $count
+        ]);
+    }
+}
