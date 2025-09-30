@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class SupervisorController extends Controller
 {
@@ -90,7 +91,7 @@ class SupervisorController extends Controller
      */
     public function submitChangeRequest(Request $request)
     {
-        \Log::info('=== CHANGE REQUEST SUBMISSION START ===', [
+        Log::info('=== CHANGE REQUEST SUBMISSION START ===', [
             'user_id' => Auth::id(),
             'request_data' => $request->all()
         ]);
@@ -144,7 +145,7 @@ class SupervisorController extends Controller
                 'status' => 'pending'
             ];
 
-            \Log::info('Creating ChangeRequest with corrected data:', $changeRequestData);
+            Log::info('Creating ChangeRequest with corrected data:', $changeRequestData);
 
             $changeRequest = \App\Models\ChangeRequest::create($changeRequestData);
 
@@ -159,13 +160,13 @@ class SupervisorController extends Controller
                 'is_read' => false
             ]);
 
-            \Log::info('ChangeRequest created successfully!', ['id' => $changeRequest->id]);
+            Log::info('ChangeRequest created successfully!', ['id' => $changeRequest->id]);
 
             return redirect()->route('student.supervisors.index')
                             ->with('success', 'Đã gửi yêu cầu thay đổi GVHD thành công! Vui lòng chờ phản hồi từ admin.');
 
         } catch (\Exception $e) {
-            \Log::error('ERROR creating change request:', [
+            Log::error('ERROR creating change request:', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
@@ -281,13 +282,13 @@ class SupervisorController extends Controller
                 'is_read' => false
             ]);
 
-            \Log::info("Student {$user->username} added supervisor 2: {$supervisor2->username} to project {$project->code}");
+            Log::info("Student {$user->username} added supervisor 2: {$supervisor2->username} to project {$project->code}");
 
             return redirect()->route('student.supervisors.index')
                             ->with('success', 'Đã thêm GVHD 2 thành công! GVHD 2: ' . $supervisor2->display_name);
 
         } catch (\Exception $e) {
-            \Log::error("Error adding supervisor 2: " . $e->getMessage());
+            Log::error("Error adding supervisor 2: " . $e->getMessage());
             return back()->with('error', 'Có lỗi xảy ra: ' . $e->getMessage());
         }
     }

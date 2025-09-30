@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class ChangeRequest extends Model
 {
@@ -155,7 +155,7 @@ class ChangeRequest extends Model
     // Methods
     public function approve($adminResponse = null)
     {
-        \DB::beginTransaction();
+        DB::beginTransaction();
         
         try {
             $this->update([
@@ -166,10 +166,10 @@ class ChangeRequest extends Model
             // Automatically update project supervisor
             $this->updateProjectSupervisor();
             
-            \DB::commit();
+            DB::commit();
             
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             throw $e;
         }
     }

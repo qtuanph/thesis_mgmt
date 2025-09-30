@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use App\Models\Milestone;
 use App\Models\Submission;
 
@@ -182,7 +183,7 @@ class SubmissionController extends Controller
                             ->with('success', "Nộp bài '{$milestone->name}' thành công!");
 
         } catch (\Exception $e) {
-            \Log::error("Error storing submission: " . $e->getMessage());
+            Log::error("Error storing submission: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi nộp bài: ' . $e->getMessage()]);
         }
     }
@@ -213,7 +214,7 @@ class SubmissionController extends Controller
             return back()->with('error', 'File không tồn tại.');
         }
 
-        return Storage::disk('local')->download($submission->file_path, $submission->file_name);
+        return response()->download(Storage::path($submission->file_path), $submission->file_name);
     }
 
     /**

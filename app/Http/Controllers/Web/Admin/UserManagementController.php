@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use App\Models\User;
 use App\Models\Role;
@@ -20,14 +22,14 @@ class UserManagementController extends Controller
         $query = User::with(['roles']);
         
         // Filter by role
-        if ($request->has('role') && $request->role) {
+        if ($request->filled('role')) {
             $query->whereHas('roles', function($q) use ($request) {
                 $q->where('name', $request->role);
             });
         }
         
         // Search by username, display_name, email
-        if ($request->has('search') && $request->search) {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
                 $q->where('username', 'LIKE', "%{$search}%")
@@ -39,6 +41,9 @@ class UserManagementController extends Controller
         
         // Sort by creation date, newest first
         $users = $query->orderBy('created_at', 'desc')->paginate(15);
+        
+        // Fix pagination to preserve filters
+        $users->appends($request->only(['role', 'search']));
         
         // Statistics
         $stats = [
@@ -99,68 +104,84 @@ class UserManagementController extends Controller
 
             // Assign role
             $role = Role::where('name', $request->role)->first();
-            UserRole::create([
-                'user_id' => $user->id,
-                'role_id' => $role->id,
-            ]);
+            if ($role) {
+                UserRole::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role->id,
+                ]);
+            }
 
-            // Create welcome notification
-            \App\Models\Notification::create([
-                'user_id' => $user->id,
-                'title' => 'Chào mừng đến với hệ thống!',
-                'message' => "Tài khoản của bạn đã được tạo thành công. Tên đăng nhập: {$user->username}. Vui lòng đổi mật khẩu sau lần đăng nhập đầu tiên.",
-                'type' => 'info',
-                'is_read' => false
-            ]);
+            // Create welcome notification if Notification model exists
+            if (class_exists('App\Models\Notification')) {
+                \App\Models\Notification::create([
+                    'user_id' => $user->id,
+                    'title' => 'Chào mừng đến với hệ thống!',
+                    'message' => "Tài khoản của bạn đã được tạo thành công. Tên đăng nhập: {$user->username}. Vui lòng đổi mật khẩu sau lần đăng nhập đầu tiên.",
+                    'type' => 'info',
+                    'is_read' => false
+                ]);
+            }
 
-            \Log::info("Admin created new user: {$user->username} with role: {$request->role}");
+            Log::info("Admin created new user: {$user->username} with role: {$request->role}");
 
             return redirect()->route('admin.users.index')
-                            ->with('success', "✅ Tạo người dùng thành công!
-                                              
-                                              👤 Tài khoản: {$user->username}
-                                              📧 Email: {$user->email}
-                                              🎭 Vai trò: " . ucfirst($request->role) . "
-                                              
-                                              Đã gửi thông báo chào mừng cho người dùng.");
+                            ->with('success', "Tạo người dùng thành công! Tài khoản: {$user->username}, Email: {$user->email}, Vai trò: " . ucfirst($request->role));
             
         } catch (\Exception $e) {
-            \Log::error("Error creating user: " . $e->getMessage());
+            Log::error("Error creating user: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi tạo người dùng: ' . $e->getMessage()])->withInput();
         }
     }
 
     /**
-     * Display the specified user với role management
+     * Display the specified user
      */
     public function show($id)
     {
-        $user = User::with(['roles', 'projects', 'superviseProjects1', 'superviseProjects2', 'notifications'])
-                   ->findOrFail($id);
+        $user = User::with(['roles'])->findOrFail($id);
+        
+        // Load relationships only if they exist
+        if (method_exists($user, 'projects') && $user->isStudent()) {
+            $user->load('projects');
+        }
+        
+        if (method_exists($user, 'superviseProjects1') && $user->isLecturer()) {
+            $user->load(['superviseProjects1', 'superviseProjects2']);
+        }
+        
+        if (method_exists($user, 'notifications')) {
+            $user->load('notifications');
+        }
         
         // Get all available roles
         $availableRoles = Role::orderBy('name')->get();
         
-        // Get user statistics
+        // Get user statistics - safer approach
         $userStats = [
-            'total_notifications' => $user->notifications->count(),
-            'unread_notifications' => $user->notifications->where('is_read', false)->count(),
+            'total_notifications' => 0,
+            'unread_notifications' => 0,
             'total_projects' => 0,
             'supervised_projects' => 0,
         ];
         
+        // Calculate stats safely
+        if ($user->relationLoaded('notifications')) {
+            $userStats['total_notifications'] = $user->notifications->count();
+            $userStats['unread_notifications'] = $user->notifications->where('is_read', false)->count();
+        }
+        
         // Calculate project stats based on role
-        if ($user->hasRole('student')) {
+        if ($user->hasRole('student') && $user->relationLoaded('projects')) {
             $userStats['total_projects'] = $user->projects ? 1 : 0;
         } elseif ($user->hasRole('lecturer')) {
-            $supervisedProjects = collect();
-            if ($user->superviseProjects1) {
-                $supervisedProjects = $supervisedProjects->merge($user->superviseProjects1);
+            $supervisedCount = 0;
+            if ($user->relationLoaded('superviseProjects1')) {
+                $supervisedCount += $user->superviseProjects1->count();
             }
-            if ($user->superviseProjects2) {
-                $supervisedProjects = $supervisedProjects->merge($user->superviseProjects2);
+            if ($user->relationLoaded('superviseProjects2')) {
+                $supervisedCount += $user->superviseProjects2->count();
             }
-            $userStats['supervised_projects'] = $supervisedProjects->unique('id')->count();
+            $userStats['supervised_projects'] = $supervisedCount;
         }
         
         return view('admin.users.show', compact('user', 'availableRoles', 'userStats'));
@@ -209,7 +230,7 @@ class UserManagementController extends Controller
             ];
             
             // Update password if provided
-            if ($request->password) {
+            if ($request->filled('password')) {
                 $updateData['password'] = Hash::make($request->password);
             }
             
@@ -223,31 +244,35 @@ class UserManagementController extends Controller
                 
                 // Add new role
                 $role = Role::where('name', $request->role)->first();
-                UserRole::create([
-                    'user_id' => $user->id,
-                    'role_id' => $role->id,
-                ]);
+                if ($role) {
+                    UserRole::create([
+                        'user_id' => $user->id,
+                        'role_id' => $role->id,
+                    ]);
+                }
                 
-                // Notify user about role change
-                \App\Models\Notification::create([
-                    'user_id' => $user->id,
-                    'title' => 'Vai trò tài khoản đã được cập nhật',
-                    'message' => "Vai trò của bạn đã được thay đổi thành: " . ucfirst($request->role) . ". Vui lòng đăng nhập lại để cập nhật quyền hạn.",
-                    'type' => 'info',
-                    'is_read' => false
-                ]);
+                // Notify user about role change if Notification exists
+                if (class_exists('App\Models\Notification')) {
+                    \App\Models\Notification::create([
+                        'user_id' => $user->id,
+                        'title' => 'Vai trò tài khoản đã được cập nhật',
+                        'message' => "Vai trò của bạn đã được thay đổi thành: " . ucfirst($request->role) . ". Vui lòng đăng nhập lại để cập nhật quyền hạn.",
+                        'type' => 'info',
+                        'is_read' => false
+                    ]);
+                }
             }
 
-            \Log::info("Admin updated user {$user->username}", [
+            Log::info("Admin updated user {$user->username}", [
                 'updated_fields' => array_keys($updateData),
-                'role_changed' => isset($currentRole) && $currentRole->name !== $request->role
+                'role_changed' => !$currentRole || $currentRole->name !== $request->role
             ]);
 
             return redirect()->route('admin.users.show', $user->id)
                             ->with('success', 'Cập nhật thông tin người dùng thành công!');
             
         } catch (\Exception $e) {
-            \Log::error("Error updating user {$user->username}: " . $e->getMessage());
+            Log::error("Error updating user {$user->username}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi cập nhật: ' . $e->getMessage()])->withInput();
         }
     }
@@ -269,19 +294,23 @@ class UserManagementController extends Controller
             
             // Add new role
             $role = Role::where('name', $request->role)->first();
-            UserRole::create([
-                'user_id' => $user->id,
-                'role_id' => $role->id,
-            ]);
+            if ($role) {
+                UserRole::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role->id,
+                ]);
+            }
             
-            // Create notification
-            \App\Models\Notification::create([
-                'user_id' => $user->id,
-                'title' => 'Vai trò tài khoản đã được cập nhật',
-                'message' => "Vai trò của bạn đã được thay đổi thành: " . ucfirst($request->role) . ". Vui lòng đăng nhập lại để cập nhật quyền hạn.",
-                'type' => 'warning',
-                'is_read' => false
-            ]);
+            // Create notification if available
+            if (class_exists('App\Models\Notification')) {
+                \App\Models\Notification::create([
+                    'user_id' => $user->id,
+                    'title' => 'Vai trò tài khoản đã được cập nhật',
+                    'message' => "Vai trò của bạn đã được thay đổi thành: " . ucfirst($request->role) . ". Vui lòng đăng nhập lại để cập nhật quyền hạn.",
+                    'type' => 'warning',
+                    'is_read' => false
+                ]);
+            }
             
             return response()->json([
                 'success' => true,
@@ -298,7 +327,7 @@ class UserManagementController extends Controller
     }
 
     /**
-     * Remove the specified user với file cleanup
+     * Remove the specified user
      */
     public function destroy($id)
     {
@@ -311,24 +340,24 @@ class UserManagementController extends Controller
         }
         
         try {
-            \Log::info("Admin deleting user: {$username} (ID: {$id})");
+            Log::info("Admin deleting user: {$username} (ID: {$id})");
             
-            // User model sẽ tự động cleanup files qua boot method
+            // User model will automatically cleanup files via boot method
             $user->delete();
             
-            \Log::info("Successfully deleted user and all files: {$username}");
+            Log::info("Successfully deleted user: {$username}");
             
             return redirect()->route('admin.users.index')
-                            ->with('success', "Xóa người dùng {$username} thành công! Tất cả dữ liệu liên quan đã được dọn dẹp.");
+                            ->with('success', "Xóa người dùng {$username} thành công!");
                             
         } catch (\Exception $e) {
-            \Log::error("Error deleting user {$username}: " . $e->getMessage());
+            Log::error("Error deleting user {$username}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi xóa người dùng: ' . $e->getMessage()]);
         }
     }
 
     /**
-     * Bulk delete users với file cleanup
+     * Bulk delete users
      */
     public function bulkDestroy(Request $request)
     {
@@ -352,7 +381,7 @@ class UserManagementController extends Controller
                 $user = User::findOrFail($userId);
                 $username = $user->username;
                 
-                \Log::info("Bulk deleting user: {$username}");
+                Log::info("Bulk deleting user: {$username}");
                 
                 // Auto cleanup files via model boot
                 $user->delete();
@@ -364,11 +393,11 @@ class UserManagementController extends Controller
         }
 
         if ($deletedCount > 0) {
-            \Log::info("Bulk deleted {$deletedCount} users with file cleanup");
+            Log::info("Bulk deleted {$deletedCount} users");
         }
 
         if (empty($errors)) {
-            return back()->with('success', "Xóa thành công {$deletedCount} người dùng và tất cả dữ liệu liên quan!");
+            return back()->with('success', "Xóa thành công {$deletedCount} người dùng!");
         } else {
             $message = "Xóa {$deletedCount} người dùng thành công.";
             if (!empty($errors)) {
@@ -396,14 +425,16 @@ class UserManagementController extends Controller
                 'password' => Hash::make($request->new_password)
             ]);
             
-            // Notify user
-            \App\Models\Notification::create([
-                'user_id' => $user->id,
-                'title' => 'Mật khẩu đã được reset',
-                'message' => 'Mật khẩu của bạn đã được admin reset. Vui lòng đăng nhập bằng mật khẩu mới và đổi mật khẩu ngay lập tức.',
-                'type' => 'warning',
-                'is_read' => false
-            ]);
+            // Notify user if Notification exists
+            if (class_exists('App\Models\Notification')) {
+                \App\Models\Notification::create([
+                    'user_id' => $user->id,
+                    'title' => 'Mật khẩu đã được reset',
+                    'message' => 'Mật khẩu của bạn đã được admin reset. Vui lòng đăng nhập bằng mật khẩu mới và đổi mật khẩu ngay lập tức.',
+                    'type' => 'warning',
+                    'is_read' => false
+                ]);
+            }
             
             return back()->with('success', 'Reset mật khẩu thành công! Đã gửi thông báo cho người dùng.');
             

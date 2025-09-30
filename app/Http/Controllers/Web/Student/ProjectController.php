@@ -200,7 +200,7 @@ class ProjectController extends Controller
                     'supervisor1_name' => $project->supervisor1_name,
                     'supervisor2_name' => $project->supervisor2_name,
                     'department' => $project->department,
-                    'grade' => number_format($project->final_grade, 1),
+                    'grade' => number_format((float) $project->final_grade, 1),
                     'year' => $project->year,
                     'added_at' => $project->added_at,
                     'views_count' => $project->views_count,

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\SupportRequest;
 use App\Models\SupportMessage;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class SupportController extends Controller
 {
@@ -153,7 +154,7 @@ class SupportController extends Controller
                             ->with('success', $successMessage);
 
         } catch (\Exception $e) {
-            \Log::error("Error creating support request: " . $e->getMessage());
+            Log::error("Error creating support request: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi gửi yêu cầu: ' . $e->getMessage()])->withInput();
         }
     }
@@ -204,7 +205,7 @@ class SupportController extends Controller
                             ->with('success', 'Đã gửi tin nhắn thành công!');
 
         } catch (\Exception $e) {
-            \Log::error("Error adding student message: " . $e->getMessage());
+            Log::error("Error adding student message: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi gửi tin nhắn: ' . $e->getMessage()]);
         }
     }
@@ -266,7 +267,7 @@ class SupportController extends Controller
                             ->with('success', 'Đã đóng phiếu hỗ trợ thành công! Cảm ơn bạn đã sử dụng dịch vụ.');
 
         } catch (\Exception $e) {
-            \Log::error("Error closing support request: " . $e->getMessage());
+            Log::error("Error closing support request: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi đóng phiếu: ' . $e->getMessage()]);
         }
     }

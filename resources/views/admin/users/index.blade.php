@@ -6,15 +6,42 @@
 @section('dashboard-content')
 
 <style>
-    .pagination .page-link {
-        font-size: 0.875rem; /* Làm nhỏ kích thước font của nút pagination */
-        padding: 0.375rem 0.75rem; /* Điều chỉnh padding để nút nhỏ hơn */
-    }
+    /* Fix Bootstrap 5.3.8 pagination size issues */
     .pagination {
-        --bs-pagination-font-size: 0.875rem; /* Override Bootstrap variable nếu cần */
+        font-size: 0.875rem !important;
+        --bs-pagination-padding-x: 0.5rem;
+        --bs-pagination-padding-y: 0.25rem;
     }
+    
+    .pagination .page-link {
+        font-size: 0.875rem !important;
+        padding: 0.25rem 0.5rem !important;
+        line-height: 1.25;
+    }
+    
+    .pagination .page-item:first-child .page-link {
+        border-radius: 0.375rem 0 0 0.375rem;
+    }
+    
+    .pagination .page-item:last-child .page-link {
+        border-radius: 0 0.375rem 0.375rem 0;
+    }
+    
     .btn-close {
-        font-size: 0.875rem; /* Đảm bảo nút close alert không lớn */
+        font-size: 0.75rem !important;
+        width: 0.75em;
+        height: 0.75em;
+    }
+    
+    /* Ensure consistent table row height */
+    .table td {
+        vertical-align: middle;
+        padding: 0.75rem 0.5rem;
+    }
+    
+    /* Fix badge spacing */
+    .badge {
+        font-size: 0.75rem;
     }
 </style>
 
@@ -27,14 +54,14 @@
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+        <i class="bi bi-check-circle me-2"></i>{!! nl2br(e(session('success'))) !!}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 @endif
 
 @if(session('warning'))
     <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
-        <i class="bi bi-exclamation-triangle me-2"></i>{{ session('warning') }}
+        <i class="bi bi-exclamation-triangle me-2"></i>{!! nl2br(e(session('warning'))) !!}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 @endif
@@ -124,7 +151,7 @@
 <div class="card border-0 shadow-sm" style="border-radius: 15px;">
     <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center" style="border-radius: 15px 15px 0 0;">
         <h5 class="card-title mb-0">
-            <i class="bi bi-table me-2"></i>Danh sách người dùng
+            <i class="bi bi-table me-2"></i>Danh sách người dùng ({{ $users->total() }} kết quả)
         </h5>
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-light btn-sm" onclick="toggleBulkActions()" id="bulkToggleBtn">
@@ -174,29 +201,36 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($users as $user)
+                        @php
+                            // Calculate correct row number based on current page
+                            $currentPage = $users->currentPage();
+                            $perPage = $users->perPage();
+                            $startNumber = ($currentPage - 1) * $perPage;
+                        @endphp
+                        
+                        @foreach($users as $index => $user)
                             <tr>
                                 <td>
                                     <input type="checkbox" name="user_ids[]" value="{{ $user->id }}" 
                                            class="user-checkbox" onchange="updateSelectedCount()" style="display: none;">
-                                    <span class="row-number">{{ $loop->iteration }}</span>
+                                    <span class="row-number">{{ $startNumber + $index + 1 }}</span>
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white me-3" 
-                                             style="width: 40px; height: 40px;">
+                                             style="width: 40px; height: 40px; font-size: 14px;">
                                             {{ strtoupper(substr($user->display_name ?? $user->username, 0, 1)) }}
                                         </div>
                                         <div>
                                             <div class="fw-bold">{{ $user->display_name ?? $user->username }}</div>
-                                            <small class="text-muted">@{{ $user->username }}</small>
+                                            <small class="text-muted">{{ '@' . $user->username }}</small>
                                         </div>
                                     </div>
                                 </td>
                                 <td>
-                                    @if($user->roles->count() > 0)
+                                    @if($user->roles && $user->roles->count() > 0)
                                         @foreach($user->roles as $role)
-                                            <span class="badge bg-{{ $role->name === 'admin' ? 'danger' : ($role->name === 'lecturer' ? 'success' : 'info') }}">
+                                            <span class="badge bg-{{ $role->name === 'admin' ? 'danger' : ($role->name === 'lecturer' ? 'success' : 'info') }} me-1">
                                                 {{ ucfirst($role->name) }}
                                             </span>
                                         @endforeach
@@ -207,21 +241,24 @@
                                 <td>
                                     <div class="small">
                                         @if($user->email)
-                                            <i class="bi bi-envelope me-1"></i>{{ $user->email }}<br>
+                                            <div><i class="bi bi-envelope me-1 text-muted"></i>{{ $user->email }}</div>
                                         @endif
                                         @if($user->phone)
-                                            <i class="bi bi-telephone me-1"></i>{{ $user->phone }}
+                                            <div><i class="bi bi-telephone me-1 text-muted"></i>{{ $user->phone }}</div>
+                                        @endif
+                                        @if(!$user->email && !$user->phone)
+                                            <span class="text-muted">Chưa cập nhật</span>
                                         @endif
                                     </div>
                                 </td>
                                 <td>
                                     <div class="small">
-                                        {{ $user->created_at->format('d/m/Y') }}<br>
-                                        <span class="text-muted">{{ $user->created_at->diffForHumans() }}</span>
+                                        {{ $user->created_at->format('d/m/Y') }}
+                                        <div class="text-muted">{{ $user->created_at->format('H:i') }}</div>
                                     </div>
                                 </td>
                                 <td>
-                                    <div class="d-flex gap-1">
+                                    <div class="d-flex gap-1 align-items-center">
                                         <a href="{{ route('admin.users.show', $user->id) }}" 
                                            class="btn btn-outline-info btn-sm" title="Xem chi tiết">
                                             <i class="bi bi-eye"></i>
@@ -232,15 +269,19 @@
                                         </a>
                                         @if($user->id !== auth()->id())
                                             <form method="POST" action="{{ route('admin.users.destroy', $user->id) }}" 
-                                                  style="display: inline-block;">
+                                                  class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-outline-danger btn-sm" 
                                                         title="Xóa người dùng"
-                                                        onclick="return confirm('Bạn có chắc muốn xóa người dùng {{ $user->username }}?')">
+                                                        onclick="return confirm('Bạn có chắc muốn xóa người dùng {{ e($user->username) }}?')">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </form>
+                                        @else
+                                            <button class="btn btn-outline-secondary btn-sm" disabled title="Không thể xóa chính mình">
+                                                <i class="bi bi-shield-check"></i>
+                                            </button>
                                         @endif
                                     </div>
                                 </td>
@@ -251,17 +292,35 @@
             </div>
             
             <!-- Pagination -->
-            <div class="p-3">
-                {{ $users->links() }}
+            <div class="p-3 d-flex justify-content-between align-items-center">
+                <div class="small text-muted">
+                    Hiển thị {{ $users->firstItem() }} - {{ $users->lastItem() }} trong tổng số {{ $users->total() }} người dùng
+                </div>
+                <div>
+                    {{ $users->links('pagination::bootstrap-4') }}
+                </div>
             </div>
         @else
             <div class="text-center py-5">
                 <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
                 <h5 class="mt-3 text-muted">Không tìm thấy người dùng nào</h5>
-                <p class="text-muted">Thử thay đổi bộ lọc hoặc tạo người dùng mới</p>
-                <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-1"></i>Tạo người dùng đầu tiên
-                </a>
+                <p class="text-muted">
+                    @if(request('search') || request('role'))
+                        Thử thay đổi bộ lọc để tìm thấy kết quả phù hợp
+                    @else
+                        Chưa có người dùng nào trong hệ thống
+                    @endif
+                </p>
+                <div class="d-flex gap-2 justify-content-center">
+                    @if(request('search') || request('role'))
+                        <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Xóa bộ lọc
+                        </a>
+                    @endif
+                    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Tạo người dùng mới
+                    </a>
+                </div>
             </div>
         @endif
     </div>

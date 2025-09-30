@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\ChangeRequest;
 use App\Models\Notification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ChangeRequestController extends Controller
 {
@@ -57,6 +59,8 @@ class ChangeRequestController extends Controller
         $changeRequest = ChangeRequest::with([
             'student',
             'project.batch.semester',
+            'project.supervisor1', // Load current supervisors
+            'project.supervisor2',
             'oldSupervisor',
             'newSupervisor'
         ])->findOrFail($id);
@@ -80,7 +84,7 @@ class ChangeRequestController extends Controller
         }
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
             
             // Update change request status
             $changeRequest->update([
@@ -97,7 +101,7 @@ class ChangeRequestController extends Controller
             ]);
 
             // Create notification for student
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $changeRequest->student_id,
                 'title' => 'Yêu cầu đổi GVHD được phê duyệt',
                 'message' => "Yêu cầu đổi {$changeRequest->supervisor_type_display} của bạn đã được phê duyệt. GVHD mới: {$changeRequest->newSupervisor->display_name}",
@@ -108,7 +112,7 @@ class ChangeRequestController extends Controller
             ]);
 
             // Create notification for new supervisor
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $changeRequest->new_supervisor_id,
                 'title' => 'Được phân công làm GVHD mới',
                 'message' => "Bạn được phân công làm {$changeRequest->supervisor_type_display} cho sinh viên {$changeRequest->student->display_name} - Dự án: {$project->title}",
@@ -120,7 +124,7 @@ class ChangeRequestController extends Controller
 
             // Create notification for old supervisor (if exists)
             if ($changeRequest->old_supervisor_id) {
-                \App\Models\Notification::create([
+                Notification::create([
                     'user_id' => $changeRequest->old_supervisor_id,
                     'title' => 'Thay đổi phân công GVHD',
                     'message' => "Bạn đã được thay thế khỏi vị trí {$changeRequest->supervisor_type_display} cho dự án {$project->title} của sinh viên {$changeRequest->student->display_name}",
@@ -131,16 +135,16 @@ class ChangeRequestController extends Controller
                 ]);
             }
 
-            \DB::commit();
+            DB::commit();
             
-            \Log::info("Admin approved change request {$id} - Updated {$field} to {$changeRequest->new_supervisor_id}");
+            Log::info("Admin approved change request {$id} - Updated {$field} to {$changeRequest->new_supervisor_id}");
 
             return redirect()->route('admin.change-requests.index')
                             ->with('success', 'Đã phê duyệt yêu cầu đổi GVHD và cập nhật dự án thành công!');
                             
         } catch (\Exception $e) {
-            \DB::rollback();
-            \Log::error("Error approving change request {$id}: " . $e->getMessage());
+            DB::rollback();
+            Log::error("Error approving change request {$id}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi phê duyệt: ' . $e->getMessage()]);
         }
     }
@@ -169,7 +173,7 @@ class ChangeRequestController extends Controller
             ]);
             
             // Create notification for student
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $changeRequest->student_id,
                 'title' => 'Yêu cầu đổi GVHD bị từ chối',
                 'message' => "Yêu cầu đổi {$changeRequest->supervisor_type_display} của bạn đã bị từ chối. Lý do: {$request->admin_response}",
@@ -179,13 +183,13 @@ class ChangeRequestController extends Controller
                 'is_read' => false
             ]);
 
-            \Log::info("Admin rejected change request {$id} for student {$changeRequest->student->username}");
+            Log::info("Admin rejected change request {$id} for student {$changeRequest->student->username}");
 
             return redirect()->route('admin.change-requests.index')
                             ->with('success', 'Đã từ chối yêu cầu đổi GVHD.');
                             
         } catch (\Exception $e) {
-            \Log::error("Error rejecting change request {$id}: " . $e->getMessage());
+            Log::error("Error rejecting change request {$id}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi từ chối: ' . $e->getMessage()]);
         }
     }
@@ -219,7 +223,7 @@ class ChangeRequestController extends Controller
         }
 
         if ($approvedCount > 0) {
-            \Log::info("Bulk approved {$approvedCount} change requests");
+            Log::info("Bulk approved {$approvedCount} change requests");
         }
 
         if (empty($errors)) {
@@ -239,19 +243,19 @@ class ChangeRequestController extends Controller
         
         try {
             // Delete related notifications if needed
-            \App\Models\Notification::where('related_type', 'change_request')
+            Notification::where('related_type', 'change_request')
                                    ->where('related_id', $id)
                                    ->delete();
                                    
             $changeRequest->delete();
             
-            \Log::info("Admin deleted change request {$id} from student {$studentName}");
+            Log::info("Admin deleted change request {$id} from student {$studentName}");
             
             return redirect()->route('admin.change-requests.index')
                             ->with('success', 'Đã xóa yêu cầu đổi GVHD thành công.');
                             
         } catch (\Exception $e) {
-            \Log::error("Error deleting change request {$id}: " . $e->getMessage());
+            Log::error("Error deleting change request {$id}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi xóa: ' . $e->getMessage()]);
         }
     }

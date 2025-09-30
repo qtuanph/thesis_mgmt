@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Log;
 
 class Project extends Model
 {
@@ -242,9 +242,9 @@ class Project extends Model
         }
 
         if ($this->status !== $newStatus) {
-            \Log::info("Project {$this->code} status will update: {$this->status} → {$newStatus}");
+            Log::info("Project {$this->code} status will update: {$this->status} → {$newStatus}");
             $this->update(['status' => $newStatus]);
-            \Log::info("Project {$this->code} status updated successfully");
+            Log::info("Project {$this->code} status updated successfully");
         }
 
         return $newStatus;
