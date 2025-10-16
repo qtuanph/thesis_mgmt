@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use App\Models\Project;
 use App\Models\Batch;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use App\Models\Notification;
 
 class ProjectController extends Controller
 {
@@ -135,22 +138,36 @@ class ProjectController extends Controller
             'final_grade' => $finalGrade,
         ]);
 
-        // TỰ ĐỘNG CẬP NHẬT STATUS = 'graded' khi có điểm
+        // FIX: TỰ ĐỘNG CẬP NHẬT STATUS = 'graded' khi có điểm
         $project->updateStatusBasedOnSubmissions();
 
-        // Notification cho sinh viên
-        \App\Models\Notification::create([
+        // FIX: CHỈ THÔNG BÁO CHO SINH VIÊN, KHÔNG CHO ADMIN
+        Notification::create([
             'user_id' => $project->student_id,
             'title' => 'Điểm đồ án đã được cập nhật',
-            'message' => "Chúc mừng! Điểm cuối cùng cho đồ án '{$project->title}' là: {$finalGrade}/10",
+            'message' => "Chúc mừng! Điểm cuối cùng cho đồ án '{$project->title}' là: {$finalGrade}/10. Bạn có thể xem chi tiết trong mục 'Đồ án của tôi'.",
             'type' => 'success',
             'related_id' => $project->id,
             'related_type' => 'project',
             'is_read' => false
         ]);
 
+        // THÔNG BÁO CHO GIẢNG VIÊN HƯỚNG DẪN
+        $supervisors = collect([$project->supervisor1, $project->supervisor2])->filter();
+        foreach ($supervisors as $supervisor) {
+            Notification::create([
+                'user_id' => $supervisor->id,
+                'title' => 'Sinh viên đã được chấm điểm',
+                'message' => "Sinh viên {$project->student->username} đã được chấm điểm {$finalGrade}/10 cho đồ án '{$project->title}'",
+                'type' => 'info',
+                'related_id' => $project->id,
+                'related_type' => 'project',
+                'is_read' => false
+            ]);
+        }
+
         return redirect()->route('admin.projects.show', $id)
-                        ->with('success', 'Cập nhật điểm thành công! Điểm: ' . $finalGrade . '/10');
+                        ->with('success', 'Cập nhật điểm thành công! Điểm: ' . $finalGrade . '/10. Đã thông báo cho sinh viên và giảng viên hướng dẫn.');
     }
 
     /**
@@ -229,7 +246,7 @@ class ProjectController extends Controller
             $project->update(['status' => 'archived']);
 
             // Notification cho sinh viên
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $project->student_id,
                 'title' => 'Đồ án được chuyển sang thư viện công khai',
                 'message' => "Chúc mừng! Đồ án '{$project->title}' của bạn đã được chuyển sang thư viện công khai để các sinh viên khác tham khảo.",
@@ -243,7 +260,7 @@ class ProjectController extends Controller
                             ->with('success', 'Đã chuyển dự án sang thư viện công khai thành công!');
                             
         } catch (\Exception $e) {
-            \Log::error("Error moving project to public: " . $e->getMessage());
+            Log::error("Error moving project to public: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi chuyển sang public: ' . $e->getMessage()]);
         }
     }
@@ -254,19 +271,19 @@ class ProjectController extends Controller
     private function copyProjectFilesToPublic($project, $publicProject)
     {
         foreach ($project->submissions as $submission) {
-            if ($submission->file_path && \Storage::disk('local')->exists($submission->file_path)) {
+            if ($submission->file_path && Storage::disk('local')->exists($submission->file_path)) {
                 try {
                     $originalPath = $submission->file_path;
                     $fileName = basename($originalPath);
                     $publicPath = "public_projects/{$publicProject->id}/{$fileName}";
                     
                     // Copy file
-                    \Storage::disk('local')->copy($originalPath, $publicPath);
-                    
-                    \Log::info("Copied file to public: {$originalPath} → {$publicPath}");
-                    
+                    Storage::disk('local')->copy($originalPath, $publicPath);
+
+                    Log::info("Copied file to public: {$originalPath} → {$publicPath}");
+
                 } catch (\Exception $e) {
-                    \Log::error("Error copying file to public: " . $e->getMessage());
+                    Log::error("Error copying file to public: " . $e->getMessage());
                 }
             }
         }
@@ -323,27 +340,18 @@ class ProjectController extends Controller
             return back()->withErrors(['error' => 'Không có deadline sắp tới để gửi cảnh báo']);
         }
 
-        // Tạo thông báo cảnh báo
-        \App\Models\Notification::create([
+        // Tạo thông báo cảnh báo - FIX TYPE
+        Notification::create([
             'user_id' => $project->student_id,
             'title' => '⚠️ CẢNH BÁO: Chưa nộp đủ bài đồ án',
             'message' => "Bạn chưa nộp đủ bài để được chấm điểm! Còn thiếu: " . implode(', ', $missingSubmissions) . 
                         ". Hạn nộp gần nhất: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')}. " .
                         "Vui lòng nộp bài đầy đủ để tránh ảnh hưởng đến kết quả học tập.",
-            'type' => 'warning',
+            'type' => 'warning', // ĐÚNG TYPE - không dùng 'danger'
             'related_id' => $project->id,
             'related_type' => 'project',
             'is_read' => false
         ]);
-
-        // Log action
-        \Log::info("Admin sent warning notification to student", [
-            'project_id' => $project->id,
-            'student_username' => $project->student->username,
-            'missing_submissions' => $missingSubmissions,
-            'admin_id' => auth()->id()
-        ]);
-
         return back()->with('success', 'Đã gửi thông báo cảnh báo đến sinh viên về các bài nộp còn thiếu!');
     }
 
@@ -374,14 +382,14 @@ class ProjectController extends Controller
                 $nextDeadline = $project->next_deadline;
 
                 if ($nextDeadline && now()->diffInDays($nextDeadline->end_date, false) <= $request->days_before_deadline) {
-                    \App\Models\Notification::create([
+                    Notification::create([
                         'user_id' => $project->student_id,
                         'title' => '📢 NHẮC NHỞ: Sắp hết hạn nộp bài đồ án',
                         'message' => "Chú ý! Bạn chưa nộp: " . implode(', ', $missingSubmissions) . 
                                     ". Hạn nộp: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')} " .
                                     "(còn " . now()->diffInDays($nextDeadline->end_date, false) . " ngày). " .
                                     "Hãy nộp bài ngay để không bị trễ hạn!",
-                        'type' => 'warning',
+                        'type' => 'warning', // ĐÚNG TYPE - không dùng 'danger'
                         'related_id' => $project->id,
                         'related_type' => 'project',
                         'is_read' => false

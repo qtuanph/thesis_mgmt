@@ -51,14 +51,14 @@ class NotificationController extends Controller
     }
 
     /**
-     * Display the specified notification
+     * Hiển thị chi tiết thông báo - FIX: AUTO MARK AS READ
      */
     public function show($id)
     {
         $user = Auth::user();
         $notification = $user->notifications()->findOrFail($id);
         
-        // Mark as read when viewing
+        // FIX: TỰ ĐỘNG MARK AS READ KHI XEM
         if (!$notification->is_read) {
             $notification->update(['is_read' => true]);
         }

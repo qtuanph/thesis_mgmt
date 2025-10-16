@@ -43,49 +43,79 @@
         @endphp
         
         @if($notifications->count() > 0)
-            @foreach($notifications as $notification)
-                <div class="notification-item border-bottom p-4 {{ !$notification->is_read ? 'bg-light' : '' }}">
-                    <div class="d-flex">
-                        <div class="me-3">
-                            @switch($notification->type)
-                                @case('success')
-                                    <i class="bi bi-check-circle-fill text-success fs-4"></i>
-                                    @break
-                                @case('warning')
-                                    <i class="bi bi-exclamation-triangle-fill text-warning fs-4"></i>
-                                    @break
-                                @case('error')
-                                    <i class="bi bi-x-circle-fill text-danger fs-4"></i>
-                                    @break
-                                @default
-                                    <i class="bi bi-info-circle-fill text-info fs-4"></i>
-                            @endswitch
-                        </div>
-                        <div class="flex-grow-1">
-                            <h6 class="fw-bold mb-2 {{ !$notification->is_read ? 'text-primary' : '' }}">
-                                {{ $notification->title }}
-                                @if(!$notification->is_read)
-                                    <span class="badge bg-warning ms-2">Mới</span>
-                                @endif
-                            </h6>
-                            <p class="text-muted mb-2">{{ $notification->message }}</p>
-                            <small class="text-muted">
-                                <i class="bi bi-clock me-1"></i>
-                                {{ $notification->created_at->format('d/m/Y H:i') }}
-                                ({{ $notification->created_at->diffForHumans() }})
-                            </small>
-                        </div>
-                        <div class="ms-3">
-                            @if(!$notification->is_read)
-                                <button class="btn btn-sm btn-outline-success" 
-                                        onclick="markAsRead({{ $notification->id }})" title="Đánh dấu đã đọc">
-                                    <i class="bi bi-check"></i>
-                                </button>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            @endforeach
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nội dung</th>
+                            <th>Loại</th>
+                            <th>Tình trạng</th>
+                            <th>Thời gian</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($notifications as $notification)
+                            <tr class="{{ !$notification->is_read ? 'table-warning' : '' }}">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if(!$notification->is_read)
+                                            <div class="bg-warning rounded-circle me-2" style="width: 8px; height: 8px;"></div>
+                                        @else
+                                            <div class="bg-success rounded-circle me-2" style="width: 8px; height: 8px;"></div>
+                                        @endif
+                                        <div>
+                                            <div class="fw-bold {{ !$notification->is_read ? 'text-dark' : 'text-muted' }}">
+                                                {{ $notification->title }}
+                                            </div>
+                                            <small class="text-muted">
+                                                {{ Str::limit($notification->message, 60) }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ $notification->type === 'success' ? 'success' : ($notification->type === 'error' ? 'danger' : ($notification->type === 'warning' ? 'warning' : 'info')) }}">
+                                        {{ ucfirst($notification->type) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if($notification->is_read)
+                                        <span class="badge bg-success">Đã đọc</span>
+                                    @else
+                                        <span class="badge bg-warning">Chưa đọc</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    {{ $notification->created_at->format('d/m/Y H:i') }}
+                                    <br><small class="text-muted">{{ $notification->created_at->diffForHumans() }}</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <!-- FIX: XÓA BUTTON MARK AS READ VÌ ĐÃ AUTO -->
+                                        <a href="{{ route('student.notifications.show', $notification->id) }}" 
+                                           class="btn btn-outline-primary btn-sm" 
+                                           title="Xem chi tiết (tự động đánh dấu đã đọc)">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        
+                                        <form method="POST" action="{{ route('student.notifications.destroy', $notification->id) }}" 
+                                              style="display: inline-block;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                    title="Xóa thông báo"
+                                                    onclick="return confirm('Bạn có chắc muốn xóa thông báo này?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
             <!-- Pagination -->
             <div class="p-3">
@@ -100,26 +130,5 @@
         @endif
     </div>
 </div>
-
-<script>
-function markAsRead(notificationId) {
-    fetch(`/student/notifications/${notificationId}/mark-read`, {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-            'Content-Type': 'application/json'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            location.reload();
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-    });
-}
-</script>
 
 @endsection

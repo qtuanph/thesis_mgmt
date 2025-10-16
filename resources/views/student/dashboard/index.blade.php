@@ -161,6 +161,66 @@
         color: #6c757d;
     }
 
+    /* FIX: THÊM STYLES CHO ĐIỂM SỐ */
+    .grade-row {
+        font-weight: 600;
+        border-top: 1px solid rgba(0,0,0,0.1);
+        padding-top: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .grade-display {
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .grade-display.grade-success {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .grade-display.grade-info {
+        background: #cce7ff;
+        color: #004085;
+    }
+    
+    .grade-display.grade-primary {
+        background: #cce0ff;
+        color: #003087;
+    }
+    
+    .grade-display.grade-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .grade-display.grade-danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .grade-display.grade-secondary {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+    
+    .grade-letter {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+    
+    .grade-description {
+        font-size: 0.875rem;
+        color: #6c757d;
+        font-style: italic;
+        margin-top: 0.25rem;
+    }
+    
     /* Responsive */
     @media (max-width: 768px) {
         .timeline::before {

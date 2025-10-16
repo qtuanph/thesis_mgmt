@@ -20,13 +20,13 @@
     </div>
 @endif
 
-<!-- Statistics Cards -->
+<!-- Statistics Cards - FIX LABELS -->
 <div class="row g-3 mb-4">
     <div class="col-md-2">
         <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
             <div class="card-body">
-                <i class="bi bi-file-earmark text-danger fs-1 mb-2"></i>
-                <h4 class="fw-bold text-danger">{{ $stats['total'] }}</h4>
+                <i class="bi bi-files text-primary fs-1 mb-2"></i>
+                <h4 class="fw-bold text-primary">{{ $stats['total'] }}</h4>
                 <small class="text-muted">Tổng bài nộp</small>
             </div>
         </div>
@@ -34,8 +34,8 @@
     <div class="col-md-2">
         <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
             <div class="card-body">
-                <i class="bi bi-award text-success fs-1 mb-2"></i>
-                <h4 class="fw-bold text-success">{{ $stats['graded'] }}</h4>
+                <i class="bi bi-chat-text text-success fs-1 mb-2"></i>
+                <h4 class="fw-bold text-success">{{ $stats['with_feedback'] }}</h4>
                 <small class="text-muted">Có feedback</small>
             </div>
         </div>
@@ -44,7 +44,7 @@
         <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
             <div class="card-body">
                 <i class="bi bi-hourglass-split text-warning fs-1 mb-2"></i>
-                <h4 class="fw-bold text-warning">{{ $stats['ungraded'] }}</h4>
+                <h4 class="fw-bold text-warning">{{ $stats['no_feedback'] }}</h4>
                 <small class="text-muted">Chưa có feedback</small>
             </div>
         </div>
@@ -52,18 +52,9 @@
     <div class="col-md-2">
         <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
             <div class="card-body">
-                <i class="bi bi-chat-text text-info fs-1 mb-2"></i>
-                <h4 class="fw-bold text-info">{{ $stats['has_feedback'] }}</h4>
-                <small class="text-muted">Có feedback</small>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-eye text-secondary fs-1 mb-2"></i>
-                <h4 class="fw-bold text-secondary">{{ $stats['pending_review'] }}</h4>
-                <small class="text-muted">Chờ đánh giá</small>
+                <i class="bi bi-award text-info fs-1 mb-2"></i>
+                <h4 class="fw-bold text-info">{{ $stats['graded_projects'] }}</h4>
+                <small class="text-muted">Đồ án có điểm</small>
             </div>
         </div>
     </div>

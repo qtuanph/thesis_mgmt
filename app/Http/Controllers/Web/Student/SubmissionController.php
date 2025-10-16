@@ -6,199 +6,192 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
-use App\Models\Milestone;
 use App\Models\Submission;
+use App\Models\Milestone;
 
 class SubmissionController extends Controller
 {
     /**
-     * Display submissions by type
+     * Display student's submissions - FILTERING BY TYPE
      */
     public function index(Request $request)
     {
         $user = Auth::user();
+        
+        if (!$user->projects) {
+            return redirect()->route('student.register.index')
+                           ->with('info', 'Bạn chưa có dự án. Hãy đăng ký để bắt đầu nộp bài.');
+        }
+
         $project = $user->projects;
         
-        if (!$project) {
-            return redirect()->route('student.dashboard')
-                            ->with('warning', 'Bạn chưa có dự án nào. Hãy đăng ký đợt đồ án để bắt đầu.');
-        }
-
-        $type = $request->get('type');
+        // Load project with milestones and submissions
+        $project->load(['batch.milestones', 'submissions.milestone']);
         
-        // Map submission types to milestone names
-        $milestoneNames = [
-            'proposal' => 'Nộp đề cương',
-            'progress' => 'Nộp báo cáo tiến độ',
-            'final' => 'Nộp đồ án cuối cùng'
+        $query = $project->submissions();
+        
+        // Filter by submission type if provided
+        $submissionType = $request->get('type'); // proposal, progress, final
+        if ($submissionType) {
+            $milestoneNames = $this->getMilestoneNamesByType($submissionType);
+            $query->whereHas('milestone', function($q) use ($milestoneNames) {
+                $q->whereIn('name', $milestoneNames);
+            });
+        }
+        
+        $submissions = $query->with('milestone')->orderBy('submitted_at', 'desc')->get();
+        
+        // Get available milestones for new submissions
+        $availableMilestones = $project->batch->milestones()
+                                            ->whereIn('name', [
+                                                'Nộp đề cương',
+                                                'Nộp báo cáo tiến độ',
+                                                'Nộp đồ án cuối cùng'
+                                            ])
+                                            ->where('end_date', '>=', now())
+                                            ->orderBy('start_date', 'asc')
+                                            ->get();
+        
+        // Calculate stats - SỬA ĐÚNG FIELD THEO DATABASE SCHEMA
+        $stats = [
+            'total_submissions' => $submissions->count(),
+            'with_feedback' => $submissions->whereNotNull('feedback')->count(),
+            'no_feedback' => $submissions->whereNull('feedback')->count(),
+            'project_grade' => $project->final_grade ?? null,
         ];
-
-        $milestoneName = $milestoneNames[$type] ?? null;
         
-        if (!$milestoneName) {
-            return redirect()->route('student.project')
-                            ->with('error', 'Loại bài nộp không hợp lệ.');
-        }
-
-        // Find the milestone
-        $milestone = $project->batch->milestones()
-                           ->where('name', $milestoneName)
-                           ->first();
-
-        if (!$milestone) {
-            return redirect()->route('student.project')
-                            ->with('error', "Không tìm thấy milestone: {$milestoneName}");
-        }
-
-        // Check existing submission
-        $existingSubmission = $project->submissions()
-                                    ->where('milestone_id', $milestone->id)
-                                    ->first();
-
-        // Check if can submit
-        $canSubmit = now()->between($milestone->start_date, $milestone->end_date);
-        $isOverdue = now()->gt($milestone->end_date);
-
         return view('student.submissions.index', compact(
-            'project', 'milestone', 'existingSubmission', 'canSubmit', 'isOverdue', 'type', 'user'
+            'user', 'project', 'submissions', 'availableMilestones', 'stats', 'submissionType'
         ));
     }
 
     /**
-     * Show create submission form
+     * Show form for creating new submission
      */
-    public function create(Request $request)
+    public function create($milestoneId)
     {
         $user = Auth::user();
-        $project = $user->projects;
         
-        if (!$project) {
-            return redirect()->route('student.dashboard')
-                            ->with('error', 'Bạn chưa có dự án nào.');
+        if (!$user->projects) {
+            return redirect()->route('student.register.index')
+                           ->with('error', 'Bạn chưa có dự án.');
         }
 
-        $milestoneId = $request->get('milestone_id');
-        $milestone = Milestone::findOrFail($milestoneId);
-
-        // Verify milestone belongs to student's batch
-        if ($milestone->batch_id !== $project->batch_id) {
-            return redirect()->route('student.project')
-                            ->with('error', 'Milestone không thuộc về dự án của bạn.');
+        $project = $user->projects;
+        $milestone = \App\Models\Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
+        
+        // Check if deadline has passed
+        if (now()->gt($milestone->end_date)) {
+            return redirect()->route('student.submissions.index')
+                           ->with('error', "Đã quá hạn nộp bài cho: {$milestone->name}");
         }
-
+        
         // Check if already submitted
         $existingSubmission = $project->submissions()
                                     ->where('milestone_id', $milestone->id)
                                     ->first();
-
+        
         if ($existingSubmission) {
             return redirect()->route('student.submissions.show', $existingSubmission->id)
-                            ->with('info', 'Bạn đã nộp bài cho milestone này rồi.');
+                           ->with('info', 'Bạn đã nộp bài cho milestone này rồi.');
         }
-
-        // Check if can submit (within timeline)
-        if (!now()->between($milestone->start_date, $milestone->end_date)) {
-            return redirect()->route('student.project')
-                            ->with('error', 'Không trong thời gian nộp bài cho milestone này.');
-        }
-
-        return view('student.submissions.create', compact('milestone', 'project', 'user'));
+        
+        return view('student.submissions.create', compact('user', 'project', 'milestone', 'existingSubmission'));
     }
 
     /**
-     * Store a newly created submission
+     * Store new submission
      */
-    public function store(Request $request)
+    public function store(Request $request, $milestoneId)
     {
         $request->validate([
-            'milestone_id' => 'required|exists:milestones,id',
-            'submission_file' => 'required|file|mimes:pdf,doc,docx,zip|max:10240', // 10MB max
-            'notes' => 'nullable|string|max:500'
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string|max:1000',
+            'file' => 'required|file|mimes:pdf,doc,docx,zip,rar|max:10240', // 10MB max
         ], [
-            'submission_file.required' => 'Vui lòng chọn file để nộp',
-            'submission_file.mimes' => 'File phải là định dạng: PDF, DOC, DOCX, ZIP',
-            'submission_file.max' => 'File không được vượt quá 10MB'
+            'file.required' => 'Vui lòng chọn file để nộp',
+            'file.mimes' => 'File phải có định dạng: PDF, DOC, DOCX, ZIP, RAR',
+            'file.max' => 'Kích thước file không được vượt quá 10MB',
         ]);
 
         $user = Auth::user();
         $project = $user->projects;
         
         if (!$project) {
-            return redirect()->route('student.dashboard')
-                            ->with('error', 'Bạn chưa có dự án nào.');
+            return back()->withErrors(['error' => 'Bạn chưa có dự án.']);
+        }
+
+        $milestone = \App\Models\Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
+        
+        // Check deadline
+        if (now()->gt($milestone->end_date)) {
+            return back()->withErrors(['error' => "Đã quá hạn nộp bài cho: {$milestone->name}"]);
         }
         
-        $milestone = Milestone::where('id', $request->milestone_id)
-                             ->where('batch_id', $project->batch_id)
-                             ->firstOrFail();
-
-        // Check if already submitted
-        $existingSubmission = $project->submissions()
-                                    ->where('milestone_id', $milestone->id)
-                                    ->first();
-
-        if ($existingSubmission) {
+        // Check existing submission
+        if ($project->submissions()->where('milestone_id', $milestone->id)->exists()) {
             return back()->withErrors(['error' => 'Bạn đã nộp bài cho milestone này rồi.']);
         }
 
         try {
-            // Store file
-            $file = $request->file('submission_file');
-            $fileName = time() . '_' . $user->username . '_' . $file->getClientOriginalName();
-            $filePath = $file->storeAs("submissions/{$project->code}", $fileName, 'local');
-
-            // Create submission
-            $submission = Submission::create([
+            // Store file với tên chuẩn: username_batchcode_loaitailieu
+            $file = $request->file('file');
+            $originalExtension = $file->getClientOriginalExtension();
+            
+            // Xác định loại tài liệu dựa trên milestone name
+            $documentType = $this->getDocumentTypeFromMilestone($milestone->name);
+            
+            // Tạo tên file chuẩn: username_batchcode_loaitailieu.extension
+            $standardFileName = "{$user->username}_{$project->batch->code}_{$documentType}.{$originalExtension}";
+            
+            // Store file với tên chuẩn
+            $filePath = $file->storeAs('submissions/' . $project->code, $standardFileName, 'local');
+            
+            // Create submission - SỬA ĐÚNG FIELD THEO SCHEMA
+            $submission = \App\Models\Submission::create([
                 'project_id' => $project->id,
                 'milestone_id' => $milestone->id,
                 'file_path' => $filePath,
-                'file_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'notes' => $request->notes,
                 'submitted_at' => now()
             ]);
-
-            // Create notification for supervisors - FIX SYNTAX ERROR
-            $supervisors = collect([$project->supervisor1, $project->supervisor2])->filter();
             
+            // Create notification for supervisors
+            $supervisors = collect([$project->supervisor1, $project->supervisor2])->filter();
             foreach ($supervisors as $supervisor) {
-                if ($supervisor) {
-                    \App\Models\Notification::create([
-                        'user_id' => $supervisor->id,
-                        'title' => 'Sinh viên nộp bài mới',
-                        'message' => "Sinh viên " . ($user->display_name ? $user->display_name : $user->username) . " đã nộp bài cho milestone '{$milestone->name}' trong dự án {$project->code}.",
-                        'type' => 'info',
-                        'related_id' => $submission->id,
-                        'related_type' => 'submission',
-                        'is_read' => false
-                    ]);
-                }
+                \App\Models\Notification::create([
+                    'user_id' => $supervisor->id,
+                    'title' => 'Sinh viên vừa nộp bài mới',
+                    'message' => "Sinh viên {$user->username} đã nộp {$documentType} cho milestone: {$milestone->name}. Hãy kiểm tra và phản hồi kịp thời.",
+                    'type' => 'info',
+                    'related_id' => $submission->id,
+                    'related_type' => 'submission',
+                    'is_read' => false
+                ]);
             }
-
-            // Update project status if needed
-            $this->updateProjectStatus($project);
-
-            return redirect()->route('student.submissions.show', $submission->id)
-                            ->with('success', "Nộp bài '{$milestone->name}' thành công!");
-
+            
+            return redirect()->route('student.submissions.index')
+                           ->with('success', "Nộp {$documentType} thành công cho: {$milestone->name}!");
+                           
         } catch (\Exception $e) {
-            Log::error("Error storing submission: " . $e->getMessage());
-            return back()->withErrors(['error' => 'Lỗi nộp bài: ' . $e->getMessage()]);
+            \Log::error("Error creating submission: " . $e->getMessage());
+            return back()->withErrors(['error' => 'Lỗi nộp bài: ' . $e->getMessage()])->withInput();
         }
     }
 
     /**
-     * Display the specified submission
+     * Display specific submission
      */
     public function show($id)
     {
         $user = Auth::user();
-        $submission = Submission::with(['milestone', 'project'])
-                               ->where('project_id', $user->projects->id ?? 0)
+        
+        $submission = \App\Models\Submission::with(['milestone', 'project'])
+                               ->whereHas('project', function($q) use ($user) {
+                                   $q->where('student_id', $user->id);
+                               })
                                ->findOrFail($id);
-
-        return view('student.submissions.show', compact('submission', 'user'));
+        
+        return view('student.submissions.show', compact('user', 'submission'));
     }
 
     /**
@@ -207,44 +200,93 @@ class SubmissionController extends Controller
     public function download($id)
     {
         $user = Auth::user();
-        $submission = Submission::where('project_id', $user->projects->id ?? 0)
-                               ->findOrFail($id);
-
+        
+        $submission = \App\Models\Submission::whereHas('project', function($q) use ($user) {
+                                    $q->where('student_id', $user->id);
+                                })
+                                ->findOrFail($id);
+        
         if (!Storage::disk('local')->exists($submission->file_path)) {
-            return back()->with('error', 'File không tồn tại.');
+            return back()->withErrors(['error' => 'File không tồn tại.']);
         }
-
-        return response()->download(Storage::path($submission->file_path), $submission->file_name);
+        
+        // Download với tên gốc để user-friendly
+        $downloadName = $submission->original_file_name ?? basename($submission->file_path);
+        
+        return Storage::disk('local')->download($submission->file_path, $downloadName);
     }
 
     /**
-     * Update project status based on submissions
+     * Delete submission (if allowed)
      */
-    private function updateProjectStatus($project)
+    public function destroy($id)
     {
-        $requiredMilestones = ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
-        $completedCount = 0;
-
-        foreach ($requiredMilestones as $milestoneName) {
-            if ($project->hasSubmissionFor($milestoneName)) {
-                $completedCount++;
-            }
+        $user = Auth::user();
+        
+        $submission = Submission::whereHas('project', function($q) use ($user) {
+                                    $q->where('student_id', $user->id);
+                                })
+                                ->findOrFail($id);
+        
+        // Check if submission can be deleted (before grading)
+        if ($submission->feedback !== null) {
+            return back()->withErrors(['error' => 'Không thể xóa bài đã có feedback.']);
         }
-
-        // Update status based on completion
-        if ($completedCount === 3 && $project->status !== 'completed') {
-            $project->update(['status' => 'completed']);
+        
+        // Check if still within deadline
+        if (now()->gt($submission->milestone->end_date)) {
+            return back()->withErrors(['error' => 'Không thể xóa bài sau deadline.']);
+        }
+        
+        try {
+            // Delete file
+            if (Storage::disk('local')->exists($submission->file_path)) {
+                Storage::disk('local')->delete($submission->file_path);
+            }
             
-            // Notify student
-            \App\Models\Notification::create([
-                'user_id' => $project->student_id,
-                'title' => 'Hoàn thành tất cả bài nộp',
-                'message' => "Chúc mừng! Bạn đã nộp đủ tất cả bài cho dự án {$project->code}. Chờ giảng viên chấm điểm.",
-                'type' => 'success',
-                'related_id' => $project->id,
-                'related_type' => 'project',
-                'is_read' => false
-            ]);
+            $submission->delete();
+            
+            return redirect()->route('student.submissions.index')
+                           ->with('success', 'Xóa bài nộp thành công.');
+                           
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Lỗi xóa bài: ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Get milestone names by submission type
+     */
+    private function getMilestoneNamesByType($type)
+    {
+        switch ($type) {
+            case 'proposal':
+                return ['Nộp đề cương'];
+            case 'progress':
+                return ['Nộp báo cáo tiến độ'];
+            case 'final':
+                return ['Nộp đồ án cuối cùng'];
+            default:
+                return ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
+        }
+    }
+
+    /**
+     * Xác định loại tài liệu từ tên milestone
+     */
+    private function getDocumentTypeFromMilestone($milestoneName)
+    {
+        $milestoneName = strtolower($milestoneName);
+        
+        if (strpos($milestoneName, 'đề cương') !== false) {
+            return 'De_Cuong';
+        } elseif (strpos($milestoneName, 'báo cáo tiến độ') !== false) {
+            return 'Bao_Cao_Tien_Do';
+        } elseif (strpos($milestoneName, 'đồ án cuối cùng') !== false) {
+            return 'Do_An_Cuoi_Cung';
+        } else {
+            // Fallback cho các milestone khác
+            return 'Tai_Lieu_Khac';
         }
     }
 }

@@ -6,83 +6,83 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Submission;
 use App\Models\Project;
-use App\Models\Batch;
-use App\Models\Milestone;
+use App\Models\Batch; // Thêm import cho Batch
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class SubmissionController extends Controller
 {
     /**
-     * Hiển thị tất cả submissions với filtering
+     * Hiển thị tất cả submissions với filtering và thống kê chính xác
      */
     public function index(Request $request)
     {
-        $query = Submission::with(['project.student', 'project.supervisor1', 'project.supervisor2', 'milestone', 'project.batch']);
+        $query = Submission::with(['project.student', 'project.supervisor1', 'milestone']);
         
-        // Filter by batch
-        if ($request->has('batch_id') && $request->batch_id) {
-            $query->whereHas('project', function($q) use ($request) {
-                $q->where('batch_id', $request->batch_id);
-            });
-        }
-        
-        // Filter by milestone type
-        if ($request->has('milestone_type') && $request->milestone_type) {
-            $query->whereHas('milestone', function($q) use ($request) {
-                $q->where('name', 'LIKE', '%' . $request->milestone_type . '%');
-            });
-        }
-        
-        // Filter by status
-        if ($request->has('status') && $request->status) {
-            if ($request->status === 'graded') {
-                // Submissions có feedback (vì grade nằm ở project table)
-                $query->whereNotNull('feedback');
-            } elseif ($request->status === 'ungraded') {
-                // Submissions chưa có feedback
-                $query->whereNull('feedback');
-            } elseif ($request->status === 'has_feedback') {
+        // Filter by feedback status
+        if ($request->filled('status')) {
+            if ($request->status === 'feedback') {
                 $query->whereNotNull('feedback');
             } elseif ($request->status === 'no_feedback') {
                 $query->whereNull('feedback');
             }
         }
         
-        // Search by student name or project title
-        if ($request->has('search') && $request->search) {
+        // Filter by batch
+        if ($request->filled('batch_id')) {
+            $query->whereHas('project', function($q) use ($request) {
+                $q->where('batch_id', $request->batch_id);
+            });
+        }
+        
+        // Filter by milestone type
+        if ($request->filled('milestone_type')) {
+            $milestoneNames = $this->getMilestoneNamesByType($request->milestone_type);
+            $query->whereHas('milestone', function($q) use ($milestoneNames) {
+                $q->whereIn('name', $milestoneNames);
+            });
+        }
+        
+        // Search
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->whereHas('project', function($q2) use ($search) {
-                    $q2->where('title', 'LIKE', "%{$search}%")
-                       ->orWhere('code', 'LIKE', "%{$search}%")
-                       ->orWhereHas('student', function($q3) use ($search) {
-                           $q3->where('display_name', 'LIKE', "%{$search}%")
-                              ->orWhere('username', 'LIKE', "%{$search}%");
-                       });
+                $q->whereHas('project.student', function($q2) use ($search) {
+                    $q2->where('username', 'LIKE', "%{$search}%")
+                       ->orWhere('display_name', 'LIKE', "%{$search}%");
                 });
             });
         }
         
+        // Sử dụng một câu truy vấn duy nhất để lấy tất cả các số liệu, giúp tăng hiệu năng.
+        $statsQuery = clone $query;
+        $statsResult = $statsQuery->selectRaw("
+                count(*) as total,
+                count(case when feedback is not null then 1 end) as with_feedback,
+                count(case when feedback is null then 1 end) as no_feedback
+            ")->first();
+
+        $stats = [
+            'total'           => $statsResult->total,
+            'with_feedback'   => $statsResult->with_feedback,
+            'no_feedback'     => $statsResult->no_feedback,
+            'graded_projects' => Project::whereNotNull('final_grade')->count(), // Con số này là tổng quan, không phụ thuộc bộ lọc
+        ];
+        
+        // Phân trang kết quả cuối cùng
         $submissions = $query->orderBy('submitted_at', 'desc')->paginate(15);
         
-        // Get filter options
-        $batches = Batch::with('semester')->orderBy('start_date', 'desc')->get();
+        $batches = Batch::with('semester')
+                           ->orderBy('start_date', 'desc')
+                           ->get();
+        
         $milestoneTypes = [
-            'đề cương' => 'Đề cương',
-            'báo cáo tiến độ' => 'Báo cáo tiến độ', 
-            'đồ án cuối cùng' => 'Đồ án cuối cùng'
+            'proposal' => 'Đề cương',
+            'progress' => 'Báo cáo tiến độ', 
+            'final'    => 'Đồ án cuối cùng'
         ];
         
-        // Statistics - SỬA ĐỂ PHẢN ÁNH DATABASE THẬT
-        $stats = [
-            'total' => Submission::count(),
-            'graded' => Submission::whereNotNull('feedback')->count(), // Có feedback thay vì có grade
-            'ungraded' => Submission::whereNull('feedback')->count(),
-            'has_feedback' => Submission::whereNotNull('feedback')->count(),
-            'pending_review' => Submission::whereNull('feedback')->count()
-        ];
-        
-        return view('admin.submissions.index', compact('submissions', 'batches', 'milestoneTypes', 'stats'));
+        return view('admin.submissions.index', compact('submissions', 'stats', 'batches', 'milestoneTypes'));
     }
 
     /**
@@ -102,105 +102,112 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Cập nhật feedback - BỎ ADMIN_NOTES & GRADE
-     */
-    public function updateFeedback(Request $request, $id)
-    {
-        $request->validate([
-            'feedback' => 'nullable|string'
-        ]);
-
-        $submission = Submission::findOrFail($id);
-        
-        $submission->update([
-            'feedback' => $request->feedback,
-            'feedback_by' => auth()->id(),
-            'feedback_at' => now()
-        ]);
-
-        // Tạo notification cho sinh viên
-        if ($request->feedback) {
-            \App\Models\Notification::create([
-                'user_id' => $submission->project->student_id,
-                'title' => 'Có phản hồi mới cho bài nộp',
-                'message' => "Admin đã đánh giá bài nộp '{$submission->milestone->name}' của bạn. Vui lòng kiểm tra.",
-                'type' => 'info',
-                'related_id' => $submission->id,
-                'related_type' => 'submission',
-                'is_read' => false
-            ]);
-        }
-
-        return redirect()->route('admin.submissions.show', $id)
-                        ->with('success', 'Cập nhật feedback thành công!');
-    }
-
-    /**
-     * Download file submission - SỬA LẠI ĐỂ LẤY ĐÚNG FILE
+     * Download file submission
      */
     public function download($id)
     {
         $submission = Submission::findOrFail($id);
         
-        // Kiểm tra file path tồn tại
-        if (!$submission->file_path) {
-            return back()->withErrors(['error' => 'File path không tồn tại trong database']);
-        }
-
-        // Kiểm tra file tồn tại trong storage/app (KHÔNG PHẢI storage/app/public)
         if (!Storage::disk('local')->exists($submission->file_path)) {
-            return back()->withErrors(['error' => "File không tồn tại: {$submission->file_path}"]);
+            return back()->with('error', 'File không tồn tại trên server.');
         }
-
-        // Lấy tên file gốc hoặc tạo tên mới
-        $originalName = $submission->original_filename ?? basename($submission->file_path);
         
-
-        // DOWNLOAD từ storage/app
-        return Storage::disk('local')->download($submission->file_path, $originalName);
+        return Storage::disk('local')->download($submission->file_path, $submission->file_name ?? basename($submission->file_path));
     }
 
     /**
-     * Bulk feedback - BỎ GRADE
+     * Cập nhật feedback
      */
-    public function bulkFeedback(Request $request)
+    public function updateFeedback(Request $request, $id)
     {
         $request->validate([
-            'submission_ids' => 'required|array',
-            'submission_ids.*' => 'exists:submissions,id',
-            'bulk_feedback' => 'required|string'
+            'feedback' => 'nullable|string|max:2000'
         ]);
 
-        $submissions = Submission::whereIn('id', $request->submission_ids)->get();
+        $submission = Submission::findOrFail($id);
         
-        foreach ($submissions as $submission) {
+        try {
             $submission->update([
-                'feedback' => $request->bulk_feedback,
-                'feedback_by' => auth()->id(),
+                'feedback_by' => Auth::id(),
+                'feedback_by' => auth()->user()->id,
                 'feedback_at' => now()
             ]);
 
-            // Notification cho từng sinh viên
-            \App\Models\Notification::create([
-                'user_id' => $submission->project->student_id,
-                'title' => 'Có phản hồi mới cho bài nộp',
-                'message' => "Admin đã đánh giá bài nộp '{$submission->milestone->name}' của bạn.",
-                'type' => 'info',
-                'related_id' => $submission->id,
-                'related_type' => 'submission',
-                'is_read' => false
-            ]);
-        }
+            if ($request->filled('feedback')) {
+                // Thông báo cho sinh viên
+                \App\Models\Notification::create([
+                    'user_id' => $submission->project->student_id,
+                    'title' => 'Bài nộp đã có phản hồi',
+                    'message' => "Bài nộp cho '{$submission->milestone->name}' đã được admin phản hồi. Hãy kiểm tra ngay!",
+                    'type' => 'info',
+                    'related_id' => $submission->id,
+                    'related_type' => 'submission'
+                ]);
 
-        return back()->with('success', "Đã cập nhật feedback cho {$submissions->count()} bài nộp!");
+                // Thông báo cho giảng viên hướng dẫn
+                $supervisors = collect([$submission->project->supervisor1, $submission->project->supervisor2])->filter();
+                
+                // TỐI ƯU HÓA: Tách logic lấy tên sinh viên ra một biến để code an toàn và dễ đọc hơn
+                $studentName = $submission->project->student->display_name ?? $submission->project->student->username;
+
+                foreach ($supervisors as $supervisor) {
+                    \App\Models\Notification::create([
+                        'user_id' => $supervisor->id,
+                        'title' => 'Admin đã phản hồi bài nộp',
+                        'message' => "Admin đã phản hồi bài nộp '{$submission->milestone->name}' của sinh viên {$studentName}",
+                        'type' => 'info',
+                        'related_id' => $submission->id,
+                        'related_type' => 'submission'
+                    ]);
+                }
+            }
+
+            return redirect()->route('admin.submissions.show', $id)
+                           ->with('success', 'Cập nhật feedback thành công!');
+                           
+        } catch (\Exception $e) {
+            return back()->with('error', 'Lỗi cập nhật: ' . $e->getMessage());
+        }
     }
 
     /**
-     * Export submissions data
+     * Xóa submission
      */
-    public function export(Request $request)
+    public function destroy($id)
     {
-        // TODO: Implement Excel export
-        return back()->with('info', 'Chức năng export sẽ được triển khai sau.');
+        $submission = Submission::findOrFail($id);
+        
+        try {
+            if (Storage::disk('local')->exists($submission->file_path)) {
+                Storage::disk('local')->delete($submission->file_path);
+            }
+            
+            $submission->delete();
+            
+            return redirect()->route('admin.submissions.index')
+                           ->with('success', 'Xóa bài nộp thành công.');
+                           
+        } catch (\Exception $e) {
+            return back()->with('error', 'Lỗi xóa: ' . $e->getMessage());
+        }
     }
+
+    /**
+     * Get milestone names by type
+     */
+    private function getMilestoneNamesByType($type)
+    {
+        return match ($type) {
+            'proposal' => ['Nộp đề cương'],
+            'progress' => ['Nộp báo cáo tiến độ'],
+            'final' => ['Nộp đồ án cuối cùng'],
+            default => ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'],
+        };
+    }
+
+    // Standard RESTful methods
+    public function create() { abort(403, 'Admin không thể tạo submission.'); }
+    public function store(Request $request) { abort(403, 'Admin không thể tạo submission.'); }
+    public function edit($id) { return redirect()->route('admin.submissions.show', $id); }
+    public function update(Request $request, $id) { return $this->updateFeedback($request, $id); }
 }

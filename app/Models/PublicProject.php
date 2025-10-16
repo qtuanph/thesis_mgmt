@@ -3,96 +3,131 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class PublicProject extends Model
 {
-    protected $table = 'public_projects';
-
+    public $timestamps = false;
+    
     protected $fillable = [
-        'project_id',
-        'title',
-        'description',
-        'student_name',
-        'supervisor1_name',
-        'supervisor2_name',
-        'department',
-        'year',
-        'final_grade',
-        'file_path',
-        'views_count',
-        'downloads_count',
-        'added_at'
+        'project_id', 'title', 'description', 'student_name', 'student_code',
+        'supervisor_name', 'final_grade', 'academic_year', 'semester', 'published_at'
     ];
 
     protected $casts = [
-        'final_grade' => 'decimal:2',
-        'year' => 'integer',
-        'views_count' => 'integer',
-        'downloads_count' => 'integer',
-        'added_at' => 'datetime'
+        'final_grade' => 'decimal:2', // FIX: SỬ DỤNG final_grade THAY VÌ grade
+        'published_at' => 'datetime'
     ];
 
-    /**
-     * Quan hệ n-1 với project
-     */
-    public function project()
+    // Relationships
+    public function project(): BelongsTo
     {
-        return $this->belongsTo(Project::class, 'project_id');
+        return $this->belongsTo(Project::class);
+    }
+
+    // --- ACCESSORS ---
+
+    /**
+     * Get grade color for display - FIX: SỬ DỤNG final_grade
+     */
+    public function getGradeColorAttribute()
+    {
+        if ($this->final_grade === null) return 'secondary';
+        if ($this->final_grade >= 9.0) return 'success';
+        if ($this->final_grade >= 8.0) return 'info';
+        if ($this->final_grade >= 7.0) return 'primary';
+        if ($this->final_grade >= 5.0) return 'warning';
+        return 'danger';
     }
 
     /**
-     * Increment views count
+     * Get grade letter - FIX: SỬ DỤNG final_grade
      */
-    public function incrementViews(): void
+    public function getGradeLetterAttribute()
     {
-        $this->increment('views_count');
+        if ($this->final_grade === null) return '-';
+        if ($this->final_grade >= 9.0) return 'A';
+        if ($this->final_grade >= 8.0) return 'B';
+        if ($this->final_grade >= 7.0) return 'C';
+        if ($this->final_grade >= 5.0) return 'D';
+        return 'F';
     }
 
     /**
-     * Increment downloads count
+     * Get grade description - FIX: SỬ DỤNG final_grade
      */
-    public function incrementDownloads(): void
+    public function getGradeDescriptionAttribute()
     {
-        $this->increment('downloads_count');
+        if ($this->final_grade === null) return 'Chưa chấm điểm';
+        if ($this->final_grade >= 9.0) return 'Xuất sắc';
+        if ($this->final_grade >= 8.0) return 'Giỏi';
+        if ($this->final_grade >= 7.0) return 'Khá';
+        if ($this->final_grade >= 5.0) return 'Trung bình';
+        return 'Yếu';
     }
 
     /**
-     * Get grade badge class
+     * Get formatted academic info
      */
-    public function getGradeBadgeClass(): string
+    public function getAcademicInfoAttribute()
     {
-        if ($this->final_grade >= 9.0) return 'bg-success';
-        if ($this->final_grade >= 8.0) return 'bg-info';
-        if ($this->final_grade >= 7.0) return 'bg-warning';
-        return 'bg-secondary';
+        return "{$this->semester} {$this->academic_year}";
     }
 
     /**
-     * Get supervisors display string
+     * Check if project has files
      */
-    public function getSupervisorsDisplayAttribute(): string
+    public function getHasFilesAttribute()
     {
-        $supervisors = [$this->supervisor1_name];
-        if ($this->supervisor2_name) {
-            $supervisors[] = $this->supervisor2_name;
+        $projectPath = "public_projects/{$this->id}";
+        return Storage::disk('local')->exists($projectPath) && 
+               count(Storage::disk('local')->allFiles($projectPath)) > 0;
+    }
+
+    /**
+     * Get project file count
+     */
+    public function getFileCountAttribute()
+    {
+        $projectPath = "public_projects/{$this->id}";
+        if (!Storage::disk('local')->exists($projectPath)) {
+            return 0;
         }
-        return implode(', ', $supervisors);
+        return count(Storage::disk('local')->allFiles($projectPath));
+    }
+
+    // --- SCOPES ---
+
+    /**
+     * Scope by academic year
+     */
+    public function scopeByAcademicYear($query, $year)
+    {
+        return $query->where('academic_year', $year);
     }
 
     /**
-     * Scope for high grade projects
+     * Scope by semester
      */
-    public function scopeHighGrade($query, $minGrade = 8.0)
+    public function scopeBySemester($query, $semester)
     {
-        return $query->where('final_grade', '>=', $minGrade);
+        return $query->where('semester', $semester);
     }
 
     /**
-     * Scope for recent projects
+     * Scope by grade range - FIX: SỬ DỤNG final_grade
      */
-    public function scopeRecent($query, $years = 3)
+    public function scopeByGradeRange($query, $min, $max)
     {
-        $fromYear = now()->year - $years;
-        return $query->where('year', '>=', $fromYear);
+        return $query->whereBetween('final_grade', [$min, $max]);
+    }
+
+    /**
+     * Scope high grade projects - FIX: SỬ DỤNG final_grade
+     */
+    public function scopeHighGrade($query, $threshold = 8.0)
+    {
+        return $query->where('final_grade', '>=', $threshold);
     }
 }

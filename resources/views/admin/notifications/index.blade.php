@@ -207,8 +207,8 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge bg-{{ $notification->type === 'success' ? 'success' : ($notification->type === 'error' ? 'danger' : ($notification->type === 'warning' ? 'warning' : 'info')) }}">
-                                        {{ $notificationTypes[$notification->type] }}
+                                    <span class="badge bg-{{ $notification->type === 'success' ? 'success' : ($notification->type === 'error' || $notification->type === 'danger' ? 'danger' : ($notification->type === 'warning' ? 'warning' : 'info')) }}">
+                                        {{ $notificationTypes[$notification->type] ?? ucfirst($notification->type) }}
                                     </span>
                                 </td>
                                 <td>

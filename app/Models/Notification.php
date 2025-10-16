@@ -110,4 +110,27 @@ class Notification extends Model
     {
         return $query->where('type', $type);
     }
+
+    /**
+     * CONSTANTS cho notification types - CHUẨN HÓA
+     */
+    const TYPE_INFO = 'info';
+    const TYPE_SUCCESS = 'success';
+    const TYPE_WARNING = 'warning';
+    const TYPE_ERROR = 'error';
+    const TYPE_SYSTEM = 'system';
+
+    /**
+     * Get all valid notification types
+     */
+    public static function getValidTypes()
+    {
+        return [
+            self::TYPE_INFO => 'Thông tin',
+            self::TYPE_SUCCESS => 'Thành công',
+            self::TYPE_WARNING => 'Cảnh báo',
+            self::TYPE_ERROR => 'Lỗi',
+            self::TYPE_SYSTEM => 'Hệ thống'
+        ];
+    }
 }
