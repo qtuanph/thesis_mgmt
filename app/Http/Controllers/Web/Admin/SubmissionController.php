@@ -129,7 +129,6 @@ class SubmissionController extends Controller
         try {
             $submission->update([
                 'feedback_by' => Auth::id(),
-                'feedback_by' => auth()->user()->id,
                 'feedback_at' => now()
             ]);
 

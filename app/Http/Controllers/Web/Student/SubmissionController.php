@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use App\Models\Submission;
 use App\Models\Milestone;
+use App\Models\Notification;
 
 class SubmissionController extends Controller
 {
@@ -78,7 +80,7 @@ class SubmissionController extends Controller
         }
 
         $project = $user->projects;
-        $milestone = \App\Models\Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
+        $milestone = Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
         
         // Check if deadline has passed
         if (now()->gt($milestone->end_date)) {
@@ -121,7 +123,7 @@ class SubmissionController extends Controller
             return back()->withErrors(['error' => 'Bạn chưa có dự án.']);
         }
 
-        $milestone = \App\Models\Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
+        $milestone = Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
         
         // Check deadline
         if (now()->gt($milestone->end_date)) {
@@ -148,7 +150,7 @@ class SubmissionController extends Controller
             $filePath = $file->storeAs('submissions/' . $project->code, $standardFileName, 'local');
             
             // Create submission - SỬA ĐÚNG FIELD THEO SCHEMA
-            $submission = \App\Models\Submission::create([
+            $submission = Submission::create([
                 'project_id' => $project->id,
                 'milestone_id' => $milestone->id,
                 'file_path' => $filePath,
@@ -158,7 +160,7 @@ class SubmissionController extends Controller
             // Create notification for supervisors
             $supervisors = collect([$project->supervisor1, $project->supervisor2])->filter();
             foreach ($supervisors as $supervisor) {
-                \App\Models\Notification::create([
+                Notification::create([
                     'user_id' => $supervisor->id,
                     'title' => 'Sinh viên vừa nộp bài mới',
                     'message' => "Sinh viên {$user->username} đã nộp {$documentType} cho milestone: {$milestone->name}. Hãy kiểm tra và phản hồi kịp thời.",
@@ -173,7 +175,7 @@ class SubmissionController extends Controller
                            ->with('success', "Nộp {$documentType} thành công cho: {$milestone->name}!");
                            
         } catch (\Exception $e) {
-            \Log::error("Error creating submission: " . $e->getMessage());
+            Log::error("Error creating submission: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi nộp bài: ' . $e->getMessage()])->withInput();
         }
     }
@@ -184,8 +186,8 @@ class SubmissionController extends Controller
     public function show($id)
     {
         $user = Auth::user();
-        
-        $submission = \App\Models\Submission::with(['milestone', 'project'])
+
+        $submission = Submission::with(['milestone', 'project'])
                                ->whereHas('project', function($q) use ($user) {
                                    $q->where('student_id', $user->id);
                                })
@@ -201,7 +203,7 @@ class SubmissionController extends Controller
     {
         $user = Auth::user();
         
-        $submission = \App\Models\Submission::whereHas('project', function($q) use ($user) {
+        $submission = Submission::whereHas('project', function($q) use ($user) {
                                     $q->where('student_id', $user->id);
                                 })
                                 ->findOrFail($id);

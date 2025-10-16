@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\UserRole;
@@ -335,7 +336,7 @@ class UserManagementController extends Controller
         $username = $user->username;
         
         // Prevent self-deletion
-        if ($user->id === auth()->id()) {
+        if ($user && $user instanceof User && $user->id === Auth::id()) {
             return back()->withErrors(['error' => 'Không thể xóa tài khoản của chính mình!']);
         }
         
@@ -368,7 +369,7 @@ class UserManagementController extends Controller
 
         $deletedCount = 0;
         $errors = [];
-        $currentUserId = auth()->id();
+        $currentUserId = Auth::id();
 
         foreach ($request->user_ids as $userId) {
             // Skip current user
