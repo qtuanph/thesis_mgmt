@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\Student\BatchController as StudentBatchController;
 use App\Http\Controllers\Web\Student\SubmissionController as StudentSubmissionController;
 use App\Http\Controllers\Web\Student\SupervisorController as StudentSupervisorController;
 use App\Http\Controllers\Web\Student\SupportController as StudentSupportController;
+use App\Http\Controllers\Web\Student\ChangeRequestController as StudentChangeRequestController;
 use App\Http\Controllers\Web\Lecturer\UserController as LecturerUserController;
 use App\Http\Controllers\Web\Lecturer\ProjectController as LecturerProjectController;
 use App\Http\Controllers\Web\Lecturer\SupportController as LecturerSupportController;
@@ -55,31 +56,31 @@ Route::middleware(['auth'])->get('/dashboard', function () {
 })->name('dashboard');
 
 // Student Routes
-Route::middleware(['auth', 'role:student'])->prefix('student')->group(function () {
+Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
     // Dashboard & Profile
-    Route::get('/dashboard', [StudentUserController::class, 'dashboard'])->name('student.dashboard');
-    Route::get('/profile', [StudentUserController::class, 'profile'])->name('student.profile');
-    Route::put('/profile', [StudentUserController::class, 'updateProfile'])->name('student.profile.update');
+    Route::get('/dashboard', [StudentUserController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [StudentUserController::class, 'profile'])->name('profile');
+    Route::put('/profile', [StudentUserController::class, 'updateProfile'])->name('profile.update');
     
     // PROJECT MANAGEMENT - OPTION 2: SỬ DỤNG RESOURCE ROUTE
     Route::resource('project', StudentProjectController::class, [
         'only' => ['index', 'show', 'edit', 'update'],
         'names' => [
-            'index' => 'student.project',
-            'show' => 'student.project.show', 
-            'edit' => 'student.project.edit',
-            'update' => 'student.project.update'
+            'index' => 'project',
+            'show' => 'project.show', 
+            'edit' => 'project.edit',
+            'update' => 'project.update'
         ]
     ]);
     
     // TÌM KIẾM ĐỀ TÀI - CHUYỂN SANG SEARCHCONTROLLER
-    Route::get('search-topics', [StudentSearchController::class, 'topics'])->name('student.search.topics');
-    Route::get('public-project/{id}', [StudentSearchController::class, 'viewPublicProject'])->name('student.view.public.project');
-    Route::get('download-public/{id}', [StudentSearchController::class, 'downloadPublicProject'])->name('student.download.public.project');
+    Route::get('search-topics', [StudentSearchController::class, 'topics'])->name('search.topics');
+    Route::get('public-project/{id}', [StudentSearchController::class, 'viewPublicProject'])->name('view.public.project');
+    Route::get('download-public/{id}', [StudentSearchController::class, 'downloadPublicProject'])->name('download.public.project');
 
 
     // Notifications
-    Route::prefix('notifications')->name('student.notifications.')->group(function () {
+    Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', [StudentNotificationController::class, 'index'])->name('index');
         Route::get('{id}', [StudentNotificationController::class, 'show'])->name('show');
         Route::post('{id}/mark-read', [StudentNotificationController::class, 'markAsRead'])->name('mark-read');
@@ -92,7 +93,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     });
     
     // Registration
-    Route::prefix('register')->name('student.register.')->group(function () {
+    Route::prefix('register')->name('register.')->group(function () {
         Route::get('/', [StudentRegistrationController::class, 'showRegistration'])->name('index');
         Route::post('batch', [StudentRegistrationController::class, 'registerBatch'])->name('batch');
         Route::post('supervisor', [StudentRegistrationController::class, 'registerSupervisor'])->name('supervisor');
@@ -101,7 +102,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     });
     
     // Batches
-    Route::prefix('batches')->name('student.batches.')->group(function () {
+    Route::prefix('batches')->name('batches.')->group(function () {
         Route::get('/', [StudentBatchController::class, 'index'])->name('index');
         Route::get('{batch}', [StudentBatchController::class, 'show'])->name('show');
         Route::get('available/api', [StudentBatchController::class, 'getAvailableBatches'])->name('available');
@@ -109,7 +110,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     });
     
     // Submissions
-    Route::prefix('submissions')->name('student.submissions.')->group(function () {
+    Route::prefix('submissions')->name('submissions.')->group(function () {
         Route::get('/', [StudentSubmissionController::class, 'index'])->name('index');
         Route::get('create/{milestone}', [StudentSubmissionController::class, 'create'])->name('create');
         Route::post('store/{milestone}', [StudentSubmissionController::class, 'store'])->name('store');
@@ -119,7 +120,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     });
     
     // Supervisors
-    Route::prefix('supervisors')->name('student.supervisors.')->group(function () {
+    Route::prefix('supervisors')->name('supervisors.')->group(function () {
         Route::get('/', [StudentSupervisorController::class, 'index'])->name('index');
         Route::get('change-request', [StudentSupervisorController::class, 'showChangeRequest'])->name('change-request');
         Route::post('change-request', [StudentSupervisorController::class, 'submitChangeRequest'])->name('change-request.submit');
@@ -128,7 +129,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
     });
     
     // Support
-    Route::prefix('support')->name('student.support.')->group(function () {
+    Route::prefix('support')->name('support.')->group(function () {
         Route::get('/', [StudentSupportController::class, 'index'])->name('index');
         Route::get('create', [StudentSupportController::class, 'create'])->name('create');
         Route::post('/', [StudentSupportController::class, 'store'])->name('store');
@@ -138,11 +139,20 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->group(function (
         Route::post('{id}/stop', [StudentSupportController::class, 'stopSupport'])->name('stop');
     });
     
-    // Search - SIMPLIFIED ROUTES
+    // Search 
     Route::prefix('search')->group(function () {
-        Route::get('/topics', [StudentSearchController::class, 'topics'])->name('student.search.topics');
-        Route::get('/topics/{id}', [StudentSearchController::class, 'topicDetail'])->name('student.search.topic-detail');
-        Route::get('/topics/{id}/download', [StudentSearchController::class, 'downloadTopic'])->name('student.search.download');
+        Route::get('/topics', [StudentSearchController::class, 'topics'])->name('search.topics');
+        Route::get('/topics/{id}', [StudentSearchController::class, 'topicDetail'])->name('search.topic-detail');
+        Route::get('/topics/{id}/download', [StudentSearchController::class, 'downloadTopic'])->name('search.download');
+    });
+    
+    // Change Requests 
+    Route::prefix('change-requests')->name('change-requests.')->group(function () {
+        Route::get('/', [ChangeRequestController::class, 'index'])->name('index');
+        Route::get('/create', [ChangeRequestController::class, 'create'])->name('create');
+        Route::post('/', [ChangeRequestController::class, 'store'])->name('store');
+        Route::get('/{id}', [ChangeRequestController::class, 'show'])->name('show');
+        Route::delete('/{id}', [ChangeRequestController::class, 'destroy'])->name('destroy');
     });
 });
 
