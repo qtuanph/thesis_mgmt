@@ -171,7 +171,7 @@
         <!-- Action Buttons -->
         <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
             <div>
-                <a href="{{ route('admin.notifications.index') }}" class="btn btn-secondary">
+                <a href="{{ route('admin.notifications.index') }}" class="btn btn-secondary btn-sm">
                     <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                 </a>
             </div>
@@ -180,7 +180,7 @@
                       style="display: inline-block;">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-outline-danger" 
+                    <button type="submit" class="btn btn-outline-danger btn-sm" 
                             onclick="return confirm('Bạn có chắc muốn xóa thông báo này?')">
                         <i class="bi bi-trash me-1"></i>Xóa thông báo
                     </button>
@@ -188,7 +188,7 @@
                 
                 @if($notification->user)
                 <a href="{{ route('admin.notifications.create') }}?user_id={{ $notification->user->id }}" 
-                   class="btn btn-primary">
+                   class="btn btn-primary btn-sm">
                     <i class="bi bi-reply me-1"></i>Gửi thông báo mới
                 </a>
                 @endif

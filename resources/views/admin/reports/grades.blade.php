@@ -241,7 +241,9 @@
     </div>
     @if($projects->hasPages())
         <div class="card-footer bg-light">
-            {{ $projects->links() }}
+            <div class="d-flex justify-content-center">
+                {{ $projects->appends(request()->query())->links('pagination::bootstrap-5') }}
+            </div>
         </div>
     @endif
 </div>

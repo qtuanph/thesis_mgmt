@@ -199,7 +199,9 @@
     </div>
     @if($submissions->hasPages())
         <div class="card-footer bg-light">
-            {{ $submissions->links() }}
+            <div class="d-flex justify-content-center">
+                {{ $submissions->appends(request()->query())->links('pagination::bootstrap-5') }}
+            </div>
         </div>
     @endif
 </div>
