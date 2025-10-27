@@ -1,0 +1,161 @@
+@extends('layouts.admin_dashboard')
+
+@section('page-title', 'Chỉnh sửa Dự án Công khai - Admin')
+@section('nav-public-library', 'active')
+
+@section('dashboard-content')
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-6 fw-bold text-danger">
+        <i class="bi bi-pencil-square me-3"></i>Chỉnh sửa Dự án Công khai
+    </h1>
+</div>
+
+@if($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show">
+        <strong>Có lỗi xảy ra:</strong>
+        <ul class="mb-0">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
+                <h5 class="card-title text-white mb-0">
+                    <i class="bi bi-info-circle me-2"></i>Thông tin dự án
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ route('admin.public-library.update', $publicProject->id) }}">
+                    @csrf
+                    @method('PUT')
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên đề tài <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control @error('title') is-invalid @enderror" 
+                               value="{{ old('title', $publicProject->title) }}" required maxlength="500">
+                        @error('title')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        <textarea name="description" class="form-control @error('description') is-invalid @enderror" 
+                                  rows="5">{{ old('description', $publicProject->description) }}</textarea>
+                        @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Tên sinh viên <span class="text-danger">*</span></label>
+                            <input type="text" name="student_name" 
+                                   class="form-control @error('student_name') is-invalid @enderror" 
+                                   value="{{ old('student_name', $publicProject->student_name) }}" 
+                                   required maxlength="255">
+                            @error('student_name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Khoa/Ngành</label>
+                            <input type="text" name="department" 
+                                   class="form-control @error('department') is-invalid @enderror" 
+                                   value="{{ old('department', $publicProject->department) }}" 
+                                   maxlength="100">
+                            @error('department')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">GVHD 1</label>
+                            <input type="text" name="supervisor1_name" 
+                                   class="form-control @error('supervisor1_name') is-invalid @enderror" 
+                                   value="{{ old('supervisor1_name', $publicProject->supervisor1_name) }}" 
+                                   maxlength="255">
+                            @error('supervisor1_name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">GVHD 2</label>
+                            <input type="text" name="supervisor2_name" 
+                                   class="form-control @error('supervisor2_name') is-invalid @enderror" 
+                                   value="{{ old('supervisor2_name', $publicProject->supervisor2_name) }}" 
+                                   maxlength="255">
+                            @error('supervisor2_name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Năm học</label>
+                            <input type="text" name="year" 
+                                   class="form-control @error('year') is-invalid @enderror" 
+                                   value="{{ old('year', $publicProject->year) }}" 
+                                   placeholder="2025-2026" maxlength="50">
+                            @error('year')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Điểm số</label>
+                            <input type="number" name="final_grade" 
+                                   class="form-control @error('final_grade') is-invalid @enderror" 
+                                   value="{{ old('final_grade', $publicProject->final_grade) }}" 
+                                   min="0" max="10" step="0.01">
+                            @error('final_grade')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle me-2"></i>Lưu thay đổi
+                        </button>
+                        <a href="{{ route('admin.public-library.show', $publicProject->id) }}" 
+                           class="btn btn-secondary">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+            <div class="card-header bg-light">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>Lưu ý
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>Các thay đổi sẽ hiển thị ngay trên trang công khai</li>
+                    <li>Không thể thay đổi file ZIP đã upload</li>
+                    <li>Thông tin sinh viên và GVHD có thể chỉnh sửa</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection

@@ -108,11 +108,18 @@ class SubmissionController extends Controller
     {
         $submission = Submission::findOrFail($id);
         
-        if (!Storage::disk('local')->exists($submission->file_path)) {
+        // Bỏ 'private/' prefix vì local disk root = storage/app/private
+        $checkPath = str_replace('private/', '', $submission->file_path);
+        
+        if (!Storage::disk('local')->exists($checkPath)) {
             return back()->with('error', 'File không tồn tại trên server.');
         }
         
-        return Storage::disk('local')->download($submission->file_path, $submission->file_name ?? basename($submission->file_path));
+        // Sử dụng response()->download() với full path
+        $fullPath = storage_path('app/private/' . $checkPath);
+        $fileName = basename($submission->file_path);
+        
+        return response()->download($fullPath, $fileName);
     }
 
     /**
@@ -127,7 +134,9 @@ class SubmissionController extends Controller
         $submission = Submission::findOrFail($id);
         
         try {
+            // Cập nhật feedback text và metadata
             $submission->update([
+                'feedback' => $request->input('feedback'),
                 'feedback_by' => Auth::id(),
                 'feedback_at' => now()
             ]);

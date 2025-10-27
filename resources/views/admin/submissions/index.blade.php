@@ -165,13 +165,6 @@
                                     @if($submission->feedback)
                                         <span class="badge bg-success">Có feedback</span>
                                     @else
-                                        <span class="badge bg-secondary">Chưa có feedback</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($submission->feedback)
-                                        <span class="badge bg-success">Có feedback</span>
-                                    @else
                                         <span class="badge bg-danger">Chờ feedback</span>
                                     @endif
                                 </td>

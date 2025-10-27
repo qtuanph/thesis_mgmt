@@ -51,7 +51,7 @@
 
 <!-- Back Button -->
 <div class="mb-4">
-    <a href="{{ route('admin.notifications.index') }}" class="btn btn-outline-secondary">
+    <a href="{{ route('admin.notifications.index') }}" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
     </a>
 </div>

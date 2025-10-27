@@ -333,6 +333,10 @@
                     <i class="bi bi-file-earmark-arrow-up"></i>
                     <span>Quản lý Nộp bài</span>
                 </a>
+                <a href="{{ route('admin.public-library.index') }}" class="admin-nav-link @yield('nav-public-library', '')">
+                    <i class="bi bi-globe"></i>
+                    <span>Thư viện Công khai</span>
+                </a>
             </div>
         </div>
 
@@ -398,27 +402,27 @@
                 <i class="bi bi-chevron-right ms-auto admin-nav-toggle" id="reportToggle"></i>
             </div>
             <div class="admin-nav-submenu" id="reportSubmenu">
-                <a href="#" class="admin-nav-link @yield('nav-submission-reports', '')">
+                <a href="{{ route('admin.reports.index') }}" class="admin-nav-link @yield('nav-reports-overview', '')">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="{{ route('admin.reports.submissions') }}" class="admin-nav-link @yield('nav-reports-submissions', '')">
                     <i class="bi bi-file-earmark-bar-graph"></i>
                     <span>Báo cáo Nộp bài</span>
                 </a>
-                <a href="#" class="admin-nav-link @yield('nav-progress-reports', '')">
-                    <i class="bi bi-graph-up"></i>
-                    <span>Báo cáo Tiến độ</span>
-                </a>
-                <a href="#" class="admin-nav-link @yield('nav-grade-reports', '')">
+                <a href="{{ route('admin.reports.grades') }}" class="admin-nav-link @yield('nav-reports-grades', '')">
                     <i class="bi bi-award"></i>
                     <span>Báo cáo Điểm số</span>
                 </a>
+                <a href="{{ route('admin.reports.students') }}" class="admin-nav-link @yield('nav-reports-students', '')">
+                    <i class="bi bi-people"></i>
+                    <span>Báo cáo Sinh viên</span>
+                </a>
+                <a href="{{ route('admin.reports.public-library') }}" class="admin-nav-link @yield('nav-reports-public', '')">
+                    <i class="bi bi-building"></i>
+                    <span>Thư viện Công khai</span>
+                </a>
             </div>
-        </div>
-
-        <!-- Library System -->
-        <div class="admin-nav-item">
-            <a href="#" class="admin-nav-link @yield('nav-library', '')">
-                <i class="bi bi-book"></i>
-                <span>Thư viện Công khai</span>
-            </a>
         </div>
 
         <!-- Settings & Profile -->

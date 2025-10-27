@@ -252,4 +252,40 @@ class Project extends Model
     {
         return $this->status === 'draft' ? 'Chưa hoàn tất' : 'Đã hoàn tất';
     }
+
+    /**
+     * Lấy tên hiển thị cho status
+     */
+    public function getStatusDisplayAttribute()
+    {
+        $statusMap = [
+            'pending' => 'Chờ duyệt',
+            'approved' => 'Đã duyệt',
+            'in_progress' => 'Đang thực hiện',
+            'completed' => 'Hoàn thành',
+            'archived' => 'Đã lưu trữ',
+            'rejected' => 'Từ chối',
+            'draft' => 'Nháp',
+        ];
+        
+        return $statusMap[$this->status] ?? ucfirst($this->status);
+    }
+
+    /**
+     * Lấy màu cho badge status
+     */
+    public function getStatusColorAttribute()
+    {
+        $colorMap = [
+            'pending' => 'warning',
+            'approved' => 'success',
+            'in_progress' => 'primary',
+            'completed' => 'info',
+            'archived' => 'secondary',
+            'rejected' => 'danger',
+            'draft' => 'dark',
+        ];
+        
+        return $colorMap[$this->status] ?? 'secondary';
+    }
 }

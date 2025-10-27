@@ -80,22 +80,24 @@
             <div class="card-body">
                 @if($submission->file_path)
                     @php
-                        // CHECK FILE TRONG STORAGE/APP THAY VÌ STORAGE/APP/PUBLIC
-                        $fileExists = \Storage::disk('local')->exists($submission->file_path);
+                        // CHECK FILE: Bỏ 'private/' prefix vì local disk root đã là storage/app/private
+                        $checkPath = str_replace('private/', '', $submission->file_path);
+                        $fileExists = \Storage::disk('local')->exists($checkPath);
                         
                         if ($fileExists) {
                             $fileInfo = pathinfo($submission->file_path);
                             $extension = strtolower($fileInfo['extension'] ?? '');
                             $fileName = $submission->original_filename ?? basename($submission->file_path);
-                            $fileSize = \Storage::disk('local')->size($submission->file_path);
+                            $fileSize = \Storage::disk('local')->size($checkPath);
                             $fileSizeMB = number_format($fileSize / 1024 / 1024, 2);
                         } else {
                             // DEBUG INFO
                             \Log::info('Admin: File not found in storage', [
                                 'submission_id' => $submission->id,
                                 'file_path' => $submission->file_path,
-                                'storage_path' => storage_path('app/' . $submission->file_path),
-                                'file_exists_check' => file_exists(storage_path('app/' . $submission->file_path))
+                                'check_path' => $checkPath,
+                                'storage_path' => storage_path('app/private/' . $checkPath),
+                                'file_exists_check' => file_exists(storage_path('app/private/' . $checkPath))
                             ]);
                         }
                         
@@ -127,21 +129,42 @@
                                 <i class="bi bi-folder me-1"></i>Đường dẫn: <code>{{ $submission->file_path }}</code>
                             </p>
                             
-                            <div class="d-flex gap-2 justify-content-center">
+                            <div class="d-flex gap-2 justify-content-center mb-3">
                                 <!-- DOWNLOAD BUTTON -->
                                 <a href="{{ route('admin.submissions.download', $submission->id) }}" 
                                    class="btn btn-success">
                                     <i class="bi bi-download me-1"></i>Tải xuống
                                 </a>
                                 
-                                <!-- PREVIEW BUTTON CHỈ CHO DOC/DOCX/PDF -->
-                                @if(in_array($extension, ['pdf', 'doc', 'docx']))
-                                    <button type="button" class="btn btn-outline-primary" 
-                                            onclick="previewFile('{{ route('admin.submissions.download', $submission->id) }}', '{{ $extension }}')">
-                                        <i class="bi bi-eye me-1"></i>Xem trước
+                                <!-- PREVIEW BUTTON CHỈ CHO PDF -->
+                                @if($extension === 'pdf')
+                                    <button type="button" class="btn btn-primary" 
+                                            onclick="togglePreview()">
+                                        <i class="bi bi-eye me-1"></i><span id="previewBtnText">Xem trước</span>
                                     </button>
                                 @endif
+                                
+                                <!-- Nút mở tab mới cho DOCX -->
+                                @if(in_array($extension, ['doc', 'docx']))
+                                    <a href="{{ route('admin.submissions.download', $submission->id) }}" 
+                                       target="_blank" class="btn btn-primary">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>Mở file
+                                    </a>
+                                @endif
                             </div>
+                            
+                            <!-- PDF PREVIEW CONTAINER -->
+                            @if($extension === 'pdf')
+                                <div id="pdfPreviewContainer" style="display: none;" class="mt-3">
+                                    <div class="border rounded p-2">
+                                        <embed src="{{ route('admin.submissions.download', $submission->id) }}" 
+                                               type="application/pdf" 
+                                               width="100%" 
+                                               height="600px"
+                                               style="border-radius: 8px;">
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @else
                         <div class="text-center text-muted py-4">
@@ -341,6 +364,21 @@
 </div>
 
 <script>
+// Toggle PDF preview inline
+function togglePreview() {
+    const container = document.getElementById('pdfPreviewContainer');
+    const btnText = document.getElementById('previewBtnText');
+    
+    if (container.style.display === 'none') {
+        container.style.display = 'block';
+        btnText.textContent = 'Ẩn xem trước';
+    } else {
+        container.style.display = 'none';
+        btnText.textContent = 'Xem trước';
+    }
+}
+
+// Modal preview (for old code compatibility)
 function previewFile(downloadUrl, fileType) {
     const modal = new bootstrap.Modal(document.getElementById('filePreviewModal'));
     const container = document.getElementById('filePreviewContainer');

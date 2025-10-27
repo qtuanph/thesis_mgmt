@@ -149,11 +149,11 @@ class SubmissionController extends Controller
             // Store file với tên chuẩn
             $filePath = $file->storeAs('submissions/' . $project->code, $standardFileName, 'local');
             
-            // Create submission - SỬA ĐÚNG FIELD THEO SCHEMA
+            // Create submission - Lưu path đầy đủ bao gồm cả 'private/' prefix
             $submission = Submission::create([
                 'project_id' => $project->id,
                 'milestone_id' => $milestone->id,
-                'file_path' => $filePath,
+                'file_path' => 'private/' . $filePath, // Thêm 'private/' vì local disk root = storage/app/private
                 'submitted_at' => now()
             ]);
             

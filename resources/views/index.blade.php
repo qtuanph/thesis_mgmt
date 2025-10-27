@@ -1,77 +1,18 @@
 @extends('layouts.layout')
 
-@section('title', 'Trang chủ - CSE')
+@section('title', 'Hệ thống Quản lý Đồ án Tốt nghiệp - CSE')
 
 @section('content')
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg" style="background-color: #003087;">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="{{ route('home') }}">
-            &ensp;&ensp;<img src="{{ asset('img/logo.png') }}" alt="CSE Logo" class="me-2" style="height: 30px;">
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link active text-white" href="{{ route('home') }}">Trang Chủ</a></li>
-                <li class="nav-item"><a class="nav-link text-white" href="#">Tin tức</a></li>
-                <li class="nav-item"><a class="nav-link text-white" href="#">Liên Hệ</a></li>
-            </ul>
-            <div class="d-flex">
-                <div class="dropdown">
-                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown"
-                        aria-expanded="false" style="font-size: 1.5rem; padding: 0.5rem;">
-                        <i class="bi bi-person-circle"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        @auth
-                            {{-- User đã đăng nhập --}}
-                            <li><a class="dropdown-item" href="{{ route('dashboard') }}">
-                                <i class="bi bi-speedometer2 me-2"></i>Dashboard
-                            </a></li>
-                            @php
-                                $role = session('role') ?? Auth::user()->roles()->first()?->name;
-                            @endphp
-                            @if($role === 'student')
-                                <li><a class="dropdown-item" href="{{ route('student.profile') }}">
-                                    <i class="bi bi-person me-2"></i>Thông tin cá nhân
-                                </a></li>
-                            @elseif($role === 'lecturer')
-                                <li><a class="dropdown-item" href="{{ route('lecturer.profile') }}">
-                                    <i class="bi bi-person me-2"></i>Thông tin cá nhân
-                                </a></li>
-                            @elseif($role === 'admin')
-                                <li><a class="dropdown-item" href="{{ route('admin.profile') }}">
-                                    <i class="bi bi-person me-2"></i>Thông tin cá nhân
-                                </a></li>
-                            @endif
-                            <li><a class="dropdown-item" href="{{ route('auth.change-password') }}">
-                                <i class="bi bi-key me-2"></i>Đổi mật khẩu
-                            </a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form action="{{ route('auth.logout') }}" method="POST" class="d-inline w-100">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item text-danger">
-                                        <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
-                                    </button>
-                                </form>
-                            </li>
-                        @else
-                            {{-- User chưa đăng nhập --}}
-                            <li><a class="dropdown-item" href="{{ route('auth.login') }}">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
-                            </a></li>
-                        @endauth
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</nav>
+<style>
+.text-shadow { text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+
+/* Card hover effect */
+.hover-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.15)!important; }
+</style>
+
+<!-- Navbar - SỬ DỤNG COMPONENT -->
+@include('components.guest-navbar')
 
 <!-- Hero Section -->
 <section class="text-center py-5" style="background-color: #0047b3; color: white;">
@@ -101,13 +42,6 @@
         @endauth
     </div>
 </section>
-
-<style>
-.text-shadow { text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
-
-/* Card hover effect */
-.hover-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.15)!important; }
-</style>
 
 <!-- Giới thiệu Section -->
 <section class="py-5" style="background-color: #cce0ff;">

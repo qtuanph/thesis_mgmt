@@ -245,12 +245,16 @@
             </div>
 
             <!-- Pagination -->
-            <div class="d-flex justify-content-between align-items-center p-3">
-                <div class="text-muted">
-                    Hiển thị {{ $notifications->firstItem() }} - {{ $notifications->lastItem() }} 
-                    trong tổng số {{ $notifications->total() }} thông báo
+            <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Hiển thị {{ $notifications->firstItem() }} - {{ $notifications->lastItem() }} 
+                        trong tổng số {{ $notifications->total() }} thông báo
+                    </div>
+                    <div>
+                        {{ $notifications->appends(request()->query())->links('pagination::bootstrap-5') }}
+                    </div>
                 </div>
-                {{ $notifications->appends(request()->query())->links() }}
             </div>
         @else
             <div class="text-center py-5">

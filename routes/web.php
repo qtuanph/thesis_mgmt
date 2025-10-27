@@ -27,9 +27,24 @@ use App\Http\Controllers\Web\Admin\SubmissionController as AdminSubmissionContro
 use App\Http\Controllers\Web\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Web\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Web\Admin\ChangeRequestController;
+use App\Http\Controllers\Web\Admin\PublicLibraryController;
+use App\Http\Controllers\Web\Admin\ReportController;
+use App\Http\Controllers\Web\GuestController;
 
-// Trang giới thiệu / home
+// Trang chủ
 Route::view('/', 'index')->name('home');
+
+// Guest routes - Public access - FIX: REDIRECT IF LOGGED IN
+Route::prefix('guest')->name('guest.')->group(function () {
+    // MIDDLEWARE: Redirect to dashboard if already logged in
+    Route::middleware(['web', 'redirectIfAuthenticated'])->group(function () {
+        Route::get('/library', [GuestController::class, 'library'])->name('library');
+        Route::get('/project/{id}', [GuestController::class, 'projectDetail'])->name('project.detail');
+        Route::get('/project/{id}/download', [GuestController::class, 'downloadProject'])->name('project.download');
+        Route::get('/contact', [GuestController::class, 'contact'])->name('contact');
+        Route::post('/contact', [GuestController::class, 'contactSubmit'])->name('contact.submit');
+    });
+});
 
 // Auth Routes
 Route::prefix('auth')->name('auth.')->group(function () {
@@ -229,7 +244,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('projects', AdminProjectController::class);
     Route::put('projects/{id}/grade', [AdminProjectController::class, 'updateGrade'])->name('projects.update-grade');
     Route::put('projects/{id}/supervisor', [AdminProjectController::class, 'updateSupervisor'])->name('projects.update-supervisor');
+    
+    // FIX: PHẢI DÙNG POST, KHÔNG DÙNG GET
     Route::post('projects/{id}/move-to-public', [AdminProjectController::class, 'moveToPublic'])->name('projects.move-to-public');
+    
     Route::post('projects/{id}/send-warning', [AdminProjectController::class, 'sendWarningNotifications'])->name('projects.send-warning');
     Route::post('projects/bulk-send-warnings', [AdminProjectController::class, 'bulkSendWarnings'])->name('projects.bulk-send-warnings');
     
@@ -263,4 +281,24 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('change-requests/{id}/reject', [ChangeRequestController::class, 'reject'])->name('change-requests.reject');
     Route::delete('change-requests/{id}', [ChangeRequestController::class, 'destroy'])->name('change-requests.destroy');
     Route::post('change-requests/bulk-action', [ChangeRequestController::class, 'bulkAction'])->name('change-requests.bulk-action');
+    
+    // Public Library Management
+    Route::prefix('public-library')->name('public-library.')->group(function () {
+        Route::get('/', [PublicLibraryController::class, 'index'])->name('index');
+        Route::get('{id}', [PublicLibraryController::class, 'show'])->name('show');
+        Route::get('{id}/edit', [PublicLibraryController::class, 'edit'])->name('edit');
+        Route::put('{id}', [PublicLibraryController::class, 'update'])->name('update');
+        Route::delete('{id}', [PublicLibraryController::class, 'destroy'])->name('destroy');
+        Route::get('{id}/download', [PublicLibraryController::class, 'download'])->name('download');
+    });
+    
+    // Reports & Analytics
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('submissions', [ReportController::class, 'submissions'])->name('submissions');
+        Route::get('grades', [ReportController::class, 'grades'])->name('grades');
+        Route::get('students', [ReportController::class, 'students'])->name('students');
+        Route::get('public-library', [ReportController::class, 'publicLibrary'])->name('public-library');
+        Route::post('export', [ReportController::class, 'export'])->name('export');
+    });
 });
