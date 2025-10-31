@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Submission;
 use App\Models\Milestone;
 use App\Models\Notification;
+use Carbon\Carbon;
 
 class SubmissionController extends Controller
 {
@@ -82,10 +83,15 @@ class SubmissionController extends Controller
         $project = $user->projects;
         $milestone = Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
         
-        // Check if deadline has passed
-        if (now()->gt($milestone->end_date)) {
+        // Kiểm tra thời gian milestone
+        if ($milestone->notStarted()) {
             return redirect()->route('student.submissions.index')
-                           ->with('error', "Đã quá hạn nộp bài cho: {$milestone->name}");
+                           ->with('error', "⏳ Chưa đến thời gian nộp bài. {$milestone->name} sẽ bắt đầu sau {$milestone->daysUntilStart()} ngày (từ " . Carbon::parse($milestone->start_date)->format('d/m/Y') . ")");
+        }
+        
+        if ($milestone->hasEnded()) {
+            return redirect()->route('student.submissions.index')
+                           ->with('error', "❌ Đã quá hạn nộp bài cho: {$milestone->name} (hạn chót: " . Carbon::parse($milestone->end_date)->format('d/m/Y') . ")");
         }
         
         // Check if already submitted
@@ -95,10 +101,12 @@ class SubmissionController extends Controller
         
         if ($existingSubmission) {
             return redirect()->route('student.submissions.show', $existingSubmission->id)
-                           ->with('info', 'Bạn đã nộp bài cho milestone này rồi.');
+                           ->with('info', '✅ Bạn đã nộp bài cho milestone này rồi. Có thể xem lại hoặc nộp lại nếu cần.');
         }
         
-        return view('student.submissions.create', compact('user', 'project', 'milestone', 'existingSubmission'));
+        $daysRemaining = $milestone->daysRemaining();
+        
+        return view('student.submissions.create', compact('user', 'project', 'milestone', 'existingSubmission', 'daysRemaining'));
     }
 
     /**
@@ -125,9 +133,11 @@ class SubmissionController extends Controller
 
         $milestone = Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
         
-        // Check deadline
-        if (now()->gt($milestone->end_date)) {
-            return back()->withErrors(['error' => "Đã quá hạn nộp bài cho: {$milestone->name}"]);
+        // Kiểm tra thời gian milestone
+        if (!$milestone->isActive()) {
+            $start = Carbon::parse($milestone->start_date)->format('d/m/Y');
+            $end = Carbon::parse($milestone->end_date)->format('d/m/Y');
+            return back()->withErrors(['error' => "❌ Không thể nộp bài! Thời gian nộp {$milestone->name} là từ {$start} đến {$end}"]);
         }
         
         // Check existing submission
@@ -236,7 +246,7 @@ class SubmissionController extends Controller
         }
         
         // Check if still within deadline
-        if (now()->gt($submission->milestone->end_date)) {
+        if ($submission->milestone->hasEnded()) {
             return back()->withErrors(['error' => 'Không thể xóa bài sau deadline.']);
         }
         

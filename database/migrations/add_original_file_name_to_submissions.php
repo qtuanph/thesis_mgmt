@@ -12,8 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('submissions', function (Blueprint $table) {
-            $table->string('original_file_name')->nullable()->after('file_name')
-                  ->comment('Tên file gốc do user upload, để hiển thị user-friendly');
+            // Check if column doesn't exist
+            if (!Schema::hasColumn('submissions', 'original_file_name')) {
+                $table->string('original_file_name')->nullable()->after('file_path')
+                      ->comment('Tên file gốc do user upload, để hiển thị user-friendly');
+            }
         });
     }
 

@@ -51,7 +51,7 @@ class ProjectController extends Controller
                 'milestone' => $milestone,
                 'submission' => $submission,
                 'status' => $this->getMilestoneStatus($milestone, $submission),
-                'is_overdue' => now()->gt($milestone->end_date) && !$submission,
+                'is_overdue' => $milestone->hasEnded() && !$submission,
             ];
         });
 
@@ -226,7 +226,7 @@ class ProjectController extends Controller
         return $required->whereNotIn('id', $submittedIds);
     }
 
-    /**
+        /**
      * Xác định trạng thái của một milestone.
      */
     private function getMilestoneStatus($milestone, $submission)
@@ -237,14 +237,14 @@ class ProjectController extends Controller
                 : 'completed_late';
         }
 
-        if (now()->gt($milestone->end_date)) {
+        if ($milestone->hasEnded()) {
             return 'overdue';
         }
 
-        if (now()->between($milestone->start_date, $milestone->end_date)) {
+        if ($milestone->isActive()) {
             return 'in_progress';
         }
 
-        return 'pending';
+        return 'not_started';
     }
 }

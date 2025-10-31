@@ -298,7 +298,7 @@ class BatchController extends Controller
                                       ->where('name', 'Chọn đợt làm đồ án')
                                       ->first();
 
-        $canRegister = $registrationMilestone && now()->lte($registrationMilestone->end_date);
+        $canRegister = $registrationMilestone && $registrationMilestone->isActive();
 
         return response()->json([
             'success' => true,

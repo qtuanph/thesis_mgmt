@@ -61,11 +61,24 @@
                             <i class="bi bi-tag me-2"></i>Loại thông báo
                         </label>
                         <select class="form-select form-select-lg" id="type" name="type" required>
-                            @foreach($notificationTypes as $value => $label)
-                                <option value="{{ $value }}" {{ old('type') === $value ? 'selected' : '' }}>
-                                    {{ $label }}
-                                </option>
-                            @endforeach
+                            <option value="info" {{ old('type', 'info') === 'info' ? 'selected' : '' }}>
+                                📘 Thông tin
+                            </option>
+                            <option value="success" {{ old('type') === 'success' ? 'selected' : '' }}>
+                                ✅ Thành công
+                            </option>
+                            <option value="warning" {{ old('type') === 'warning' ? 'selected' : '' }}>
+                                ⚠️ Cảnh báo
+                            </option>
+                            <option value="error" {{ old('type') === 'error' ? 'selected' : '' }}>
+                                ❌ Lỗi
+                            </option>
+                            <option value="danger" {{ old('type') === 'danger' ? 'selected' : '' }}>
+                                🚨 Nguy hiểm
+                            </option>
+                            <option value="system" {{ old('type') === 'system' ? 'selected' : '' }}>
+                                ⚙️ Hệ thống
+                            </option>
                         </select>
                     </div>
 
@@ -80,8 +93,7 @@
                                     <div class="card-body text-center">
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="recipient_type" 
-                                                   value="single" id="singleRecipient" 
-                                                   {{ old('recipient_type') === 'single' ? 'checked' : '' }}
+                                                   value="single" id="singleRecipient" checked
                                                    onchange="toggleRecipientOptions()">
                                             <label class="form-check-label" for="singleRecipient">
                                                 <i class="bi bi-person-fill d-block mb-2" style="font-size: 2rem;"></i>

@@ -38,7 +38,7 @@ class BatchController extends Controller
                                       ->where('name', 'Chọn đợt làm đồ án')
                                       ->first();
 
-        $canRegister = $registrationMilestone && now()->lte($registrationMilestone->end_date);
+        $canRegister = $registrationMilestone && $registrationMilestone->isActive();
         
         return response()->json([
             'success' => true,
@@ -99,7 +99,7 @@ class BatchController extends Controller
                                       ->where('name', 'Chọn đợt làm đồ án')
                                       ->first();
         
-        $canRegister = $registrationMilestone && now()->lte($registrationMilestone->end_date);
+        $canRegister = $registrationMilestone && $registrationMilestone->isActive();
         
         // Check if student already registered
         $studentBatch = $user->studentBatches()->where('batch_id', $id)->first();

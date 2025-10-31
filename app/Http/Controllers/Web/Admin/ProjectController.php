@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use App\Models\Notification;
+use App\Models\Milestone;
+use Carbon\Carbon;
 use ZipArchive;
 
 class ProjectController extends Controller
@@ -123,6 +125,27 @@ class ProjectController extends Controller
         ]);
 
         $project = Project::findOrFail($id);
+        
+        // KIỂM TRA MILESTONE "Cập nhật điểm"
+        $gradingMilestone = Milestone::where('batch_id', $project->batch_id)
+                                    ->where('name', 'Cập nhật điểm')
+                                    ->first();
+        
+        if ($gradingMilestone) {
+            if ($gradingMilestone->notStarted()) {
+                $start = Carbon::parse($gradingMilestone->start_date)->format('d/m/Y');
+                return back()->withErrors([
+                    'final_grade' => "⏳ Chưa đến thời gian chấm điểm! Milestone 'Cập nhật điểm' sẽ bắt đầu sau {$gradingMilestone->daysUntilStart()} ngày (từ {$start})"
+                ])->withInput();
+            }
+            
+            if ($gradingMilestone->hasEnded()) {
+                $end = Carbon::parse($gradingMilestone->end_date)->format('d/m/Y');
+                return back()->withErrors([
+                    'final_grade' => "❌ Đã hết thời gian chấm điểm! Milestone 'Cập nhật điểm' đã kết thúc ngày {$end}"
+                ])->withInput();
+            }
+        }
         
         // KIỂM TRA ĐỦ 3 BÀI NỘP TRƯỚC KHI CHẤM ĐIỂM
         if (!$project->canBeGraded()) {

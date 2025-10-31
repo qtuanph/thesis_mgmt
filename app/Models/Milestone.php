@@ -38,4 +38,60 @@ class Milestone extends Model
     {
         return $this->hasMany(Submission::class, 'milestone_id');
     }
+
+    /**
+     * Kiểm tra xem milestone có đang active không (trong khoảng thời gian)
+     */
+    public function isActive(): bool
+    {
+        $today = \Carbon\Carbon::today();
+        $start = \Carbon\Carbon::parse($this->start_date)->startOfDay();
+        $end = \Carbon\Carbon::parse($this->end_date)->endOfDay();
+        
+        return $today->between($start, $end);
+    }
+
+    /**
+     * Kiểm tra xem milestone đã kết thúc chưa
+     */
+    public function hasEnded(): bool
+    {
+        $today = \Carbon\Carbon::today();
+        $end = \Carbon\Carbon::parse($this->end_date)->endOfDay();
+        
+        return $today->gt($end);
+    }
+
+    /**
+     * Kiểm tra xem milestone chưa bắt đầu
+     */
+    public function notStarted(): bool
+    {
+        $today = \Carbon\Carbon::today();
+        $start = \Carbon\Carbon::parse($this->start_date)->startOfDay();
+        
+        return $today->lt($start);
+    }
+
+    /**
+     * Lấy số ngày còn lại (hoặc âm nếu đã quá hạn)
+     */
+    public function daysRemaining(): int
+    {
+        $today = \Carbon\Carbon::today();
+        $end = \Carbon\Carbon::parse($this->end_date)->endOfDay();
+        
+        return (int) $today->diffInDays($end, false);
+    }
+
+    /**
+     * Lấy số ngày đến khi bắt đầu
+     */
+    public function daysUntilStart(): int
+    {
+        $today = \Carbon\Carbon::today();
+        $start = \Carbon\Carbon::parse($this->start_date)->startOfDay();
+        
+        return (int) $today->diffInDays($start, false);
+    }
 }

@@ -190,7 +190,7 @@ class SupervisorController extends Controller
         if (!$supervisorMilestone) return false;
 
         // Can only request change during supervisor assignment period
-        return now()->between($supervisorMilestone->start_date, $supervisorMilestone->end_date);
+        return $supervisorMilestone->isActive();
     }
 
     /**
@@ -310,6 +310,6 @@ class SupervisorController extends Controller
         if (!$supervisorMilestone) return false;
 
         // Can add supervisor 2 during supervisor assignment period
-        return now()->between($supervisorMilestone->start_date, $supervisorMilestone->end_date);
+        return $supervisorMilestone->isActive();
     }
 }

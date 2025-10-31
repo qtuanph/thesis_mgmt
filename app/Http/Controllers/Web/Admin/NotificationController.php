@@ -14,7 +14,7 @@ class NotificationController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Notification::with('user');
+        $query = Notification::with('user.roles');
         
         // Filter by status
         if ($request->has('status') && $request->status !== '') {
@@ -25,6 +25,13 @@ class NotificationController extends Controller
         // Filter by type
         if ($request->has('type') && $request->type) {
             $query->where('type', $request->type);
+        }
+        
+        // Filter by user role
+        if ($request->has('user_role') && $request->user_role) {
+            $query->whereHas('user.roles', function($q) use ($request) {
+                $q->where('name', $request->user_role);
+            });
         }
         
         // Search
@@ -172,12 +179,34 @@ class NotificationController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'message' => 'required|string',
-            'type' => 'required|in:info,success,warning,error,system',
-            'user_ids' => 'required|array',
-            'user_ids.*' => 'exists:users,id'
+            'type' => 'required|in:info,success,warning,error,danger,system',
+            'recipient_type' => 'required|in:single,role,all',
+            'user_id' => 'required_if:recipient_type,single|exists:users,id',
+            'role_name' => 'required_if:recipient_type,role|in:student,lecturer,admin'
         ]);
 
-        foreach ($request->user_ids as $userId) {
+        $userIds = [];
+        $count = 0;
+
+        // Determine recipients based on type
+        switch ($request->recipient_type) {
+            case 'single':
+                $userIds = [$request->user_id];
+                break;
+                
+            case 'role':
+                $userIds = User::whereHas('roles', function($q) use ($request) {
+                    $q->where('name', $request->role_name);
+                })->pluck('id')->toArray();
+                break;
+                
+            case 'all':
+                $userIds = User::pluck('id')->toArray();
+                break;
+        }
+
+        // Create notifications
+        foreach ($userIds as $userId) {
             Notification::create([
                 'user_id' => $userId,
                 'title' => $request->title,
@@ -185,10 +214,69 @@ class NotificationController extends Controller
                 'type' => $request->type,
                 'is_read' => false
             ]);
+            $count++;
         }
 
         return redirect()->route('admin.notifications.index')
-                        ->with('success', 'Gửi thông báo thành công!');
+                        ->with('success', "Đã gửi thông báo đến {$count} người dùng!");
+    }
+
+    /**
+     * Bulk send notifications (from modal)
+     */
+    public function bulkSend(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'message' => 'required|string',
+            'type' => 'required|in:info,success,warning,error,danger,system',
+        ]);
+
+        $userIds = [];
+
+        // Collect user IDs based on checkboxes
+        if ($request->has('send_to_students') && $request->send_to_students) {
+            $studentIds = User::whereHas('roles', function($q) {
+                $q->where('name', 'student');
+            })->pluck('id')->toArray();
+            $userIds = array_merge($userIds, $studentIds);
+        }
+
+        if ($request->has('send_to_lecturers') && $request->send_to_lecturers) {
+            $lecturerIds = User::whereHas('roles', function($q) {
+                $q->where('name', 'lecturer');
+            })->pluck('id')->toArray();
+            $userIds = array_merge($userIds, $lecturerIds);
+        }
+
+        if ($request->has('send_to_admins') && $request->send_to_admins) {
+            $adminIds = User::whereHas('roles', function($q) {
+                $q->where('name', 'admin');
+            })->pluck('id')->toArray();
+            $userIds = array_merge($userIds, $adminIds);
+        }
+
+        // Remove duplicates
+        $userIds = array_unique($userIds);
+
+        if (empty($userIds)) {
+            return back()->with('error', 'Vui lòng chọn ít nhất một đối tượng nhận!');
+        }
+
+        // Create notifications
+        $count = 0;
+        foreach ($userIds as $userId) {
+            Notification::create([
+                'user_id' => $userId,
+                'title' => $request->title,
+                'message' => $request->message,
+                'type' => $request->type,
+                'is_read' => false
+            ]);
+            $count++;
+        }
+
+        return back()->with('success', "Đã gửi thông báo hàng loạt đến {$count} người dùng!");
     }
 
     public function edit($id) { return redirect()->route('admin.notifications.show', $id); }

@@ -76,7 +76,7 @@ class RegistrationController extends Controller
                                       ->where('name', 'Chọn đợt làm đồ án')
                                       ->first();
 
-        if ($registrationMilestone && now()->gt($registrationMilestone->end_date)) {
+        if ($registrationMilestone && $registrationMilestone->hasEnded()) {
             return back()->withErrors(['error' => 'Thời gian đăng ký đợt này đã hết']);
         }
 
