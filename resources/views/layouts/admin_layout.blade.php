@@ -3,8 +3,10 @@
 @section('title', View::yieldContent('page-title', 'Dashboard - Quản trị viên'))
 
 @section('extra-styles')
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/global.css') }}">
 @endsection
+
+@section('body-class', 'theme-admin')
 
 @section('content')
 
@@ -12,9 +14,9 @@
 <x-admin-sidebar />
 
 <!-- Admin Main Content -->
-<div class="admin-main-content" id="adminMainContent">
+<div class="app-main-content" id="adminMainContent">
     <!-- Admin Top Header -->
-    <div class="admin-top-header">
+    <div class="app-top-header">
         <div class="d-flex align-items-center justify-content-between">
             <div>
                 <h5 class="mb-0">Xin chào, 
@@ -32,7 +34,7 @@
                     @endif
                 </small>
             </div>
-            <div class="admin-user-info">
+            <div class="app-user-info">
                 <div class="text-end">
                     <div class="fw-bold">
                         @if(isset($user))
@@ -49,7 +51,7 @@
                         @endif
                     </small>
                 </div>
-                <div class="admin-user-avatar">
+                <div class="app-user-avatar">
                     @if(isset($user))
                         {{ strtoupper(substr($user->display_name ?? $user->username, 0, 1)) }}
                     @else
@@ -72,14 +74,14 @@
     </div>
 
     <!-- Admin Dashboard Content -->
-    <div class="admin-dashboard-container">
+    <div class="app-dashboard-container">
         @yield('dashboard-content')
     </div>
 </div>
 
 <!-- Admin Floating Action Button (optional) -->
 @if(!empty(trim($__env->yieldContent('show-fab'))))
-<button class="admin-fab" title="@yield('fab-title', 'Thao tác nhanh')">
+<button class="app-fab" title="@yield('fab-title', 'Thao tác nhanh')">
     <i class="@yield('fab-icon', 'bi bi-plus')"></i>
 </button>
 @endif

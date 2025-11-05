@@ -36,7 +36,7 @@
         .dropdown-menu { z-index: 1100; }
     </style>
 </head>
-<body>
+<body class="@yield('body-class')">
     @yield('content')
 
     <!-- Global Change Password Prompt (JS-driven) -->

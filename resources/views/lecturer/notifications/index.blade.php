@@ -5,12 +5,12 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #28a745;">
-        <i class="bi bi-bell-fill me-3"></i>THÔNG BÁO CỦA TÔI
+<div class="page-header">
+    <h1>
+        <i class="bi bi-bell-fill me-2 text-success"></i>Thông báo của tôi
     </h1>
-    <p class="lead text-muted">Quản lý và theo dõi tất cả thông báo từ hệ thống</p>
-</div>
+    <div class="breadcrumb-text">Quản lý và theo dõi tất cả thông báo từ hệ thống</div>
+ </div>
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -34,8 +34,8 @@
 <!-- Statistics Cards -->
 <div class="row g-4 mb-4">
     <div class="col-lg-4 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
+        <div class="stat-card h-100 text-center">
+            <div class="card-body p-3">
                 <div class="display-4 text-primary mb-2">
                     <i class="bi bi-bell"></i>
                 </div>
@@ -46,8 +46,8 @@
     </div>
     
     <div class="col-lg-4 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
+        <div class="stat-card h-100 text-center">
+            <div class="card-body p-3">
                 <div class="display-4 text-warning mb-2">
                     <i class="bi bi-bell-slash"></i>
                 </div>
@@ -58,8 +58,8 @@
     </div>
     
     <div class="col-lg-4 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
+        <div class="stat-card h-100 text-center">
+            <div class="card-body p-3">
                 <div class="display-4 text-success mb-2">
                     <i class="bi bi-check-circle"></i>
                 </div>
@@ -71,13 +71,11 @@
 </div>
 
 <!-- Filter and Actions -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-funnel me-2"></i>Bộ lọc và Thao tác
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean header-grad-success rounded-top-12">
+        <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Bộ lọc và thao tác</h5>
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <!-- Filters -->
         <form method="GET" class="row g-3 mb-3">
             <div class="col-md-4">
@@ -110,13 +108,13 @@
 
         <!-- Action Buttons -->
         <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-success" onclick="markAllAsRead()">
+            <button type="button" class="btn-primary-clean" onclick="markAllAsRead()">
                 <i class="bi bi-check-all me-1"></i>Đánh dấu tất cả đã đọc
             </button>
-            <button type="button" class="btn btn-warning" onclick="bulkMarkAsRead()" id="markReadBtn" disabled>
+            <button type="button" class="btn-secondary-clean" onclick="bulkMarkAsRead()" id="markReadBtn" disabled>
                 <i class="bi bi-check-circle me-1"></i>Đánh dấu đã đọc
             </button>
-            <button type="button" class="btn btn-danger" onclick="bulkDelete()" id="deleteBtn" disabled>
+            <button type="button" class="btn-danger-clean" onclick="bulkDelete()" id="deleteBtn" disabled>
                 <i class="bi bi-trash me-1"></i>Xóa được chọn
             </button>
             <button type="button" class="btn btn-outline-danger" onclick="deleteAllConfirm()">
@@ -127,16 +125,14 @@
 </div>
 
 <!-- Notifications Table -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-list-ul me-2"></i>Danh sách thông báo ({{ $notifications->total() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean header-grad-success rounded-top-12">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Danh sách thông báo ({{ $notifications->total() }})</h5>
     </div>
     <div class="card-body p-0">
         @if($notifications->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover table-clean mb-0">
                     <thead class="table-light">
                         <tr>
                             <th width="3%">
@@ -224,7 +220,7 @@
                 <i class="bi bi-bell-slash text-muted" style="font-size: 3rem;"></i>
                 <h5 class="mt-3 text-muted">Không có thông báo nào</h5>
                 <p class="text-muted">Bạn chưa có thông báo nào trong hệ thống</p>
-                <a href="{{ route('lecturer.dashboard') }}" class="btn btn-primary">
+                <a href="{{ route('lecturer.dashboard') }}" class="btn-primary-clean">
                     <i class="bi bi-house me-1"></i>Về Dashboard
                 </a>
             </div>

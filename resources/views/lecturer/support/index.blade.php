@@ -5,40 +5,12 @@
 
 @section('dashboard-content')
 
-<style>
-    .support-card {
-        border-radius: 15px;
-        transition: all 0.3s ease;
-        border: none;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-
-    .support-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-    }
-
-    .priority-badge {
-        padding: 0.35rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .status-badge {
-        padding: 0.35rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-</style>
-
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #28a745;">
-        <i class="bi bi-question-circle-fill me-3"></i>HỖ TRỢ SINH VIÊN
+<div class="page-header">
+    <h1>
+        <i class="bi bi-question-circle-fill me-2 text-success"></i>Hỗ trợ sinh viên
     </h1>
-    <p class="lead text-muted">Danh sách yêu cầu hỗ trợ được phân công cho bạn</p>
-</div>
+    <div class="breadcrumb-text">Danh sách yêu cầu hỗ trợ được phân công cho bạn</div>
+ </div>
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -50,8 +22,8 @@
 <!-- Statistics -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center support-card">
-            <div class="card-body">
+        <div class="stat-card text-center h-100">
+            <div class="card-body p-3">
                 <i class="bi bi-inbox-fill text-success fs-1"></i>
                 <h4 class="mt-2">{{ $stats['total'] }}</h4>
                 <small class="text-muted">Tổng yêu cầu</small>
@@ -59,8 +31,8 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center support-card">
-            <div class="card-body">
+        <div class="stat-card text-center h-100">
+            <div class="card-body p-3">
                 <i class="bi bi-clock-fill text-warning fs-1"></i>
                 <h4 class="mt-2">{{ $stats['pending'] }}</h4>
                 <small class="text-muted">Mới nhận</small>
@@ -68,8 +40,8 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center support-card">
-            <div class="card-body">
+        <div class="stat-card text-center h-100">
+            <div class="card-body p-3">
                 <i class="bi bi-gear-fill text-info fs-1"></i>
                 <h4 class="mt-2">{{ $stats['in_progress'] }}</h4>
                 <small class="text-muted">Đang xử lý</small>
@@ -77,8 +49,8 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center support-card">
-            <div class="card-body">
+        <div class="stat-card text-center h-100">
+            <div class="card-body p-3">
                 <i class="bi bi-check-circle-fill text-success fs-1"></i>
                 <h4 class="mt-2">{{ $stats['resolved'] }}</h4>
                 <small class="text-muted">Đã giải quyết</small>
@@ -88,7 +60,7 @@
 </div>
 
 <!-- Filters -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
+<div class="card-clean mb-4">
     <div class="card-body">
         <form method="GET" class="row g-3">
             <div class="col-md-4">
@@ -117,17 +89,15 @@
 </div>
 
 <!-- Support Requests List -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="text-white mb-0">
-            <i class="bi bi-list-ul me-2"></i>Danh sách yêu cầu hỗ trợ
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean header-grad-success rounded-top-12">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Danh sách yêu cầu hỗ trợ</h5>
     </div>
-    <div class="card-body">
+    <div class="card-body p-0">
         @if($supportRequests->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
+                <table class="table table-hover table-clean mb-0">
+                    <thead class="table-light">
                         <tr>
                             <th>Sinh viên</th>
                             <th>Tiêu đề</th>
@@ -152,12 +122,12 @@
                                     <small class="text-muted">{{ Str::limit($support->description, 50) }}</small>
                                 </td>
                                 <td>
-                                    <span class="priority-badge bg-{{ $support->priority === 'urgent' ? 'danger' : ($support->priority === 'high' ? 'warning' : 'secondary') }}">
+                                    <span class="badge-simple bg-{{ $support->priority === 'urgent' ? 'danger' : ($support->priority === 'high' ? 'warning' : 'secondary') }}">
                                         {{ ucfirst($support->priority) }}
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="status-badge bg-{{ $support->status === 'resolved' ? 'success' : ($support->status === 'assigned' ? 'warning' : 'info') }}">
+                                    <span class="badge-simple bg-{{ $support->status === 'resolved' ? 'success' : ($support->status === 'assigned' ? 'warning' : 'info') }}">
                                         @switch($support->status)
                                             @case('assigned')
                                                 Mới nhận
@@ -188,8 +158,7 @@
                     </tbody>
                 </table>
             </div>
-            
-            {{ $supportRequests->links() }}
+            <div class="p-3">{{ $supportRequests->links() }}</div>
         @else
             <div class="text-center py-5">
                 <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
