@@ -5,48 +5,44 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #6f42c1;">
-        <i class="bi bi-people me-3"></i>BÁO CÁO SINH VIÊN
-    </h1>
-    <p class="lead text-muted">Thống kê tham gia đồ án của sinh viên</p>
-</div>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-people me-2 text-purple"></i>Báo cáo Sinh viên</h1>
+            <div class="breadcrumb-text">Thống kê tham gia đồ án của sinh viên</div>
+        </div>
+    </div>
+ </div>
 
 <!-- Statistics -->
 <div class="row g-4 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <div class="card-body text-white">
-                <i class="bi bi-people-fill" style="font-size: 3rem; opacity: 0.8;"></i>
-                <h2 class="display-5 fw-bold mt-3">{{ $stats['total'] }}</h2>
-                <p class="mb-0">Tổng sinh viên</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-purple"><i class="bi bi-people-fill"></i></div>
+            <div class="h3 fw-bold mt-2 mb-0">{{ $stats['total'] }}</div>
+            <div class="text-muted">Tổng sinh viên</div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-            <div class="card-body text-white">
-                <i class="bi bi-check-circle-fill" style="font-size: 3rem; opacity: 0.8;"></i>
-                <h2 class="display-5 fw-bold mt-3">{{ $stats['with_project'] }}</h2>
-                <p class="mb-0">Có đồ án</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-success"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="h3 fw-bold mt-2 mb-0">{{ $stats['with_project'] }}</div>
+            <div class="text-muted">Có đồ án</div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px; background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
-            <div class="card-body text-white">
-                <i class="bi bi-exclamation-circle-fill" style="font-size: 3rem; opacity: 0.8;"></i>
-                <h2 class="display-5 fw-bold mt-3">{{ $stats['without_project'] }}</h2>
-                <p class="mb-0">Chưa có đồ án</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-warning"><i class="bi bi-exclamation-circle-fill"></i></div>
+            <div class="h3 fw-bold mt-2 mb-0">{{ $stats['without_project'] }}</div>
+            <div class="text-muted">Chưa có đồ án</div>
         </div>
     </div>
 </div>
 
 <!-- Filters -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header bg-light">
-        <h6 class="mb-0"><i class="bi bi-funnel me-2"></i>Bộ lọc</h6>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-funnel me-2"></i>Bộ lọc</div>
     </div>
     <div class="card-body">
         <form method="GET">
@@ -67,10 +63,10 @@
                 <div class="col-md-2">
                     <label class="form-label small">&nbsp;</label>
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                        <button type="submit" class="btn btn-primary-clean btn-sm flex-fill">
                             <i class="bi bi-search me-1"></i>Tìm
                         </button>
-                        <a href="{{ route('admin.reports.students') }}" class="btn btn-outline-secondary btn-sm">
+                        <a href="{{ route('admin.reports.students') }}" class="btn btn-secondary-clean btn-sm">
                             <i class="bi bi-x-lg"></i>
                         </a>
                     </div>
@@ -81,16 +77,14 @@
 </div>
 
 <!-- Students Table -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-list me-2"></i>Danh sách Sinh viên ({{ $students->total() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-list me-2"></i>Danh sách Sinh viên ({{ $students->total() }})</div>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+            <table class="table table-hover table-clean mb-0">
+                <thead>
                     <tr>
                         <th width="15%">MSSV</th>
                         <th width="20%">Họ tên</th>
@@ -124,8 +118,8 @@
                                 @endif
                             </td>
                             <td>
-                                <a href="{{ route('admin.users.show', $student->id) }}" 
-                                   class="btn btn-outline-primary btn-sm">
+                                          <a href="{{ route('admin.users.show', $student->id) }}" 
+                                              class="btn btn-secondary-clean btn-sm">
                                     <i class="bi bi-eye"></i>
                                 </a>
                             </td>
@@ -133,7 +127,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center text-muted py-5">
-                                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                <i class="bi bi-inbox icon-4rem d-block mx-auto mb-2"></i>
                                 <p class="mt-3">Không có dữ liệu</p>
                             </td>
                         </tr>

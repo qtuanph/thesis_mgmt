@@ -5,94 +5,52 @@
 
 @section('dashboard-content')
 
-<style>
-    .notification-card {
-        border-radius: 15px;
-        border: none;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-    
-    .notification-header {
-        border-radius: 15px 15px 0 0;
-        background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);
-    }
-    
-    .notification-badge {
-        padding: 0.5rem 1rem;
-        border-radius: 20px;
-        font-weight: 600;
-    }
-    
-    .notification-content {
-        font-size: 1.1rem;
-        line-height: 1.8;
-        color: #495057;
-    }
-    
-    .user-info-card {
-        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-        border-radius: 12px;
-        border: 1px solid #dee2e6;
-    }
-    
-    .meta-info {
-        background: #f8f9fa;
-        border-radius: 8px;
-        padding: 1rem;
-    }
-</style>
-
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-bell-fill me-3"></i>CHI TIẾT THÔNG BÁO
-    </h1>
-    <p class="lead text-muted">Xem chi tiết nội dung thông báo hệ thống</p>
-</div>
-
-<!-- Back Button -->
-<div class="mb-4">
-    <a href="{{ route('admin.notifications.index') }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
-    </a>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Chi tiết thông báo</h1>
+            <div class="breadcrumb-text">Quản trị / Thông báo / Chi tiết</div>
+        </div>
+        <a href="{{ route('admin.notifications.index') }}" class="btn btn-secondary-clean">Quay lại</a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Xem chi tiết nội dung thông báo hệ thống</div>
 </div>
 
 <!-- Notification Card -->
-<div class="card notification-card">
-    <div class="card-header notification-header">
+<div class="card-clean">
+    <div class="card-header-clean">
         <div class="d-flex justify-content-between align-items-start">
             <div>
-                <h4 class="card-title text-white mb-2">
-                    <i class="bi bi-envelope-open me-2"></i>{{ $notification->title }}
-                </h4>
+                <div class="section-title"><i class="bi bi-envelope-open me-2"></i>{{ $notification->title }}</div>
                 <div class="d-flex gap-2 align-items-center">
-                    <span class="notification-badge bg-{{ $notification->type === 'success' ? 'success' : ($notification->type === 'error' || $notification->type === 'danger' ? 'danger' : ($notification->type === 'warning' ? 'warning' : 'info')) }} text-white">
+                    <span class="badge bg-{{ $notification->type === 'success' ? 'success' : ($notification->type === 'error' || $notification->type === 'danger' ? 'danger' : ($notification->type === 'warning' ? 'warning' : 'info')) }}">
                         {{ ucfirst($notification->type) }}
                     </span>
-                    <span class="badge bg-white text-dark">
+                    <span class="badge bg-secondary-subtle text-secondary">
                         <i class="bi bi-check-circle me-1"></i>Đã đọc
                     </span>
                 </div>
             </div>
-            <div class="text-end text-white">
-                <div class="small opacity-75">
+            <div class="text-end">
+                <div class="small text-muted">
                     <i class="bi bi-calendar me-1"></i>{{ $notification->created_at->format('d/m/Y H:i') }}
                 </div>
-                <div class="small opacity-75">
+                <div class="small text-muted">
                     <i class="bi bi-clock me-1"></i>{{ $notification->created_at->diffForHumans() }}
                 </div>
             </div>
         </div>
     </div>
     
-    <div class="card-body p-4">
+    <div class="card-body">
         <!-- Notification Content -->
-        <div class="notification-content mb-4">
+        <div class="mb-4">
             {!! nl2br(e($notification->message)) !!}
         </div>
         
         <!-- User Info -->
         @if($notification->user)
-        <div class="user-info-card p-3 mb-4">
+    <div class="border-soft rounded-2 p-3 mb-4">
             <h6 class="fw-bold mb-2">
                 <i class="bi bi-person-circle me-2 text-danger"></i>Thông tin người nhận
             </h6>
@@ -117,7 +75,7 @@
         @endif
         
         <!-- Meta Information -->
-        <div class="meta-info">
+    <div class="border-soft rounded-2 p-3">
             <div class="row g-3">
                 <div class="col-md-3">
                     <div class="small text-muted mb-1">Loại thông báo</div>
@@ -153,12 +111,12 @@
                     <div>
                         @if($notification->related_type === 'project')
                             <a href="{{ route('admin.projects.show', $notification->related_id) }}" 
-                               class="btn btn-outline-primary btn-sm">
+                               class="btn btn-secondary-clean btn-sm">
                                 <i class="bi bi-eye me-1"></i>Xem dự án
                             </a>
                         @elseif($notification->related_type === 'submission')
                             <a href="{{ route('admin.submissions.show', $notification->related_id) }}" 
-                               class="btn btn-outline-success btn-sm">
+                               class="btn btn-secondary-clean btn-sm">
                                 <i class="bi bi-file-earmark me-1"></i>Xem bài nộp
                             </a>
                         @endif
@@ -169,18 +127,18 @@
         </div>
         
         <!-- Action Buttons -->
-        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top-soft">
             <div>
-                <a href="{{ route('admin.notifications.index') }}" class="btn btn-secondary btn-sm">
+                <a href="{{ route('admin.notifications.index') }}" class="btn btn-secondary-clean btn-sm">
                     <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                 </a>
             </div>
             <div class="d-flex gap-2">
-                <form method="POST" action="{{ route('admin.notifications.destroy', $notification->id) }}" 
-                      style="display: inline-block;">
+            <form method="POST" action="{{ route('admin.notifications.destroy', $notification->id) }}" 
+                class="d-inline-block">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-outline-danger btn-sm" 
+                    <button type="submit" class="btn btn-danger btn-sm" 
                             onclick="return confirm('Bạn có chắc muốn xóa thông báo này?')">
                         <i class="bi bi-trash me-1"></i>Xóa thông báo
                     </button>
@@ -188,7 +146,7 @@
                 
                 @if($notification->user)
                 <a href="{{ route('admin.notifications.create') }}?user_id={{ $notification->user->id }}" 
-                   class="btn btn-primary btn-sm">
+                   class="btn btn-primary-clean btn-sm">
                     <i class="bi bi-reply me-1"></i>Gửi thông báo mới
                 </a>
                 @endif

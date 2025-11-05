@@ -5,56 +5,50 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #0d6efd;">
-        <i class="bi bi-speedometer2 me-3"></i>BÁO CÁO & THỐNG KÊ TỔNG QUAN
-    </h1>
-    <p class="lead text-muted">Dashboard tổng hợp các số liệu quan trọng</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-speedometer2 me-2 text-primary"></i>Báo cáo & Thống kê tổng quan</h1>
+            <div class="breadcrumb-text">Dashboard tổng hợp các số liệu quan trọng</div>
+        </div>
+    </div>
 </div>
 
 <!-- Thống kê tổng quan -->
 <div class="row g-4 mb-4">
     <!-- Total Projects -->
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <div class="card-body text-white text-center">
-                <i class="bi bi-folder2-open" style="font-size: 3rem; opacity: 0.8;"></i>
-                <h2 class="display-4 fw-bold mt-3 mb-0">{{ $stats['total_projects'] }}</h2>
-                <p class="mb-0">Tổng số đồ án</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-primary"><i class="bi bi-folder2-open"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total_projects'] }}</div>
+            <div class="text-muted">Tổng số đồ án</div>
         </div>
     </div>
 
     <!-- Total Students -->
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <div class="card-body text-white text-center">
-                <i class="bi bi-people" style="font-size: 3rem; opacity: 0.8;"></i>
-                <h2 class="display-4 fw-bold mt-3 mb-0">{{ $stats['total_students'] }}</h2>
-                <p class="mb-0">Tổng sinh viên</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-danger"><i class="bi bi-people"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total_students'] }}</div>
+            <div class="text-muted">Tổng sinh viên</div>
         </div>
     </div>
 
     <!-- Total Submissions -->
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-            <div class="card-body text-white text-center">
-                <i class="bi bi-file-earmark-text" style="font-size: 3rem; opacity: 0.8;"></i>
-                <h2 class="display-4 fw-bold mt-3 mb-0">{{ $stats['total_submissions'] }}</h2>
-                <p class="mb-0">Tổng bài nộp</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-info"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total_submissions'] }}</div>
+            <div class="text-muted">Tổng bài nộp</div>
         </div>
     </div>
 
     <!-- Public Projects -->
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-            <div class="card-body text-white text-center">
-                <i class="bi bi-building" style="font-size: 3rem; opacity: 0.8;"></i>
-                <h2 class="display-4 fw-bold mt-3 mb-0">{{ $stats['total_public_projects'] }}</h2>
-                <p class="mb-0">Thư viện công khai</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-success"><i class="bi bi-building"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total_public_projects'] }}</div>
+            <div class="text-muted">Thư viện công khai</div>
         </div>
     </div>
 </div>
@@ -62,10 +56,10 @@
 <div class="row g-4 mb-4">
     <!-- Submissions this month -->
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+        <div class="card-clean h-100">
             <div class="card-body text-center">
-                <i class="bi bi-calendar-check text-success" style="font-size: 3rem;"></i>
-                <h2 class="display-5 fw-bold mt-3 mb-0">{{ $stats['submissions_this_month'] }}</h2>
+                <i class="bi bi-calendar-check text-success icon-3rem"></i>
+                <div class="h4 fw-bold mt-3 mb-0">{{ $stats['submissions_this_month'] }}</div>
                 <p class="text-muted mb-0">Bài nộp tháng này</p>
             </div>
         </div>
@@ -73,10 +67,10 @@
 
     <!-- Average Grade -->
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+        <div class="card-clean h-100">
             <div class="card-body text-center">
-                <i class="bi bi-award text-warning" style="font-size: 3rem;"></i>
-                <h2 class="display-5 fw-bold mt-3 mb-0">{{ number_format($stats['avg_grade'] ?? 0, 2) }}</h2>
+                <i class="bi bi-award text-warning icon-3rem"></i>
+                <div class="h4 fw-bold mt-3 mb-0">{{ number_format($stats['avg_grade'] ?? 0, 2) }}</div>
                 <p class="text-muted mb-0">Điểm trung bình</p>
             </div>
         </div>
@@ -84,17 +78,17 @@
 
     <!-- Quick Actions -->
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+        <div class="card-clean h-100">
             <div class="card-body">
                 <h6 class="fw-bold mb-3"><i class="bi bi-lightning me-2"></i>Truy cập nhanh</h6>
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.reports.submissions') }}" class="btn btn-outline-primary btn-sm">
+                    <a href="{{ route('admin.reports.submissions') }}" class="btn btn-secondary-clean btn-sm">
                         <i class="bi bi-file-earmark-bar-graph me-1"></i>Báo cáo Nộp bài
                     </a>
-                    <a href="{{ route('admin.reports.grades') }}" class="btn btn-outline-success btn-sm">
+                    <a href="{{ route('admin.reports.grades') }}" class="btn btn-secondary-clean btn-sm">
                         <i class="bi bi-award me-1"></i>Báo cáo Điểm số
                     </a>
-                    <a href="{{ route('admin.reports.students') }}" class="btn btn-outline-info btn-sm">
+                    <a href="{{ route('admin.reports.students') }}" class="btn btn-secondary-clean btn-sm">
                         <i class="bi bi-people me-1"></i>Báo cáo Sinh viên
                     </a>
                 </div>
@@ -104,11 +98,9 @@
 </div>
 
 <!-- Thống kê theo trạng thái -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-pie-chart me-2"></i>Phân bố Đồ án theo Trạng thái
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-pie-chart me-2"></i>Phân bố Đồ án theo Trạng thái</div>
     </div>
     <div class="card-body">
         <div class="row">
@@ -125,7 +117,7 @@
             @foreach($statusConfig as $status => $config)
                 <div class="col-md-2">
                     <div class="text-center p-3">
-                        <i class="bi bi-{{ $config['icon'] }} text-{{ $config['color'] }}" style="font-size: 2rem;"></i>
+                        <i class="bi bi-{{ $config['icon'] }} text-{{ $config['color'] }} icon-2rem"></i>
                         <h3 class="fw-bold mt-2 mb-0">{{ $stats['projects_by_status'][$status] ?? 0 }}</h3>
                         <small class="text-muted">{{ $config['name'] }}</small>
                     </div>
@@ -139,9 +131,9 @@
 <div class="row g-4">
     <!-- Project Status Chart -->
     <div class="col-md-6">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header bg-light">
-                <h6 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Biểu đồ Trạng thái Đồ án</h6>
+    <div class="card-clean h-100">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-bar-chart me-2"></i>Biểu đồ Trạng thái Đồ án</div>
             </div>
             <div class="card-body">
                 <canvas id="statusChart" height="200"></canvas>
@@ -151,9 +143,9 @@
 
     <!-- Monthly Submissions Chart -->
     <div class="col-md-6">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header bg-light">
-                <h6 class="mb-0"><i class="bi bi-graph-up me-2"></i>Xu hướng Nộp bài</h6>
+    <div class="card-clean h-100">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-graph-up me-2"></i>Xu hướng Nộp bài</div>
             </div>
             <div class="card-body">
                 <canvas id="submissionsChart" height="200"></canvas>

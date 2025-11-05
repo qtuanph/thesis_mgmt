@@ -6,11 +6,14 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-file-earmark-arrow-up me-3"></i>QUẢN LÝ BÀI NỘP
-    </h1>
-    <p class="lead text-muted">Xem và đánh giá tất cả bài nộp của sinh viên</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Quản lý bài nộp</h1>
+            <div class="breadcrumb-text">Quản trị / Bài nộp</div>
+        </div>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Xem và đánh giá tất cả bài nộp của sinh viên</div>
 </div>
 
 @if(session('success'))
@@ -20,52 +23,44 @@
     </div>
 @endif
 
-<!-- Statistics Cards - FIX LABELS -->
-<div class="row g-3 mb-4">
-    <div class="col-md-2">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-files text-primary fs-1 mb-2"></i>
-                <h4 class="fw-bold text-primary">{{ $stats['total'] }}</h4>
-                <small class="text-muted">Tổng bài nộp</small>
-            </div>
+<!-- Statistics, neutral style -->
+<div class="row g-2 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Tổng bài nộp</div>
+            <div class="fw-semibold text-primary">{{ $stats['total'] }}</div>
         </div>
     </div>
-    <div class="col-md-2">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-chat-text text-success fs-1 mb-2"></i>
-                <h4 class="fw-bold text-success">{{ $stats['with_feedback'] }}</h4>
-                <small class="text-muted">Có feedback</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Có feedback</div>
+            <div class="fw-semibold text-success">{{ $stats['with_feedback'] }}</div>
         </div>
     </div>
-    <div class="col-md-2">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-hourglass-split text-warning fs-1 mb-2"></i>
-                <h4 class="fw-bold text-warning">{{ $stats['no_feedback'] }}</h4>
-                <small class="text-muted">Chưa có feedback</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Chưa có feedback</div>
+            <div class="fw-semibold text-warning">{{ $stats['no_feedback'] }}</div>
         </div>
     </div>
-    <div class="col-md-2">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-award text-info fs-1 mb-2"></i>
-                <h4 class="fw-bold text-info">{{ $stats['graded_projects'] }}</h4>
-                <small class="text-muted">Đồ án có điểm</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Đồ án có điểm</div>
+            <div class="fw-semibold text-info">{{ $stats['graded_projects'] }}</div>
         </div>
     </div>
 </div>
 
 <!-- Filters -->
-<div class="row mb-4">
-    <div class="col-md-8">
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title">Lọc và tìm kiếm</div>
+    </div>
+    <div class="card-body p-3">
         <form method="GET" action="{{ route('admin.submissions.index') }}">
-            <div class="row g-3">
+            <div class="row g-3 align-items-end">
                 <div class="col-md-2">
+                    <label class="form-label">Đợt</label>
                     <select name="batch_id" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả đợt</option>
                         @foreach($batches as $batch)
@@ -75,7 +70,8 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
+                    <label class="form-label">Loại mốc</label>
                     <select name="milestone_type" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả loại</option>
                         @foreach($milestoneTypes as $key => $value)
@@ -85,7 +81,8 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
+                    <label class="form-label">Trạng thái</label>
                     <select name="status" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả trạng thái</option>
                         <option value="graded" {{ request('status') == 'graded' ? 'selected' : '' }}>Có feedback</option>
@@ -94,21 +91,22 @@
                         <option value="no_feedback" {{ request('status') == 'no_feedback' ? 'selected' : '' }}>Chưa có feedback</option>
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
+                    <label class="form-label">Tìm kiếm</label>
                     <div class="input-group">
                         <input type="text" name="search" class="form-control" 
-                               placeholder="Tìm theo sinh viên, đồ án..." 
+                               placeholder="Sinh viên, đồ án..." 
                                value="{{ request('search') }}">
-                        <button class="btn btn-outline-secondary" type="submit">
+                        <button class="btn btn-secondary-clean" type="submit">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
                 </div>
-                <div class="col-md-2">
-                    <a href="{{ route('admin.submissions.index') }}" class="btn btn-outline-secondary w-100">
-                        <i class="bi bi-arrow-clockwise"></i> Reset
-                    </a>
-                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <a href="{{ route('admin.submissions.index') }}" class="btn btn-secondary-clean">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
+                </a>
             </div>
         </form>
     </div>
@@ -116,16 +114,15 @@
 
 <!-- Submissions List -->
 @if($submissions->count() > 0)
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-        <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-            <h5 class="card-title text-white mb-0">
-                <i class="bi bi-list me-2"></i>Danh sách bài nộp ({{ $submissions->total() }})
-            </h5>
+    <div class="card-clean">
+        <div class="card-header-clean d-flex justify-content-between align-items-center">
+            <div class="section-title"><i class="bi bi-list me-2"></i>Danh sách bài nộp</div>
+            <div class="text-muted fs-0875">{{ $submissions->total() }} kết quả</div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover mb-0 table-clean">
+                    <thead>
                         <tr>
                             <th width="20%">Sinh viên</th>
                             <th width="25%">Đồ án</th>
@@ -169,14 +166,12 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <div class="btn-group-vertical btn-group-sm">
-                                        <a href="{{ route('admin.submissions.show', $submission->id) }}" 
-                                           class="btn btn-outline-primary btn-sm" title="Xem chi tiết">
-                                            <i class="bi bi-eye"></i>
+                                    <div class="d-flex gap-1">
+                                        <a href="{{ route('admin.submissions.show', $submission->id) }}" class="btn btn-secondary-clean btn-sm" title="Xem chi tiết">
+                                            Xem
                                         </a>
-                                        <a href="{{ route('admin.submissions.download', $submission->id) }}" 
-                                           class="btn btn-outline-success btn-sm" title="Tải file">
-                                            <i class="bi bi-download"></i>
+                                        <a href="{{ route('admin.submissions.download', $submission->id) }}" class="btn btn-primary-clean btn-sm" title="Tải file">
+                                            Tải
                                         </a>
                                     </div>
                                 </td>
@@ -194,7 +189,7 @@
     </div>
 @else
     <div class="text-center py-5">
-        <i class="bi bi-file-earmark text-muted" style="font-size: 4rem;"></i>
+        <i class="bi bi-file-earmark text-muted icon-4rem"></i>
         <h5 class="mt-3 text-muted">Không có bài nộp nào</h5>
         <p class="text-muted">
             @if(request()->hasAny(['batch_id', 'milestone_type', 'status', 'search']))

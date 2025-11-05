@@ -5,23 +5,27 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-calendar-event me-3"></i>{{ $semester->name }}
-    </h1>
-    <p class="lead text-muted">Xem chi tiết học kỳ và các đợt đồ án</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Chi tiết học kỳ</h1>
+            <div class="breadcrumb-text">Quản trị / Học kỳ / Chi tiết</div>
+        </div>
+        <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary-clean">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">{{ $semester->name }} — Xem chi tiết học kỳ và các đợt đồ án</div>
 </div>
 
 <div class="row g-4 mb-4">
     <!-- Semester Info -->
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin học kỳ
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin học kỳ</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
                         <p><strong>Mã học kỳ:</strong> {{ $semester->code }}</p>
@@ -40,21 +44,19 @@
 
     <!-- Quick Actions -->
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-lightning me-2"></i>Thao tác
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-lightning me-2"></i>Thao tác</div>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.semesters.edit', $semester) }}" class="btn btn-outline-primary">
+                    <a href="{{ route('admin.semesters.edit', $semester) }}" class="btn btn-secondary-clean">
                         <i class="bi bi-pencil me-2"></i>Chỉnh sửa học kỳ
                     </a>
-                    <a href="{{ route('admin.batches.create') }}?semester_id={{ $semester->id }}" class="btn btn-outline-success">
+                    <a href="{{ route('admin.batches.create') }}?semester_id={{ $semester->id }}" class="btn btn-primary-clean">
                         <i class="bi bi-plus-circle me-2"></i>Tạo đợt đồ án mới
                     </a>
-                    <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary">
+                    <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary-clean">
                         <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                     </a>
                 </div>
@@ -64,17 +66,15 @@
 </div>
 
 <!-- Batches List -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-diagram-3 me-2"></i>Danh sách đợt đồ án ({{ $semester->batches->count() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Danh sách đợt đồ án ({{ $semester->batches->count() }})</div>
     </div>
     <div class="card-body p-0">
         @if($semester->batches->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover mb-0 table-clean">
+                    <thead>
                         <tr>
                             <th>Mã đợt</th>
                             <th>Tên đợt</th>
@@ -102,11 +102,11 @@
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <a href="{{ route('admin.batches.show', $batch) }}" 
-                                       class="btn btn-outline-info">
+                                       class="btn btn-secondary-clean">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <a href="{{ route('admin.batches.edit', $batch) }}" 
-                                       class="btn btn-outline-primary">
+                                       class="btn btn-secondary-clean">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                 </div>
@@ -118,10 +118,10 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-diagram-3 text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-diagram-3 text-muted icon-4rem"></i>
                 <h5 class="text-muted mt-3">Chưa có đợt đồ án</h5>
                 <p class="text-muted">Hãy tạo đợt đồ án đầu tiên cho học kỳ này</p>
-                <a href="{{ route('admin.batches.create') }}?semester_id={{ $semester->id }}" class="btn btn-success">
+                <a href="{{ route('admin.batches.create') }}?semester_id={{ $semester->id }}" class="btn btn-primary-clean">
                     <i class="bi bi-plus-circle me-2"></i>Tạo đợt đồ án
                 </a>
             </div>

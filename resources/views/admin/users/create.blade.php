@@ -5,34 +5,6 @@
 
 @section('dashboard-content')
 
-<style>
-    /* Clean admin style (align with users.show) */
-    .page-header {background:#fef2f2;padding:1.5rem;border-radius:8px;margin-bottom:1.5rem;border:2px solid #fecaca;border-left:4px solid #dc2626}
-    .page-header h1{color:#1e293b;font-weight:600;margin:0;font-size:1.25rem}
-    .breadcrumb-text{color:#64748b;font-size:.875rem;margin-top:.25rem}
-
-    .card-clean{border:2px solid #fecaca;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(220,38,38,.08)}
-    .card-header-clean{background:#fef2f2;border-bottom:2px solid #fecaca;padding:1rem 1.25rem}
-    .section-title{color:#991b1b;font-weight:600;font-size:.95rem;margin:0}
-
-    .btn-primary-clean{background:#dc2626;border:none;color:#fff;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
-    .btn-primary-clean:hover{background:#b91c1c;color:#fff}
-    .btn-secondary-clean{background:#fff;border:2px solid #fecaca;color:#dc2626;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
-    .btn-secondary-clean:hover{background:#fef2f2;border-color:#fca5a5;color:#dc2626}
-
-    .form-control,.form-select{border:2px solid #fecaca;border-radius:6px;font-size:.875rem}
-    .form-control:focus,.form-select:focus{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.1)}
-    .form-label{font-size:.875rem;color:#475569;font-weight:500;margin-bottom:.5rem}
-
-    .password-strength{margin-top:.5rem}
-    .strength-bar{height:4px;border-radius:2px;background:#e9ecef;overflow:hidden}
-    .strength-fill{height:100%;transition:all .3s ease;border-radius:2px}
-    .strength-weak{background:#dc2626;width:25%}
-    .strength-medium{background:#f59e0b;width:50%}
-    .strength-good{background:#0ea5e9;width:75%}
-    .strength-strong{background:#16a34a;width:100%}
-</style>
-
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
@@ -42,7 +14,7 @@
         <a href="{{ route('admin.users.index') }}" class="btn btn-secondary-clean">Quay lại danh sách</a>
     </div>
     <div class="breadcrumb-text mt-2">Điền đầy đủ thông tin để tạo tài khoản</div>
-    </div>
+</div>
 
 @if ($errors->any())
     <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
@@ -151,7 +123,7 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="d-flex justify-content-between align-items-center pt-3" style="border-top:2px solid #fecaca;">
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top-soft">
                         <a href="{{ route('admin.users.index') }}" class="btn btn-secondary-clean">
                             <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                         </a>

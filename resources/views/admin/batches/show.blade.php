@@ -5,23 +5,27 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-diagram-3 me-3"></i>{{ $batch->name }}
-    </h1>
-    <p class="lead text-muted">Xem chi tiết đợt đồ án và các mốc thời gian</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Chi tiết đợt đồ án</h1>
+            <div class="breadcrumb-text">Quản trị / Đợt đồ án / Chi tiết</div>
+        </div>
+        <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">{{ $batch->name }} — Xem chi tiết đợt đồ án và các mốc thời gian</div>
 </div>
 
 <div class="row g-4 mb-4">
     <!-- Batch Info -->
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
                         <p><strong>Mã đợt:</strong> {{ $batch->code }}</p>
@@ -73,21 +77,19 @@
 
     <!-- Quick Actions -->
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-lightning me-2"></i>Thao tác
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-lightning me-2"></i>Thao tác</div>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.batches.edit', $batch) }}" class="btn btn-outline-primary">
+                    <a href="{{ route('admin.batches.edit', $batch) }}" class="btn btn-secondary-clean">
                         <i class="bi bi-pencil me-2"></i>Chỉnh sửa đợt đồ án
                     </a>
-                    <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-outline-danger">
+                    <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-primary-clean">
                         <i class="bi bi-flag me-2"></i>Quản lý Milestones
                     </a>
-                    <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary">
+                    <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
                         <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                     </a>
                 </div>
@@ -97,17 +99,15 @@
 </div>
 
 <!-- Milestones List -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-flag me-2"></i>Danh sách Milestones ({{ $batch->milestones->count() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-flag me-2"></i>Danh sách Milestones ({{ $batch->milestones->count() }})</div>
     </div>
     <div class="card-body p-0">
         @if($batch->milestones->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover mb-0 table-clean">
+                    <thead>
                         <tr>
                             <th>STT</th>
                             <th>Tên Milestone</th>
@@ -157,10 +157,10 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-flag text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-flag text-muted icon-4rem"></i>
                 <h5 class="text-muted mt-3">Chưa có milestone nào</h5>
                 <p class="text-muted">Vui lòng truy cập Quản lý Milestones để thêm các mốc thời gian</p>
-                <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-danger">
+                <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-primary-clean">
                     <i class="bi bi-plus-circle me-2"></i>Thêm Milestones
                 </a>
             </div>

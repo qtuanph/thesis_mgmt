@@ -5,79 +5,60 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-folder-fill me-3"></i>DANH SÁCH DỰ ÁN
-    </h1>
-    <p class="lead text-muted">Quản lý tất cả đồ án tốt nghiệp trong hệ thống</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-folder-fill me-2 text-danger"></i>Danh sách Dự án</h1>
+            <div class="breadcrumb-text">Quản lý tất cả đồ án tốt nghiệp trong hệ thống</div>
+        </div>
+    </div>
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show mt-3 mb-0" role="alert">
+            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
-
 <!-- Statistics Cards -->
-<div class="row g-4 mb-4">
+<div class="row g-3 mb-4">
     <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-primary mb-2">
-                    <i class="bi bi-folder"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['total']) }}</h3>
-                <p class="text-muted mb-0">Tổng dự án</p>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-primary mb-2"><i class="bi bi-folder"></i></div>
+            <div class="h4 fw-bold mb-0">{{ number_format($stats['total']) }}</div>
+            <div class="text-muted">Tổng dự án</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-warning mb-2"><i class="bi bi-gear-fill"></i></div>
+            <div class="h4 fw-bold mb-0">{{ number_format($stats['in_progress']) }}</div>
+            <div class="text-muted">Đang thực hiện</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-success mb-2"><i class="bi bi-check-circle"></i></div>
+            <div class="h4 fw-bold mb-0">{{ number_format($stats['completed']) }}</div>
+            <div class="text-muted">Hoàn thành</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-info mb-2"><i class="bi bi-award"></i></div>
+            <div class="h4 fw-bold mb-0">{{ number_format($stats['graded']) }}</div>
+            <div class="text-muted">Đã chấm điểm</div>
         </div>
     </div>
     
-    <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-warning mb-2">
-                    <i class="bi bi-gear-fill"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['in_progress']) }}</h3>
-                <p class="text-muted mb-0">Đang thực hiện</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-success mb-2">
-                    <i class="bi bi-check-circle"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['completed']) }}</h3>
-                <p class="text-muted mb-0">Hoàn thành</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-info mb-2">
-                    <i class="bi bi-award"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['graded']) }}</h3>
-                <p class="text-muted mb-0">Đã chấm điểm</p>
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- Filter Card -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-funnel me-2"></i>Bộ lọc và Tìm kiếm
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-funnel me-2"></i>Bộ lọc và Tìm kiếm</div>
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <form method="GET" class="row g-3">
             <div class="col-md-3">
                 <select name="batch_id" class="form-select" onchange="this.form.submit()">
@@ -120,20 +101,19 @@
             </div>
         </form>
     </div>
+    </div>
 </div>
 
 <!-- Projects Table -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-list-ul me-2"></i>Danh sách dự án ({{ $projects->total() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách dự án ({{ $projects->total() }})</div>
     </div>
     <div class="card-body p-0">
         @if($projects->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover table-clean mb-0">
+                    <thead>
                         <tr>
                             <th width="12%">Mã dự án</th>
                             <th width="15%">Sinh viên</th>
@@ -229,7 +209,7 @@
                                 <td>
                                     <div class="btn-group" role="group">
                                         <a href="{{ route('admin.projects.show', $project->id) }}" 
-                                           class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                           class="btn btn-secondary-clean btn-sm" title="Xem chi tiết">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                     </div>
@@ -250,7 +230,7 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-folder-x text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-folder-x text-muted icon-4rem"></i>
                 <h5 class="mt-3 text-muted">Không có dự án nào</h5>
                 <p class="text-muted">Không tìm thấy dự án nào phù hợp với bộ lọc</p>
             </div>

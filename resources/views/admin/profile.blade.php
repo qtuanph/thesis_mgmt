@@ -6,12 +6,14 @@
 
 @section('dashboard-content')
 
-<!-- Page Title -->
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-person-gear me-3"></i>QUẢN LÝ THÔNG TIN ADMIN
-    </h1>
-    <p class="lead text-muted">Cập nhật thông tin tài khoản quản trị viên</p>
+<!-- Page Header -->
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-person-gear me-2 text-danger"></i>Quản lý thông tin Admin</h1>
+            <div class="breadcrumb-text">Cập nhật thông tin tài khoản quản trị viên</div>
+        </div>
+    </div>
 </div>
 
 @if(session('success'))
@@ -24,11 +26,9 @@
 <div class="row">
     <!-- Main Profile Form -->
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-shield-gear me-2"></i>Thông tin quản trị viên
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-shield-gear me-2"></i>Thông tin quản trị viên</div>
             </div>
             <div class="card-body p-4">
                 
@@ -91,13 +91,13 @@
                     </div>
 
                     <div class="text-end">
-                        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary me-2">
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary-clean me-2">
                             <i class="bi bi-arrow-left me-1"></i>Quay lại
                         </a>
-                        <a href="{{ route('auth.change-password') }}" class="btn btn-outline-primary me-2">
+                        <a href="{{ route('auth.change-password') }}" class="btn btn-secondary-clean me-2">
                             <i class="bi bi-key me-1"></i>Đổi mật khẩu
                         </a>
-                        <button type="submit" class="btn btn-danger">
+                        <button type="submit" class="btn btn-primary-clean">
                             <i class="bi bi-floppy me-1"></i>Cập nhật thông tin
                         </button>
                     </div>
@@ -108,18 +108,15 @@
 
     <div class="col-lg-4">
         <!-- Admin Privileges -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-shield-check me-2"></i>Quyền quản trị viên
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-shield-check me-2"></i>Quyền quản trị viên</div>
             </div>
             <div class="card-body">
                 <div class="d-flex align-items-center mb-3">
                     <div class="me-3">
-                        <div class="bg-danger rounded-circle d-flex align-items-center justify-content-center" 
-                             style="width: 40px; height: 40px;">
-                            <i class="bi bi-shield-fill-check text-white"></i>
+                        <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center icon-2rem">
+                            <i class="bi bi-shield-fill-check"></i>
                         </div>
                     </div>
                     <div>
@@ -160,27 +157,25 @@
         </div>
 
         <!-- System Management -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-gear me-2"></i>Quản lý hệ thống
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-gear me-2"></i>Quản lý hệ thống</div>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.semesters.create') }}" class="btn btn-outline-danger btn-sm">
+                    <a href="{{ route('admin.semesters.create') }}" class="btn btn-secondary-clean btn-sm">
                         <i class="bi bi-calendar-plus me-1"></i>Tạo học kỳ mới
                     </a>
-                    <a href="{{ route('admin.batches.create') }}" class="btn btn-outline-success btn-sm">
+                    <a href="{{ route('admin.batches.create') }}" class="btn btn-secondary-clean btn-sm">
                         <i class="bi bi-plus-circle me-1"></i>Tạo đợt đồ án mới
                     </a>
-                    <button class="btn btn-outline-warning btn-sm" disabled>
+                    <button class="btn btn-secondary-clean btn-sm" disabled>
                         <i class="bi bi-person-plus me-1"></i>Tạo người dùng mới
                     </button>
-                    <button class="btn btn-outline-info btn-sm" disabled>
+                    <button class="btn btn-secondary-clean btn-sm" disabled>
                         <i class="bi bi-bell me-1"></i>Gửi thông báo
                     </button>
-                    <button class="btn btn-outline-secondary btn-sm" disabled>
+                    <button class="btn btn-secondary-clean btn-sm" disabled>
                         <i class="bi bi-bar-chart me-1"></i>Xem báo cáo
                     </button>
                 </div>
@@ -188,11 +183,9 @@
         </div>
 
         <!-- Account Info -->
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin tài khoản
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin tài khoản</div>
             </div>
             <div class="card-body">
                 <div class="small text-muted">
@@ -217,8 +210,7 @@
                 <hr class="my-3">
                 
                 <div class="text-center">
-                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                         style="width: 40px; height: 40px;">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2 icon-2rem bg-success bg-opacity-10">
                         <i class="bi bi-shield-check text-success"></i>
                     </div>
                     <div class="small text-success fw-semibold">Tài khoản được bảo mật</div>

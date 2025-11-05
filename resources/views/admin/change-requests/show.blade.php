@@ -5,11 +5,14 @@
 
     @section('dashboard-content')
 
-        <div class="text-center mb-5">
-            <h1 class="display-6 fw-bold" style="color: #dc3545;">
-                <i class="bi bi-arrow-left-right me-3"></i>CHI TIẾT YÊU CẦU ĐỔI GVHD
-            </h1>
-            <p class="lead text-muted">Thông tin chi tiết và xử lý yêu cầu thay đổi giảng viên hướng dẫn</p>
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-1"><i class="bi bi-arrow-left-right me-2 text-danger"></i>Chi tiết yêu cầu đổi GVHD</h1>
+                    <div class="breadcrumb-text">Thông tin chi tiết và xử lý yêu cầu thay đổi giảng viên hướng dẫn</div>
+                </div>
+                <a href="{{ route('admin.change-requests.index') }}" class="btn btn-secondary-clean">Quay lại</a>
+            </div>
         </div>
 
         @if(session('success'))
@@ -33,16 +36,11 @@
 
         <div class="row justify-content-center">
             <div class="col-lg-10">
-                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-                    <div class="card-header"
-                        style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="card-title text-white mb-0">
-                                <i class="bi bi-info-circle me-2"></i>Thông tin yêu cầu
-                            </h5>
-                            <span class="badge bg-white text-dark">
-                                ID: #{{ str_pad($changeRequest->id, 6, '0', STR_PAD_LEFT) }}
-                            </span>
+                <div class="card-clean">
+                    <div class="card-header-clean">
+                        <div class="d-flex justify-content-between align-items-center w-100">
+                            <div class="section-title mb-0"><i class="bi bi-info-circle me-2"></i>Thông tin yêu cầu</div>
+                            <span class="badge bg-secondary">ID: #{{ str_pad($changeRequest->id, 6, '0', STR_PAD_LEFT) }}</span>
                         </div>
                     </div>
                     <div class="card-body p-4">
@@ -93,7 +91,7 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold text-muted small">LÝ DO YÊU CẦU</label>
                                     <div class="p-3 bg-light rounded-3 border">
-                                        <p class="mb-0" style="white-space: pre-wrap;">{{ $changeRequest->reason }}</p>
+                                        <p class="mb-0 text-prewrap">{{ $changeRequest->reason }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -180,7 +178,7 @@
                                     <i class="bi bi-chat-text me-2"></i>Phản hồi từ quản trị viên
                                 </h6>
                                 <div class="p-3 bg-light rounded-3 border">
-                                    <p class="mb-0" style="white-space: pre-wrap;">{{ $changeRequest->admin_response }}</p>
+                                    <p class="mb-0 text-prewrap">{{ $changeRequest->admin_response }}</p>
                                 </div>
                             </div>
                         @endif
@@ -189,23 +187,19 @@
                         <div class="mt-4 pt-3 border-top">
                             <div class="d-flex gap-2">
                                 @if($changeRequest->status === 'pending')
-                                    <button class="btn btn-success" onclick="showApproveModal()">
+                                    <button class="btn btn-primary-clean" onclick="showApproveModal()">
                                         <i class="bi bi-check-circle me-1"></i>Phê duyệt
                                     </button>
-                                    <button class="btn btn-warning" onclick="showRejectModal()">
+                                    <button class="btn btn-secondary-clean" onclick="showRejectModal()">
                                         <i class="bi bi-x-circle me-1"></i>Từ chối
                                     </button>
                                 @endif
 
-                                <a href="{{ route('admin.change-requests.index') }}" class="btn btn-secondary">
-                                    <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
-                                </a>
-
                                 <form method="POST" action="{{ route('admin.change-requests.destroy', $changeRequest->id) }}"
-                                    style="display: inline;" onsubmit="return confirm('Chắc chắn xóa yêu cầu này?')">
+                                    class="d-inline" onsubmit="return confirm('Chắc chắn xóa yêu cầu này?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger">
+                                    <button type="submit" class="btn btn-secondary-clean">
                                         <i class="bi bi-trash me-1"></i>Xóa yêu cầu
                                     </button>
                                 </form>
@@ -220,9 +214,9 @@
         <div class="modal fade" id="approveModal" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <div class="modal-header bg-success text-white">
+                    <div class="modal-header">
                         <h5 class="modal-title">Phê duyệt yêu cầu đổi GVHD</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <form action="{{ route('admin.change-requests.approve', $changeRequest->id) }}" method="POST">
                         @csrf
@@ -239,8 +233,8 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                            <button type="submit" class="btn btn-success">
+                            <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary-clean">
                                 <i class="bi bi-check-circle me-1"></i>Phê duyệt
                             </button>
                         </div>
@@ -253,7 +247,7 @@
         <div class="modal fade" id="rejectModal" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <div class="modal-header bg-warning text-dark">
+                    <div class="modal-header">
                         <h5 class="modal-title">Từ chối yêu cầu đổi GVHD</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -272,8 +266,8 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                            <button type="submit" class="btn btn-warning">
+                            <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-secondary-clean">
                                 <i class="bi bi-x-circle me-1"></i>Từ chối
                             </button>
                         </div>

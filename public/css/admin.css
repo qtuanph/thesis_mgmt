@@ -18,6 +18,9 @@
 .card-clean .card-body{padding:var(--space-4)}
 .section-title{color:var(--text);font-weight:600;font-size:.95rem;margin:0}
 
+/* Stat cards (metrics) */
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:var(--space-4)}
+
 /* Buttons */
 .btn-primary-clean{background:var(--brand);border:1px solid var(--brand);color:#fff;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
 .btn-primary-clean:hover{background:var(--brand-hover);color:#fff}
@@ -112,3 +115,76 @@ body{background:#f8f9fa;overflow-x:hidden}
   .admin-dashboard-container{padding:0 15px 15px}
   .admin-top-header{padding:15px}
 }
+
+/* =============== Admin Utilities (to replace inline styles) =============== */
+/* Radii */
+.rounded-12{border-radius:12px!important}
+.rounded-15{border-radius:15px!important}
+.rounded-top-12{border-top-left-radius:12px!important;border-top-right-radius:12px!important}
+.rounded-top-15{border-top-left-radius:15px!important;border-top-right-radius:15px!important}
+
+/* Dividers and borders */
+.border-top-soft{border-top:1px solid var(--divider)!important}
+.border-bottom-soft{border-bottom:1px solid var(--divider)!important}
+.border-soft{border:1px solid var(--border)!important}
+
+/* Accent palette */
+:root{--c-primary:#0d6efd;--c-success:#198754;--c-warning:#ffc107;--c-info:#17a2b8;--c-purple:#6f42c1;--c-orange:#fd7e14;--accent-light:#fecaca;--accent-bg:#fff5f5}
+.accent-left-5-primary{border-left:5px solid var(--c-primary)!important}
+.accent-left-5-success{border-left:5px solid var(--c-success)!important}
+.accent-left-5-warning{border-left:5px solid var(--c-warning)!important}
+.accent-left-5-info{border-left:5px solid var(--c-info)!important}
+
+/* Gradient headers */
+.header-grad-danger{background:linear-gradient(135deg,#dc3545 0%,#b02a37 100%)!important;color:#fff!important}
+.header-grad-success{background:linear-gradient(135deg,#28a745 0%,#20c997 100%)!important;color:#fff!important}
+.header-grad-warning{background:linear-gradient(135deg,#ffc107 0%,#e0a800 100%)!important;color:#212529!important}
+.header-grad-info{background:linear-gradient(135deg,#17a2b8 0%,#138496 100%)!important;color:#fff!important}
+.header-grad-primary{background:linear-gradient(135deg,#0d6efd 0%,#0056b3 100%)!important;color:#fff!important}
+.header-grad-purple{background:linear-gradient(135deg,#6f42c1 0%,#5a2d91 100%)!important;color:#fff!important}
+.header-grad-orange{background:linear-gradient(135deg,#fd7e14 0%,#e8650e 100%)!important;color:#fff!important}
+
+/* Icon sizes */
+.icon-2rem{font-size:2rem!important}
+.icon-3rem{font-size:3rem!important}
+.icon-4rem{font-size:4rem!important}
+
+/* Font sizes */
+.fs-0875{font-size:.875rem!important}
+.fs-075{font-size:.75rem!important}
+
+/* Text helpers */
+.text-muted-600{color:#475569!important}
+.text-nowrap{white-space:nowrap!important}
+.text-prewrap{white-space:pre-wrap!important}
+
+/* Height helpers */
+.max-h-420{max-height:420px!important}
+.min-h-600{min-height:600px!important}
+
+/* Modal accents (optional) */
+.modal-accent .modal-content{border:2px solid var(--accent-light)!important}
+.modal-accent .modal-footer{background:var(--accent-bg)!important;border-top:2px solid var(--accent-light)!important}
+
+/* Avatars */
+.avatar-40{width:40px;height:40px}
+.avatar-64{width:64px;height:64px}
+
+/* Brand helpers */
+.bg-brand{background:var(--brand)!important;color:#fff!important}
+
+/* Role selection cards (admin/users edit) */
+.role-card{border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:background .2s ease,border-color .2s ease;text-align:center;background:#fff}
+.role-card:hover{border-color:var(--brand);background:#fff5f5}
+.role-card.selected{border-color:var(--brand);background:#ffe9e9}
+.role-card input[type="radio"]{display:none}
+.role-icon{font-size:2rem;margin-bottom:.5rem;display:block}
+
+/* Password strength widget */
+.password-strength{margin-top:.5rem}
+.password-strength .strength-bar{height:4px;border-radius:2px;background:#e9ecef;overflow:hidden}
+.password-strength .strength-fill{height:100%;transition:all .3s ease;border-radius:2px}
+.password-strength .strength-weak{background:#dc2626;width:25%}
+.password-strength .strength-medium{background:#f59e0b;width:50%}
+.password-strength .strength-good{background:#0ea5e9;width:75%}
+.password-strength .strength-strong{background:#16a34a;width:100%}

@@ -6,11 +6,14 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-question-circle me-3"></i>YÊU CẦU HỖ TRỢ GỬI CHO ADMIN
-    </h1>
-    <p class="lead text-muted">Xử lý các yêu cầu hỗ trợ được gửi trực tiếp cho admin hoặc chưa được phân công</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Yêu cầu hỗ trợ</h1>
+            <div class="breadcrumb-text">Quản trị / Hỗ trợ</div>
+        </div>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Xử lý các yêu cầu hỗ trợ gửi cho admin hoặc chưa được phân công</div>
 </div>
 
 @if(session('success'))
@@ -30,52 +33,44 @@
     </ul>
 </div>
 
-<!-- Statistics Cards với Admin Red Theme -->
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-list-ul text-danger fs-1 mb-2"></i>
-                <h4 class="fw-bold text-danger">{{ $stats['total'] ?? 0 }}</h4>
-                <small class="text-muted">Tổng yêu cầu</small>
-            </div>
+<!-- Statistics, neutral style -->
+<div class="row g-2 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Tổng yêu cầu</div>
+            <div class="fw-semibold text-danger">{{ $stats['total'] ?? 0 }}</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-clock text-warning fs-1 mb-2"></i>
-                <h4 class="fw-bold text-warning">{{ $stats['pending'] ?? 0 }}</h4>
-                <small class="text-muted">Chờ xử lý</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Chờ xử lý</div>
+            <div class="fw-semibold text-warning">{{ $stats['pending'] ?? 0 }}</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-exclamation-triangle text-danger fs-1 mb-2"></i>
-                <h4 class="fw-bold text-danger">{{ $stats['urgent'] ?? 0 }}</h4>
-                <small class="text-muted">Khẩn cấp</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Khẩn cấp</div>
+            <div class="fw-semibold text-danger">{{ $stats['urgent'] ?? 0 }}</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-check-circle text-success fs-1 mb-2"></i>
-                <h4 class="fw-bold text-success">{{ $stats['resolved'] ?? 0 }}</h4>
-                <small class="text-muted">Đã giải quyết</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="fs-075 text-muted-600">Đã giải quyết</div>
+            <div class="fw-semibold text-success">{{ $stats['resolved'] ?? 0 }}</div>
         </div>
     </div>
 </div>
 
 <!-- Filters -->
-<div class="row mb-4">
-    <div class="col-md-8">
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title">Lọc và tìm kiếm</div>
+    </div>
+    <div class="card-body p-3">
         <form method="GET" action="{{ route('admin.support.index') }}">
-            <div class="row g-3">
+            <div class="row g-3 align-items-end">
                 <div class="col-md-3">
+                    <label class="form-label">Trạng thái</label>
                     <select name="status" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả trạng thái</option>
                         <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Chờ xử lý</option>
@@ -84,6 +79,7 @@
                     </select>
                 </div>
                 <div class="col-md-3">
+                    <label class="form-label">Danh mục</label>
                     <select name="category" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả danh mục</option>
                         <option value="technical" {{ request('category') == 'technical' ? 'selected' : '' }}>Kỹ thuật</option>
@@ -93,17 +89,19 @@
                     </select>
                 </div>
                 <div class="col-md-4">
+                    <label class="form-label">Tìm kiếm</label>
                     <div class="input-group">
                         <input type="text" name="search" class="form-control" 
                                placeholder="Tìm kiếm yêu cầu..." 
                                value="{{ request('search') }}">
-                        <button class="btn btn-outline-secondary" type="submit">
+                        <button class="btn btn-secondary-clean" type="submit">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
                 </div>
                 <div class="col-md-2">
-                    <a href="{{ route('admin.support.index') }}" class="btn btn-outline-secondary w-100">
+                    <label class="form-label">&nbsp;</label>
+                    <a href="{{ route('admin.support.index') }}" class="btn btn-secondary-clean w-100">
                         <i class="bi bi-arrow-clockwise"></i> Reset
                     </a>
                 </div>
@@ -114,16 +112,15 @@
 
 <!-- Support Requests List với Admin Red Theme -->
 @if($supportRequests->count() > 0)
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-        <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-            <h5 class="card-title text-white mb-0">
-                <i class="bi bi-list me-2"></i>Danh sách yêu cầu ({{ $supportRequests->total() }})
-            </h5>
+    <div class="card-clean">
+        <div class="card-header-clean d-flex justify-content-between align-items-center">
+            <div class="section-title"><i class="bi bi-list me-2"></i>Danh sách yêu cầu</div>
+            <div class="text-muted fs-0875">{{ $supportRequests->total() }} kết quả</div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover mb-0 table-clean">
+                    <thead>
                         <tr>
                             <th width="25%">Yêu cầu</th>
                             <th width="15%">Sinh viên</th>
@@ -182,9 +179,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <!-- CHỈ CÓ NÚT XEM - BỎ CÁC NÚT KHÁC -->
-                                    <a href="{{ route('admin.support.show', $request->id) }}" 
-                                       class="btn btn-sm btn-outline-danger">
+                                    <a href="{{ route('admin.support.show', $request->id) }}" class="btn btn-secondary-clean btn-sm">
                                         <i class="bi bi-eye"></i> Xem & Phân công
                                     </a>
                                 </td>
@@ -202,7 +197,7 @@
     </div>
 @else
     <div class="text-center py-5">
-        <i class="bi bi-question-circle text-muted" style="font-size: 4rem;"></i>
+        <i class="bi bi-question-circle text-muted icon-4rem"></i>
         <h5 class="mt-3 text-muted">Không có yêu cầu hỗ trợ nào</h5>
         <p class="text-muted">
             @if(request()->hasAny(['status', 'category', 'search']))
@@ -212,7 +207,7 @@
                 <small class="text-muted">Các yêu cầu sẽ xuất hiện khi sinh viên gửi trực tiếp cho admin.</small>
             @endif
         </p>
-        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-danger mt-3">
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary-clean mt-3">
             <i class="bi bi-arrow-left me-1"></i>Quay lại Dashboard
         </a>
     </div>

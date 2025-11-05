@@ -5,11 +5,17 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-plus-circle me-3"></i>TẠO ĐỢT ĐỒ ÁN MỚI
-    </h1>
-    <p class="lead text-muted">Thêm đợt đồ án mới cho học kỳ</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Tạo đợt đồ án mới</h1>
+            <div class="breadcrumb-text">Quản trị / Đợt đồ án / Tạo mới</div>
+        </div>
+        <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Thêm đợt đồ án mới cho học kỳ</div>
 </div>
 
 @if(session('success'))
@@ -33,20 +39,18 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án mới
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án mới</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 <form action="{{ route('admin.batches.store') }}" method="POST">
                     @csrf
                     
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="semester_id" class="form-label fw-semibold text-danger">Học kỳ</label>
-                            <select class="form-select admin-form-control" 
+                <select class="form-select" 
                                     id="semester_id" 
                                     name="semester_id" 
                                     required
@@ -63,7 +67,7 @@
 
                         <div class="col-md-6">
                             <label for="batch_number" class="form-label fw-semibold text-danger">Số đợt</label>
-                            <select class="form-select admin-form-control" 
+                <select class="form-select" 
                                     id="batch_number" 
                                     name="batch_number" 
                                     required
@@ -78,8 +82,8 @@
 
                         <div class="col-12">
                             <label for="batch_name" class="form-label fw-semibold text-danger">Tên đợt đồ án</label>
-                            <input type="text" 
-                                   class="form-control admin-form-control" 
+                <input type="text" 
+                    class="form-control" 
                                    id="batch_name" 
                                    name="batch_name" 
                                    value="{{ old('batch_name') }}" 
@@ -91,13 +95,13 @@
 
                         <!-- CONTAINER CHO BATCH EXISTENCE ALERT -->
                         <div class="col-12">
-                            <div id="batchExistenceAlert" style="display: none;"></div>
+                            <div id="batchExistenceAlert" class="d-none"></div>
                         </div>
 
                         <div class="col-md-6">
                             <label for="start_date" class="form-label fw-semibold text-danger">Ngày bắt đầu</label>
-                            <input type="date" 
-                                   class="form-control admin-form-control" 
+                <input type="date" 
+                    class="form-control" 
                                    id="start_date" 
                                    name="start_date" 
                                    value="{{ old('start_date') }}" 
@@ -106,8 +110,8 @@
 
                         <div class="col-md-6">
                             <label for="end_date" class="form-label fw-semibold text-danger">Ngày kết thúc</label>
-                            <input type="date" 
-                                   class="form-control admin-form-control" 
+                <input type="date" 
+                    class="form-control" 
                                    id="end_date" 
                                    name="end_date" 
                                    value="{{ old('end_date') }}" 
@@ -115,11 +119,11 @@
                         </div>
                     </div>
 
-                    <div class="d-flex gap-3 mt-4">
-                        <button type="submit" class="btn admin-btn-red btn-lg" id="submitBtn">
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary-clean" id="submitBtn">
                             <i class="bi bi-plus-circle me-2"></i>Tạo đợt đồ án mới
                         </button>
-                        <a href="{{ route('admin.batches.index') }}" class="btn btn-outline-secondary btn-lg">
+                        <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
                             <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                         </a>
                     </div>
@@ -218,7 +222,7 @@ function checkBatchExistence() {
     console.log('Semester ID:', semesterId, 'Batch Number:', batchNumber);
     
     // Reset state
-    actualAlertContainer.style.display = 'none';
+    actualAlertContainer.classList.add('d-none');
     if (actualSubmitBtn) {
         actualSubmitBtn.disabled = false;
     }
@@ -234,7 +238,7 @@ function checkBatchExistence() {
             <i class="bi bi-hourglass-split me-2"></i>Đang kiểm tra đợt đồ án...
         </div>
     `;
-    actualAlertContainer.style.display = 'block';
+    actualAlertContainer.classList.remove('d-none');
     
     // FIX: Sử dụng route name với proper URL
     const checkUrl = `{{ route('admin.batches.check-exists') }}?semester_id=${semesterId}&batch_number=${batchNumber}`;
@@ -293,7 +297,7 @@ function checkBatchExistence() {
             }
         }
         
-        actualAlertContainer.style.display = 'block';
+    actualAlertContainer.classList.remove('d-none');
     })
     .catch(error => {
         console.error('=== FETCH ERROR ===');
@@ -305,7 +309,7 @@ function checkBatchExistence() {
                 <br><small>Vui lòng thử lại hoặc tạo đợt trực tiếp.</small>
             </div>
         `;
-        actualAlertContainer.style.display = 'block';
+    actualAlertContainer.classList.remove('d-none');
         
         // Cho phép submit trong trường hợp lỗi API
         if (actualSubmitBtn) {

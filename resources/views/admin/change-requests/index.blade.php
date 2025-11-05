@@ -5,12 +5,14 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-arrow-left-right me-3"></i>QUẢN LÝ YÊU CẦU ĐỔI GVHD
-    </h1>
-    <p class="lead text-muted">Xét duyệt các yêu cầu thay đổi giảng viên hướng dẫn từ sinh viên</p>
-</div>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-arrow-left-right me-2 text-danger"></i>Quản lý yêu cầu đổi GVHD</h1>
+            <div class="breadcrumb-text">Xét duyệt các yêu cầu thay đổi giảng viên hướng dẫn từ sinh viên</div>
+        </div>
+    </div>
+ </div>
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -29,49 +31,39 @@
 <!-- Statistics Cards -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-list-ul text-primary fs-1 mb-2"></i>
-                <h4 class="fw-bold text-primary">{{ $stats['total'] }}</h4>
-                <small class="text-muted">Tổng yêu cầu</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-primary"><i class="bi bi-list-ul"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total'] }}</div>
+            <div class="text-muted">Tổng yêu cầu</div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-hourglass-split text-warning fs-1 mb-2"></i>
-                <h4 class="fw-bold text-warning">{{ $stats['pending'] }}</h4>
-                <small class="text-muted">Chờ xét duyệt</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-warning"><i class="bi bi-hourglass-split"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['pending'] }}</div>
+            <div class="text-muted">Chờ xét duyệt</div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-check-circle text-success fs-1 mb-2"></i>
-                <h4 class="fw-bold text-success">{{ $stats['approved'] }}</h4>
-                <small class="text-muted">Đã phê duyệt</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-success"><i class="bi bi-check-circle"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['approved'] }}</div>
+            <div class="text-muted">Đã phê duyệt</div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-x-circle text-danger fs-1 mb-2"></i>
-                <h4 class="fw-bold text-danger">{{ $stats['rejected'] }}</h4>
-                <small class="text-muted">Đã từ chối</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-danger"><i class="bi bi-x-circle"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['rejected'] }}</div>
+            <div class="text-muted">Đã từ chối</div>
         </div>
     </div>
 </div>
 
 <!-- Filter and Search -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-funnel me-2"></i>Lọc và tìm kiếm
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-funnel me-2"></i>Lọc và tìm kiếm</div>
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.change-requests.index') }}" class="mb-3">
@@ -95,13 +87,13 @@
                         <input type="text" name="search" class="form-control" 
                                placeholder="Tìm kiếm theo tên sinh viên hoặc mã dự án..." 
                                value="{{ request('search') }}">
-                        <button class="btn btn-outline-secondary" type="submit">
+                        <button class="btn btn-secondary-clean" type="submit">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <a href="{{ route('admin.change-requests.index') }}" class="btn btn-outline-secondary w-100">
+                    <a href="{{ route('admin.change-requests.index') }}" class="btn btn-secondary-clean w-100">
                         <i class="bi bi-arrow-clockwise"></i> Reset
                     </a>
                 </div>
@@ -116,10 +108,10 @@
                         <strong>Đã chọn <span id="selectedCount">0</span> yêu cầu</strong>
                     </div>
                     <div class="col-md-4 text-end">
-                        <button onclick="bulkApprove()" class="btn btn-success btn-sm me-2">
+                        <button onclick="bulkApprove()" class="btn btn-primary-clean btn-sm me-2">
                             <i class="bi bi-check-all me-1"></i>Phê duyệt tất cả
                         </button>
-                        <button onclick="clearSelection()" class="btn btn-secondary btn-sm">
+                        <button onclick="clearSelection()" class="btn btn-secondary-clean btn-sm">
                             <i class="bi bi-x me-1"></i>Hủy chọn
                         </button>
                     </div>
@@ -131,26 +123,26 @@
 
 <!-- Change Requests List -->
 @if($changeRequests->count() > 0)
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-        <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
+    <div class="card-clean">
+        <div class="card-header-clean">
             <div class="row align-items-center">
                 <div class="col-md-6">
-                    <h5 class="card-title text-white mb-0">
+                    <div class="section-title mb-0">
                         <i class="bi bi-list me-2"></i>Danh sách yêu cầu ({{ $changeRequests->total() }})
-                    </h5>
+                    </div>
                 </div>
                 <div class="col-md-6 text-end">
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="checkbox" id="selectAll" onchange="toggleSelectAll()">
-                        <label class="form-check-label text-white" for="selectAll">Chọn tất cả</label>
+                        <label class="form-check-label" for="selectAll">Chọn tất cả</label>
                     </div>
                 </div>
             </div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover table-clean mb-0">
+                    <thead>
                         <tr>
                             <th width="5%"></th>
                             <th width="15%">Sinh viên</th>
@@ -201,26 +193,26 @@
                                 <td>
                                     <div class="btn-group" role="group">
                                         <a href="{{ route('admin.change-requests.show', $request->id) }}" 
-                                           class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                           class="btn btn-sm btn-secondary-clean" title="Xem chi tiết">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         
                                         @if($request->status === 'pending')
-                                            <button class="btn btn-sm btn-outline-success" 
+                                            <button class="btn btn-sm btn-primary-clean" 
                                                     onclick="showApproveModal({{ $request->id }})" title="Phê duyệt">
                                                 <i class="bi bi-check-circle"></i>
                                             </button>
-                                            <button class="btn btn-sm btn-outline-warning" 
+                                            <button class="btn btn-sm btn-secondary-clean" 
                                                     onclick="showRejectModal({{ $request->id }})" title="Từ chối">
                                                 <i class="bi bi-x-circle"></i>
                                             </button>
                                         @endif
                                         
-                                        <form method="POST" action="{{ route('admin.change-requests.destroy', $request->id) }}" 
-                                              style="display: inline;" onsubmit="return confirm('Chắc chắn xóa yêu cầu này?')">
+                            <form method="POST" action="{{ route('admin.change-requests.destroy', $request->id) }}" 
+                                class="d-inline" onsubmit="return confirm('Chắc chắn xóa yêu cầu này?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <button type="submit" class="btn btn-sm btn-secondary-clean" title="Xóa">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -240,12 +232,12 @@
     </div>
 @else
     <div class="text-center py-5">
-        <i class="bi bi-folder-x text-muted" style="font-size: 4rem;"></i>
+        <i class="bi bi-folder-x text-muted icon-4rem d-block mb-2"></i>
         <h5 class="mt-3 text-muted">Không có yêu cầu đổi GVHD nào</h5>
         <p class="text-muted">
             @if(request('status') || request('search'))
                 Không tìm thấy yêu cầu phù hợp với bộ lọc.
-                <br><a href="{{ route('admin.change-requests.index') }}" class="btn btn-outline-primary mt-2">
+                <br><a href="{{ route('admin.change-requests.index') }}" class="btn btn-secondary-clean mt-2">
                     <i class="bi bi-arrow-clockwise me-1"></i>Xem tất cả yêu cầu
                 </a>
             @else

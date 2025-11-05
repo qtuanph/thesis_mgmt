@@ -5,29 +5,30 @@
 
 @section('dashboard-content')
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="display-6 fw-bold text-danger">
-        <i class="bi bi-folder-open me-3"></i>{{ $publicProject->title }}
-    </h1>
-</div>
-
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {!! session('success') !!}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-folder-open me-2 text-danger"></i>{{ $publicProject->title }}</h1>
+            <div class="breadcrumb-text">Chi tiết dự án công khai</div>
+        </div>
+        <a href="{{ route('admin.public-library.index') }}" class="btn btn-secondary-clean">Quay lại danh sách</a>
     </div>
-@endif
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show mt-3 mb-0" role="alert">
+            {!! session('success') !!}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+</div>
 
 <div class="row g-4">
     <div class="col-lg-8">
         <!-- Project Info -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin dự án
-                </h5>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin dự án</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
                         <strong>Sinh viên:</strong> {{ $publicProject->student_name }}
@@ -59,13 +60,11 @@
         </div>
 
         <!-- File Info -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-file-earmark-zip me-2"></i>File tài liệu
-                </h5>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-file-earmark-zip me-2"></i>File tài liệu</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 @if($publicProject->file_path)
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -73,7 +72,7 @@
                             <strong>{{ basename($publicProject->file_path) }}</strong>
                         </div>
                         <a href="{{ route('admin.public-library.download', $publicProject->id) }}" 
-                           class="btn btn-success">
+                           class="btn btn-primary-clean">
                             <i class="bi bi-download me-2"></i>Tải xuống
                         </a>
                     </div>
@@ -84,11 +83,9 @@
         </div>
 
         <!-- Stats -->
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header bg-light">
-                <h5 class="card-title mb-0">
-                    <i class="bi bi-bar-chart me-2"></i>Thống kê
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-bar-chart me-2"></i>Thống kê</div>
             </div>
             <div class="card-body">
                 <div class="row text-center">
@@ -111,31 +108,29 @@
 
     <!-- Actions Sidebar -->
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-gear me-2"></i>Thao tác
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-gear me-2"></i>Thao tác</div>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.public-library.index') }}" class="btn btn-secondary">
+                    <a href="{{ route('admin.public-library.index') }}" class="btn btn-secondary-clean">
                         <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
                     </a>
                     
-                    <a href="{{ route('admin.public-library.edit', $publicProject->id) }}" class="btn btn-warning">
+                    <a href="{{ route('admin.public-library.edit', $publicProject->id) }}" class="btn btn-secondary-clean">
                         <i class="bi bi-pencil me-1"></i>Chỉnh sửa thông tin
                     </a>
                     
                     @if($publicProject->project)
                         <a href="{{ route('admin.projects.show', $publicProject->project_id) }}" 
-                           class="btn btn-info">
+                           class="btn btn-secondary-clean">
                             <i class="bi bi-link-45deg me-1"></i>Xem dự án gốc
                         </a>
                     @endif
                     
                     <a href="{{ route('guest.project.detail', $publicProject->id) }}" 
-                       class="btn btn-primary" target="_blank">
+                       class="btn btn-primary-clean" target="_blank">
                         <i class="bi bi-eye me-1"></i>Xem trang công khai
                     </a>
                     
@@ -145,7 +140,7 @@
                           onsubmit="return confirm('Xóa dự án này khỏi thư viện công khai?\n\nLưu ý: File ZIP sẽ bị xóa và dự án gốc sẽ chuyển về trạng thái Completed.')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-danger w-100">
+                        <button type="submit" class="btn btn-secondary-clean w-100">
                             <i class="bi bi-trash me-1"></i>Xóa khỏi thư viện
                         </button>
                     </form>

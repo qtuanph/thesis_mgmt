@@ -5,11 +5,17 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-calendar-event me-3"></i>QUẢN LÝ HỌC KỲ
-    </h1>
-    <p class="lead text-muted">Tạo và quản lý các học kỳ trong năm học</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Quản lý học kỳ</h1>
+            <div class="breadcrumb-text">Quản trị / Học kỳ</div>
+        </div>
+        <a href="{{ route('admin.semesters.create') }}" class="btn btn-primary-clean">
+            <i class="bi bi-plus-circle me-1"></i>Tạo học kỳ mới
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Tạo và quản lý các học kỳ trong năm học</div>
 </div>
 
 @if(session('success'))
@@ -26,19 +32,16 @@
     </div>
 @endif
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4>Danh sách Học kỳ ({{ $semesters->total() }})</h4>
-    <a href="{{ route('admin.semesters.create') }}" class="btn btn-danger">
-        <i class="bi bi-plus-circle me-2"></i>Tạo học kỳ mới
-    </a>
-</div>
-
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
+<div class="card-clean">
+    <div class="card-header-clean d-flex justify-content-between align-items-center">
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách Học kỳ ({{ $semesters->total() }})</div>
+        <div class="text-muted fs-0875">{{ $semesters->total() }} kết quả</div>
+    </div>
     <div class="card-body p-0">
         @if($semesters->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover mb-0 table-clean">
+                    <thead>
                         <tr>
                             <th>Mã học kỳ</th>
                             <th>Tên học kỳ</th>
@@ -78,11 +81,11 @@
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <a href="{{ route('admin.semesters.show', $semester) }}" 
-                                       class="btn btn-outline-info">
+                                       class="btn btn-secondary-clean">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <a href="{{ route('admin.semesters.edit', $semester) }}" 
-                                       class="btn btn-outline-primary">
+                                       class="btn btn-secondary-clean">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <form method="POST" action="{{ route('admin.semesters.destroy', $semester) }}" 
@@ -90,7 +93,7 @@
                                           onsubmit="return confirm('Bạn có chắc muốn xóa học kỳ này?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-danger">
+                                        <button type="submit" class="btn btn-danger btn-sm">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
@@ -103,10 +106,10 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-calendar-x text-muted icon-4rem"></i>
                 <h5 class="text-muted mt-3">Chưa có học kỳ nào</h5>
                 <p class="text-muted">Hãy tạo học kỳ đầu tiên để bắt đầu</p>
-                <a href="{{ route('admin.semesters.create') }}" class="btn btn-danger">
+                <a href="{{ route('admin.semesters.create') }}" class="btn btn-primary-clean">
                     <i class="bi bi-plus-circle me-2"></i>Tạo học kỳ mới
                 </a>
             </div>

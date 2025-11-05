@@ -5,11 +5,17 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-diagram-3 me-3"></i>QUẢN LÝ ĐỢT ĐỒ ÁN
-    </h1>
-    <p class="lead text-muted">Tạo và quản lý các đợt đồ án tốt nghiệp</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Quản lý đợt đồ án</h1>
+            <div class="breadcrumb-text">Quản trị / Đợt đồ án</div>
+        </div>
+        <a href="{{ route('admin.batches.create') }}" class="btn btn-primary-clean">
+            <i class="bi bi-plus-circle me-1"></i>Tạo đợt đồ án mới
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Tạo và quản lý các đợt đồ án tốt nghiệp</div>
 </div>
 
 @if(session('success'))
@@ -19,19 +25,16 @@
     </div>
 @endif
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4>Danh sách Đợt đồ án ({{ $paginatedBatches->total() }})</h4>
-    <a href="{{ route('admin.batches.create') }}" class="btn btn-success">
-        <i class="bi bi-plus-circle me-2"></i>Tạo đợt đồ án mới
-    </a>
-</div>
-
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
+<div class="card-clean">
+    <div class="card-header-clean d-flex justify-content-between align-items-center">
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách Đợt đồ án ({{ $paginatedBatches->total() }})</div>
+        <div class="text-muted fs-0875">{{ $paginatedBatches->total() }} kết quả</div>
+    </div>
     <div class="card-body p-0">
         @if($paginatedBatches->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover mb-0 table-clean">
+                    <thead>
                         <tr>
                             <th>Mã đợt</th>
                             <th>Tên đợt</th>
@@ -140,16 +143,15 @@
                                 <td class="text-center">
                                     <div class="btn-group" role="group">
                                         <a href="{{ route('admin.batches.show', $batch->id) }}" 
-                                           class="btn btn-outline-primary btn-sm" title="Xem chi tiết">
+                                           class="btn btn-secondary-clean btn-sm" title="Xem chi tiết">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <a href="{{ route('admin.batches.edit', $batch->id) }}" 
-                                           class="btn btn-outline-warning btn-sm" title="Chỉnh sửa">
+                                           class="btn btn-secondary-clean btn-sm" title="Chỉnh sửa">
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                         <a href="{{ route('admin.milestones.index') }}?batch={{ $batch->id }}" 
-                                           class="btn btn-outline-info btn-sm" title="Quản lý Milestones"
-                                           @if($batch->isCurrent()) style="border-color: #0d6efd; color: #0d6efd;" @endif>
+                                           class="btn btn-secondary-clean btn-sm" title="Quản lý Milestones">
                                             <i class="bi bi-flag"></i>
                                         </a>
                                     </div>
@@ -166,10 +168,10 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-diagram-3 text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-diagram-3 text-muted icon-4rem"></i>
                 <h5 class="text-muted mt-3">Chưa có đợt đồ án nào</h5>
                 <p class="text-muted">Hãy tạo đợt đồ án đầu tiên để bắt đầu quản lý</p>
-                <a href="{{ route('admin.batches.create') }}" class="btn btn-success">
+                <a href="{{ route('admin.batches.create') }}" class="btn btn-primary-clean">
                     <i class="bi bi-plus-circle me-2"></i>Tạo đợt đồ án mới
                 </a>
             </div>
@@ -177,20 +179,7 @@
     </div>
 </div>
 
-<style>
-.section-header {
-    font-size: 14px;
-    letter-spacing: 0.5px;
-}
-
-.table-info {
-    background-color: rgba(13, 110, 253, 0.05) !important;
-}
-
-.table-info:hover {
-    background-color: rgba(13, 110, 253, 0.1) !important;
-}
-</style>
+{{-- Inline styles removed for consistency with global admin.css --}}
 
 @endsection
 

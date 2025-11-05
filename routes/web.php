@@ -258,6 +258,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Submission Management - FIX: THÊM FEEDBACK ROUTE
     Route::resource('submissions', AdminSubmissionController::class);
     Route::get('submissions/{id}/download', [AdminSubmissionController::class, 'download'])->name('submissions.download');
+    Route::get('submissions/{id}/view', [AdminSubmissionController::class, 'view'])->name('submissions.view');
     Route::put('submissions/{id}/feedback', [AdminSubmissionController::class, 'updateFeedback'])->name('submissions.feedback');
     
     // Notifications

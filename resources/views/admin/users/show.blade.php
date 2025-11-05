@@ -5,227 +5,6 @@
 
 @section('dashboard-content')
 
-<style>
-.page-header {
-    background: #fef2f2;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    border: 2px solid #fecaca;
-    border-left: 4px solid #dc2626;
-}
-
-.page-header h1 {
-    color: #1e293b;
-    font-weight: 600;
-    margin: 0;
-    font-size: 1.5rem;
-}
-
-.breadcrumb-text {
-    color: #64748b;
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
-}
-
-.card-clean {
-    border: 2px solid #fecaca;
-    border-radius: 8px;
-    background: white;
-    box-shadow: 0 1px 3px rgba(220, 38, 38, 0.08);
-}
-
-.card-header-clean {
-    background: #fef2f2;
-    border-bottom: 2px solid #fecaca;
-    padding: 1rem 1.25rem;
-}
-
-.section-title {
-    color: #991b1b;
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin: 0;
-}
-
-.user-avatar {
-    width: 64px;
-    height: 64px;
-    background: #dc2626;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: white;
-    font-weight: 600;
-}
-
-.info-row {
-    padding: 0.875rem 0;
-    border-bottom: 2px solid #fee2e2;
-}
-
-.info-row:last-child {
-    border-bottom: none;
-}
-
-.info-label {
-    font-size: 0.813rem;
-    color: #64748b;
-    font-weight: 500;
-    margin-bottom: 0.25rem;
-}
-
-.info-value {
-    font-size: 0.938rem;
-    color: #1e293b;
-}
-
-.badge-simple {
-    background: #fef2f2;
-    color: #991b1b;
-    padding: 0.375rem 0.75rem;
-    border-radius: 6px;
-    font-weight: 500;
-    font-size: 0.813rem;
-    border: 2px solid #fecaca;
-}
-
-.badge-active {
-    background: #dcfce7;
-    color: #166534;
-    border-color: #bbf7d0;
-}
-
-.badge-inactive {
-    background: #fee2e2;
-    color: #991b1b;
-    border-color: #fecaca;
-}
-
-.badge-verified {
-    background: #dcfce7;
-    color: #166534;
-    border-color: #bbf7d0;
-}
-
-.badge-unverified {
-    background: #fef3c7;
-    color: #92400e;
-    border-color: #fde68a;
-}
-
-.btn-primary-clean {
-    background: #dc2626;
-    border: none;
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-primary-clean:hover {
-    background: #b91c1c;
-    color: white;
-}
-
-.btn-secondary-clean {
-    background: white;
-    border: 2px solid #fecaca;
-    color: #dc2626;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-secondary-clean:hover {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #dc2626;
-}
-
-.btn-danger-clean {
-    background: white;
-    border: 2px solid #fecaca;
-    color: #dc2626;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-danger-clean:hover {
-    background: #fef2f2;
-    border-color: #fca5a5;
-}
-
-.status-item {
-    background: #fef2f2;
-    padding: 1rem;
-    border-radius: 6px;
-    border: 2px solid #fecaca;
-}
-
-.status-label {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-}
-
-.alert-clean {
-    border-radius: 6px;
-    border: 2px solid;
-    padding: 0.75rem 1rem;
-}
-
-.alert-success {
-    background: #f0fdf4;
-    border-color: #bbf7d0;
-    color: #166534;
-}
-
-.alert-danger {
-    background: #fef2f2;
-    border-color: #fecaca;
-    color: #991b1b;
-}
-
-.modal-header-clean {
-    background: #fef2f2;
-    border-bottom: 2px solid #fecaca;
-    padding: 1rem 1.25rem;
-}
-
-.modal-title {
-    color: #1e293b;
-    font-weight: 600;
-    font-size: 1rem;
-}
-
-.form-control, .form-select {
-    border: 2px solid #fecaca;
-    border-radius: 6px;
-    font-size: 0.875rem;
-}
-
-.form-control:focus, .form-select:focus {
-    border-color: #dc2626;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-}
-
-.form-label {
-    font-size: 0.875rem;
-    color: #475569;
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-}
-</style>
-
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
@@ -266,15 +45,15 @@
                 <div class="section-title">Thông tin cá nhân</div>
             </div>
             <div class="card-body p-4">
-                <div class="d-flex gap-3 mb-4 pb-4" style="border-bottom: 2px solid #fee2e2;">
-                    <div class="user-avatar">
+                <div class="d-flex gap-3 mb-4 pb-4 border-bottom-soft">
+                    <div class="avatar-64 bg-brand rounded-2 d-flex align-items-center justify-content-center text-white fw-semibold">
                         {{ strtoupper(substr($user->display_name ?? $user->username, 0, 1)) }}
                     </div>
                     <div class="flex-grow-1">
-                        <h3 class="mb-1" style="color: #1e293b; font-weight: 600; font-size: 1.25rem;">
+                        <h3 class="mb-1 fw-semibold">
                             {{ $user->display_name ?? $user->username }}
                         </h3>
-                        <p class="text-muted mb-2" style="font-size: 0.875rem;">@{{ $user->username }}</p>
+                        <p class="text-muted mb-2 fs-0875">@{{ $user->username }}</p>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach($user->roles as $role)
                                 <span class="badge-simple">{{ ucfirst($role->name) }}</span>
@@ -285,39 +64,39 @@
 
                 <div class="row g-4">
                     <div class="col-md-6">
-                        <div class="info-row">
-                            <div class="info-label">Email</div>
-                            <div class="info-value">{{ $user->email ?? 'Chưa cập nhật' }}</div>
+                        <div class="py-2 border-bottom-soft">
+                            <div class="form-label mb-1">Email</div>
+                            <div>{{ $user->email ?? 'Chưa cập nhật' }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="info-row">
-                            <div class="info-label">Số điện thoại</div>
-                            <div class="info-value">{{ $user->phone ?? 'Chưa cập nhật' }}</div>
+                        <div class="py-2 border-bottom-soft">
+                            <div class="form-label mb-1">Số điện thoại</div>
+                            <div>{{ $user->phone ?? 'Chưa cập nhật' }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="info-row">
-                            <div class="info-label">Khoa/Phòng ban</div>
-                            <div class="info-value">{{ $user->department ?? 'Chưa cập nhật' }}</div>
+                        <div class="py-2 border-bottom-soft">
+                            <div class="form-label mb-1">Khoa/Phòng ban</div>
+                            <div>{{ $user->department ?? 'Chưa cập nhật' }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="info-row">
-                            <div class="info-label">Mã tài khoản</div>
-                            <div class="info-value">#{{ str_pad($user->id, 6, '0', STR_PAD_LEFT) }}</div>
+                        <div class="py-2 border-bottom-soft">
+                            <div class="form-label mb-1">Mã tài khoản</div>
+                            <div>#{{ str_pad($user->id, 6, '0', STR_PAD_LEFT) }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="info-row">
-                            <div class="info-label">Ngày tạo</div>
-                            <div class="info-value">{{ $user->created_at->format('d/m/Y H:i') }}</div>
+                        <div class="py-2 border-bottom-soft">
+                            <div class="form-label mb-1">Ngày tạo</div>
+                            <div>{{ $user->created_at->format('d/m/Y H:i') }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="info-row">
-                            <div class="info-label">Cập nhật cuối</div>
-                            <div class="info-value">{{ $user->updated_at ? $user->updated_at->format('d/m/Y H:i') : 'Chưa có' }}</div>
+                        <div class="py-2 border-bottom-soft">
+                            <div class="form-label mb-1">Cập nhật cuối</div>
+                            <div>{{ $user->updated_at ? $user->updated_at->format('d/m/Y H:i') : 'Chưa có' }}</div>
                         </div>
                     </div>
                 </div>
@@ -362,7 +141,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <div class="text-muted" style="font-size: 0.875rem;">Chưa được phân quyền</div>
+                            <div class="text-muted fs-0875">Chưa được phân quyền</div>
                         @endif
                     </div>
                     <div class="col-md-6">
@@ -376,7 +155,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <button type="button" class="btn btn-primary-clean" onclick="updateUserRole()" style="white-space: nowrap;">
+                            <button type="button" class="btn btn-primary-clean text-nowrap" onclick="updateUserRole()">
                                 Cập nhật
                             </button>
                         </div>
@@ -405,7 +184,7 @@
 
                     <div class="status-item">
                         <div class="status-label mb-2">Đăng nhập cuối</div>
-                        <div style="font-size: 0.875rem; color: #475569;">
+                        <div class="fs-0875 text-muted-600">
                             {{ $user->updated_at ? $user->updated_at->diffForHumans() : 'Chưa rõ' }}
                         </div>
                     </div>
@@ -425,10 +204,10 @@
 </div>
 
 <!-- Reset Password Modal -->
-<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+<div class="modal fade modal-accent" id="resetPasswordModal" tabindex="-1">
     <div class="modal-dialog">
-        <div class="modal-content" style="border: 2px solid #fecaca; border-radius: 8px;">
-            <div class="modal-header modal-header-clean">
+        <div class="modal-content">
+            <div class="modal-header">
                 <h6 class="modal-title">Reset mật khẩu</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -444,7 +223,7 @@
                         <input type="password" class="form-control" id="new_password_confirmation" name="new_password_confirmation" required placeholder="Nhập lại mật khẩu">
                     </div>
                 </div>
-                <div class="modal-footer" style="background: #fef2f2; border-top: 2px solid #fecaca;">
+                <div class="modal-footer">
                     <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
                     <button type="submit" class="btn btn-primary-clean">Reset</button>
                 </div>
@@ -454,17 +233,17 @@
 </div>
 
 <!-- Delete User Modal -->
-<div class="modal fade" id="deleteUserModal" tabindex="-1">
+<div class="modal fade modal-accent" id="deleteUserModal" tabindex="-1">
     <div class="modal-dialog">
-        <div class="modal-content" style="border: 2px solid #fecaca; border-radius: 8px;">
-            <div class="modal-header modal-header-clean">
+        <div class="modal-content">
+            <div class="modal-header">
                 <h6 class="modal-title">Xóa người dùng</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
-                <p class="mb-0" style="color: #475569;">Bạn có chắc chắn muốn xóa người dùng <strong style="color: #1e293b;">{{ $user->username }}</strong>? Hành động này không thể hoàn tác.</p>
+                <p class="mb-0 text-muted-600">Bạn có chắc chắn muốn xóa người dùng <strong>{{ $user->username }}</strong>? Hành động này không thể hoàn tác.</p>
             </div>
-            <div class="modal-footer" style="background: #fef2f2; border-top: 2px solid #fecaca;">
+            <div class="modal-footer">
                 <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
                 <form method="POST" action="{{ route('admin.users.destroy', $user->id) }}" class="d-inline">
                     @csrf

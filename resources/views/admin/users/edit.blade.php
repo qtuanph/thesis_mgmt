@@ -5,34 +5,6 @@
 
 @section('dashboard-content')
 
-<style>
-    /* Clean admin style (align with users.show) */
-    .page-header {background:#fef2f2;padding:1.5rem;border-radius:8px;margin-bottom:1.5rem;border:2px solid #fecaca;border-left:4px solid #dc2626}
-    .page-header h1{color:#1e293b;font-weight:600;margin:0;font-size:1.25rem}
-    .breadcrumb-text{color:#64748b;font-size:.875rem;margin-top:.25rem}
-
-    .card-clean{border:2px solid #fecaca;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(220,38,38,.08)}
-    .card-header-clean{background:#fef2f2;border-bottom:2px solid #fecaca;padding:1rem 1.25rem}
-    .section-title{color:#991b1b;font-weight:600;font-size:.95rem;margin:0}
-    .badge-simple{background:#fef2f2;color:#991b1b;padding:.375rem .75rem;border-radius:6px;font-weight:500;font-size:.75rem;border:2px solid #fecaca}
-
-    .btn-primary-clean{background:#dc2626;border:none;color:#fff;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
-    .btn-primary-clean:hover{background:#b91c1c;color:#fff}
-    .btn-secondary-clean{background:#fff;border:2px solid #fecaca;color:#dc2626;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
-    .btn-secondary-clean:hover{background:#fef2f2;border-color:#fca5a5;color:#dc2626}
-    .btn-danger-clean{background:#fff;border:2px solid #fecaca;color:#dc2626;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
-    .btn-danger-clean:hover{background:#fef2f2;border-color:#fca5a5}
-
-    .form-control,.form-select{border:2px solid #fecaca;border-radius:6px;font-size:.875rem}
-    .form-control:focus,.form-select:focus{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.1)}
-    .form-label{font-size:.875rem;color:#475569;font-weight:500;margin-bottom:.5rem}
-
-    .role-card{border:2px solid #fecaca;border-radius:8px;padding:1rem;cursor:pointer;transition:all .2s ease;text-align:center;background:#fff}
-    .role-card:hover{border-color:#dc2626;background:#fff5f5}
-    .role-card.selected{border-color:#dc2626;background:#ffe9e9}
-    .role-card input[type="radio"]{display:none}
-    .role-icon{font-size:2rem;margin-bottom:.5rem;display:block}
-</style>
 
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
@@ -144,10 +116,10 @@
                                         'lecturer' => '👨‍🏫', 
                                         'admin' => '👑'
                                     ];
-                                    $roleColors = [
-                                        'student' => '#007bff',
-                                        'lecturer' => '#28a745',
-                                        'admin' => '#dc3545'
+                                    $roleColorClasses = [
+                                        'student' => 'text-primary',
+                                        'lecturer' => 'text-success',
+                                        'admin' => 'text-danger'
                                     ];
                                     $roleDescriptions = [
                                         'student' => 'Sinh viên thực hiện đồ án',
@@ -163,10 +135,10 @@
                                                id="role_{{ $role->name }}" 
                                                {{ old('role', $user->roles->first()?->name) == $role->name ? 'checked' : '' }}
                                                onchange="selectRole('{{ $role->name }}')">
-                                        <span class="role-icon" style="color: {{ $roleColors[$role->name] }}">
+                                        <span class="role-icon {{ $roleColorClasses[$role->name] }}">
                                             {{ $roleIcons[$role->name] }}
                                         </span>
-                                        <h6 class="fw-bold" style="color: {{ $roleColors[$role->name] }}">
+                                        <h6 class="fw-bold {{ $roleColorClasses[$role->name] }}">
                                             {{ ucfirst($role->name) }}
                                         </h6>
                                         <p class="small text-muted mb-0">
@@ -182,7 +154,7 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="d-flex justify-content-between align-items-center pt-3" style="border-top:2px solid #fecaca;">
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top-soft">
                         <div class="d-flex gap-2">
                             <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-secondary-clean">
                                 <i class="bi bi-eye me-2"></i>Xem chi tiết

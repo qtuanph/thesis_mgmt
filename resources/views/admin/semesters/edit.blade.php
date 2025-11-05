@@ -5,22 +5,26 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-pencil-square me-3"></i>CHỈNH SỬA HỌC KỲ
-    </h1>
-    <p class="lead text-muted">Cập nhật thông tin học kỳ: {{ $semester->name }}</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Chỉnh sửa học kỳ</h1>
+            <div class="breadcrumb-text">Quản trị / Học kỳ / Chỉnh sửa</div>
+        </div>
+        <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary-clean">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Cập nhật thông tin học kỳ: {{ $semester->name }}</div>
 </div>
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-form me-2"></i>Cập nhật thông tin
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Cập nhật thông tin</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 
                 <form action="{{ route('admin.semesters.update', $semester) }}" method="POST">
                     @csrf
@@ -83,10 +87,10 @@
                     @endif
 
                     <div class="text-end">
-                        <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary me-2">
+                        <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary-clean me-2">
                             <i class="bi bi-arrow-left me-1"></i>Quay lại
                         </a>
-                        <button type="submit" class="btn btn-danger">
+                        <button type="submit" class="btn btn-primary-clean">
                             <i class="bi bi-floppy me-1"></i>Cập nhật
                         </button>
                     </div>

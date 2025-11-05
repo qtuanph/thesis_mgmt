@@ -5,250 +5,6 @@
 
 @section('dashboard-content')
 
-<style>
-.page-header {
-    background: #fef2f2;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    border: 2px solid #fecaca;
-    border-left: 4px solid #dc2626;
-}
-
-.page-header h1 {
-    color: #1e293b;
-    font-weight: 600;
-    margin: 0;
-    font-size: 1.5rem;
-}
-
-.breadcrumb-text {
-    color: #64748b;
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
-}
-
-.card-clean {
-    border: 2px solid #fecaca;
-    border-radius: 8px;
-    background: white;
-    box-shadow: 0 1px 3px rgba(220, 38, 38, 0.08);
-}
-
-.card-header-clean {
-    background: #fef2f2;
-    border-bottom: 2px solid #fecaca;
-    padding: 1rem 1.25rem;
-}
-
-.section-title {
-    color: #991b1b;
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin: 0;
-}
-
-.badge-simple {
-    background: #fef2f2;
-    color: #991b1b;
-    padding: 0.375rem 0.75rem;
-    border-radius: 6px;
-    font-weight: 500;
-    font-size: 0.813rem;
-    border: 2px solid #fecaca;
-}
-
-.badge-active {
-    background: #dcfce7;
-    color: #166534;
-    border-color: #bbf7d0;
-}
-
-.badge-inactive {
-    background: #fee2e2;
-    color: #991b1b;
-    border-color: #fecaca;
-}
-
-.btn-primary-clean {
-    background: #dc2626;
-    border: none;
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-primary-clean:hover {
-    background: #b91c1c;
-    color: white;
-}
-
-.btn-secondary-clean {
-    background: white;
-    border: 2px solid #fecaca;
-    color: #dc2626;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-secondary-clean:hover {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #dc2626;
-}
-
-.btn-danger-clean {
-    background: white;
-    border: 2px solid #fecaca;
-    color: #dc2626;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-danger-clean:hover {
-    background: #fef2f2;
-    border-color: #fca5a5;
-}
-
-.table-clean thead th {
-    background: #fef2f2;
-    border-bottom: 2px solid #fecaca;
-    color: #991b1b;
-    font-weight: 600;
-    font-size: 0.875rem;
-}
-
-.table-clean td, .table-clean th {
-    vertical-align: middle;
-    border-top: 1px solid #fee2e2;
-    padding: 1rem 0.75rem;
-}
-
-.table-clean tbody tr:hover {
-    background: #fff7f7;
-}
-
-/* Prevent action buttons from wrapping and keep column tight */
-.table-clean td.actions, .table-clean th.actions {
-    white-space: nowrap;
-    width: 1%;
-}
-
-.filter-hint {
-    color: #64748b;
-    font-size: 0.875rem;
-}
-
-.bulk-bar {
-    background: #fef2f2;
-    border-bottom: 2px solid #fecaca;
-}
-
-.alert-success {
-    background: #f0fdf4;
-    border: 2px solid #bbf7d0;
-    color: #166534;
-    border-radius: 8px;
-}
-
-.alert-warning {
-    background: #fffbeb;
-    border: 2px solid #fde68a;
-    color: #92400e;
-    border-radius: 8px;
-}
-
-.form-control, .form-select {
-    border: 2px solid #fecaca;
-    border-radius: 6px;
-    font-size: 0.875rem;
-}
-
-.form-control:focus, .form-select:focus {
-    border-color: #dc2626;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-}
-
-.form-label {
-    font-size: 0.875rem;
-    color: #475569;
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-}
-
-.user-avatar {
-    width: 40px;
-    height: 40px;
-    background: #dc2626;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    font-size: 0.875rem;
-}
-
-.pagination {
-    font-size: 0.875rem;
-    margin: 0;
-}
-
-.page-link {
-    color: #dc2626;
-    border: 1px solid #fecaca;
-    padding: 0.375rem 0.75rem;
-}
-
-.page-link:hover {
-    background: #fef2f2;
-    color: #b91c1c;
-    border-color: #fca5a5;
-}
-
-.page-item.active .page-link {
-    background: #dc2626;
-    border-color: #dc2626;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-}
-
-@media (max-width: 768px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-.stat-item {
-    background: #fef2f2;
-    border: 2px solid #fecaca;
-    border-radius: 6px;
-    padding: 0.75rem;
-    text-align: center;
-}
-
-.stat-label {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 500;
-}
-
-.stat-value {
-    font-size: 1.25rem;
-    color: #991b1b;
-    font-weight: 600;
-}
-</style>
 
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
@@ -258,22 +14,32 @@
         </div>
         <a href="{{ route('admin.users.create') }}" class="btn btn-primary-clean">Tạo người dùng</a>
     </div>
-    <div class="stats-grid mt-3 pt-3" style="border-top: 2px solid #fecaca;">
-        <div class="stat-item">
-            <div class="stat-label">Tổng</div>
-            <div class="stat-value">{{ $stats['total'] }}</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-label">Sinh viên</div>
-            <div class="stat-value">{{ $stats['students'] }}</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-label">Giảng viên</div>
-            <div class="stat-value">{{ $stats['lecturers'] }}</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-label">Admin</div>
-            <div class="stat-value">{{ $stats['admins'] }}</div>
+    <div class="mt-3 pt-3 border-top-soft">
+        <div class="row g-2">
+            <div class="col-6 col-md-3">
+                <div class="bg-body-tertiary border-soft rounded-2 p-2 text-center">
+                    <div class="fs-075 text-muted-600">Tổng</div>
+                    <div class="fw-semibold text-danger">{{ $stats['total'] }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="bg-body-tertiary border-soft rounded-2 p-2 text-center">
+                    <div class="fs-075 text-muted-600">Sinh viên</div>
+                    <div class="fw-semibold text-danger">{{ $stats['students'] }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="bg-body-tertiary border-soft rounded-2 p-2 text-center">
+                    <div class="fs-075 text-muted-600">Giảng viên</div>
+                    <div class="fw-semibold text-danger">{{ $stats['lecturers'] }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="bg-body-tertiary border-soft rounded-2 p-2 text-center">
+                    <div class="fs-075 text-muted-600">Admin</div>
+                    <div class="fw-semibold text-danger">{{ $stats['admins'] }}</div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -338,15 +104,15 @@
 <!-- Users Table -->
 <div class="card-clean">
     <div class="card-body p-0">
-        <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom: 2px solid #fecaca;">
-            <div class="filter-hint">{{ $users->total() }} kết quả</div>
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom-soft">
+            <div class="text-muted fs-0875">{{ $users->total() }} kết quả</div>
             <button type="button" class="btn btn-secondary-clean btn-sm" onclick="toggleBulkActions()" id="bulkToggleBtn">Chọn nhiều</button>
         </div>
         @if($users->count() > 0)
             <!-- Bulk Actions Bar -->
-            <div id="bulkActionsBar" class="p-3 bulk-bar" style="display: none;">
+            <div id="bulkActionsBar" class="p-3 bg-body-tertiary border-bottom-soft d-none">
                 <div class="d-flex justify-content-between align-items-center">
-                    <div class="filter-hint">
+                    <div class="text-muted fs-0875">
                         <span id="selectedCount">0</span> người dùng được chọn
                     </div>
                     <div class="d-flex gap-2">
@@ -374,7 +140,7 @@
                     <thead>
                         <tr>
                             <th width="5%">
-                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" style="display: none;">
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" class="d-none">
                                 <span id="selectAllLabel">#</span>
                             </th>
                             <th>Người dùng</th>
@@ -396,16 +162,16 @@
                             <tr>
                                 <td>
                                     <input type="checkbox" name="user_ids[]" value="{{ $user->id }}" 
-                                           class="user-checkbox" onchange="updateSelectedCount()" style="display: none;">
+                                           class="user-checkbox d-none" onchange="updateSelectedCount()">
                                     <span class="row-number">{{ $startNumber + $index + 1 }}</span>
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="user-avatar">
+                                        <div class="avatar-40 bg-brand rounded-2 d-flex align-items-center justify-content-center text-white fw-semibold fs-0875">
                                             {{ strtoupper(substr($user->display_name ?? $user->username, 0, 1)) }}
                                         </div>
                                         <div>
-                                            <div class="fw-semibold" style="color: #1e293b;">{{ $user->display_name ?? $user->username }}</div>
+                                            <div class="fw-semibold">{{ $user->display_name ?? $user->username }}</div>
                                             <small class="text-muted">{{ '@' . $user->username }}</small>
                                         </div>
                                     </div>
@@ -425,7 +191,7 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <div style="font-size: 0.875rem;">
+                                    <div class="fs-0875">
                                         @if($user->email)
                                             <div class="text-muted">{{ $user->email }}</div>
                                         @endif
@@ -438,7 +204,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <div style="font-size: 0.875rem;">
+                                    <div class="fs-0875">
                                         <div>{{ $user->created_at->format('d/m/Y') }}</div>
                                         <div class="text-muted">{{ $user->created_at->format('H:i') }}</div>
                                     </div>
@@ -476,8 +242,8 @@
             </div>
             
             <!-- Pagination -->
-            <div class="p-3 d-flex justify-content-between align-items-center" style="border-top: 2px solid #fecaca;">
-                <div class="filter-hint">
+            <div class="p-3 d-flex justify-content-between align-items-center border-top-soft">
+                <div class="text-muted fs-0875">
                     Hiển thị {{ $users->firstItem() }} - {{ $users->lastItem() }} trong tổng số {{ $users->total() }} người dùng
                 </div>
                 <div>
@@ -486,8 +252,8 @@
             </div>
         @else
             <div class="text-center py-5">
-                <div class="text-muted mb-2" style="font-size: 1rem;">Không tìm thấy người dùng nào</div>
-                <div class="filter-hint mb-3">
+                <div class="text-muted mb-2">Không tìm thấy người dùng nào</div>
+                <div class="text-muted fs-0875 mb-3">
                     @if(request('search') || request('role'))
                         Thử thay đổi bộ lọc để tìm thấy kết quả phù hợp
                     @else
@@ -518,26 +284,26 @@ function toggleBulkActions() {
     const rowNumbers = document.querySelectorAll('.row-number');
     
     if (bulkMode) {
-        bulkActionsBar.style.display = 'block';
+        bulkActionsBar.classList.remove('d-none');
         bulkToggleBtn.textContent = 'Hủy chọn';
         
-        selectAll.style.display = 'inline-block';
+        selectAll.classList.remove('d-none');
         selectAllLabel.style.display = 'none';
         
-        checkboxes.forEach(cb => cb.style.display = 'inline-block');
-        rowNumbers.forEach(rn => rn.style.display = 'none');
+        checkboxes.forEach(cb => cb.classList.remove('d-none'));
+        rowNumbers.forEach(rn => rn.classList.add('d-none'));
     } else {
-        bulkActionsBar.style.display = 'none';
+        bulkActionsBar.classList.add('d-none');
         bulkToggleBtn.textContent = 'Chọn nhiều';
         
-        selectAll.style.display = 'none';
+        selectAll.classList.add('d-none');
         selectAllLabel.style.display = 'inline';
         
         checkboxes.forEach(cb => {
-            cb.style.display = 'none';
+            cb.classList.add('d-none');
             cb.checked = false;
         });
-        rowNumbers.forEach(rn => rn.style.display = 'inline');
+        rowNumbers.forEach(rn => rn.classList.remove('d-none'));
         
         updateSelectedCount();
     }

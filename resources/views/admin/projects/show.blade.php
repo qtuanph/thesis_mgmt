@@ -5,30 +5,30 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-folder-open me-3"></i>{{ $project->title }}
-    </h1>
-    <p class="lead text-muted">Mã dự án: <code>{{ $project->code }}</code></p>
-</div>
-
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-folder-open me-2 text-danger"></i>{{ $project->title }}</h1>
+            <div class="breadcrumb-text">Mã dự án: <code>{{ $project->code }}</code></div>
+        </div>
+        <a href="{{ route('admin.projects.index') }}" class="btn btn-secondary-clean">Quay lại danh sách</a>
     </div>
-@endif
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show mt-3 mb-0" role="alert">
+            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+</div>
 
 <div class="row g-4">
     <!-- Project Details -->
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin dự án
-                </h5>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin dự án</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
                         <strong>Sinh viên:</strong> {{ $project->student->display_name ?? $project->student->username }}
@@ -74,17 +74,15 @@
         </div>
 
         <!-- Submissions -->
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-file-earmark-arrow-up me-2"></i>Bài nộp ({{ $project->submissions->count() }})
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-file-earmark-arrow-up me-2"></i>Bài nộp ({{ $project->submissions->count() }})</div>
             </div>
             <div class="card-body p-0">
                 @if($project->submissions->count() > 0)
                     <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead class="table-light">
+                        <table class="table table-hover table-clean mb-0">
+                            <thead>
                                 <tr>
                                     <th>Milestone</th>
                                     <th>Thời gian nộp</th>
@@ -114,7 +112,7 @@
                                         <td class="text-center">
                                             @if($submission->file_path)
                                                 <a href="{{ route('admin.submissions.download', $submission->id) }}" 
-                                                   class="btn btn-sm btn-outline-primary" title="Tải xuống">
+                                                   class="btn btn-secondary-clean btn-sm" title="Tải xuống">
                                                     <i class="bi bi-download"></i>
                                                 </a>
                                             @else
@@ -128,7 +126,7 @@
                     </div>
                 @else
                     <div class="text-center py-4">
-                        <i class="bi bi-file-x text-muted" style="font-size: 2rem;"></i>
+                        <i class="bi bi-file-x text-muted icon-3rem"></i>
                         <p class="text-muted mt-2">Chưa có bài nộp nào</p>
                     </div>
                 @endif
@@ -139,11 +137,9 @@
     <!-- Sidebar Stats & Actions -->
     <div class="col-lg-4">
         <!-- Grade Card -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-award me-2"></i>Điểm số
-                </h6>
+        <div class="card-clean mb-4" id="gradeSection">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-award me-2"></i>Điểm số</div>
             </div>
             <div class="card-body text-center">
                 @if($project->final_grade !== null)
@@ -164,10 +160,10 @@
                         @csrf
                         @method('PUT')
                         <div class="input-group mb-2">
-                            <input type="number" name="final_grade" class="form-control" 
+                            <input type="number" id="final_grade" name="final_grade" class="form-control" 
                                    min="0" max="10" step="0.01" placeholder="0.00"
                                    value="{{ $project->final_grade }}">
-                            <button type="submit" class="btn btn-primary">Cập nhật</button>
+                            <button type="submit" class="btn btn-primary-clean">Cập nhật</button>
                         </div>
                     </form>
                 @endif
@@ -175,11 +171,9 @@
         </div>
 
         <!-- Quick Stats -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-bar-chart me-2"></i>Thống kê
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-bar-chart me-2"></i>Thống kê</div>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
@@ -198,22 +192,20 @@
         </div>
 
         <!-- Actions -->
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-gear me-2"></i>Thao tác
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-gear me-2"></i>Thao tác</div>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.projects.index') }}" class="btn btn-secondary">
+                    <a href="{{ route('admin.projects.index') }}" class="btn btn-secondary-clean">
                         <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
                     </a>
                     
                     @if(!$project->canBeGraded())
                         <form method="POST" action="{{ route('admin.projects.send-warning', $project->id) }}">
                             @csrf
-                            <button type="submit" class="btn btn-warning w-100">
+                            <button type="submit" class="btn btn-secondary-clean w-100">
                                 <i class="bi bi-exclamation-triangle me-1"></i>Gửi cảnh báo
                             </button>
                         </form>
@@ -225,13 +217,11 @@
 </div>
 
 <!-- MOVE TO PUBLIC SECTION - ENHANCED ERROR DISPLAY -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-cloud-upload me-2"></i>Chuyển sang Thư viện Công khai
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-cloud-upload me-2"></i>Chuyển sang Thư viện Công khai</div>
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         @php
             $existsInPublic = \App\Models\PublicProject::where('project_id', $project->id)->exists();
             $hasGrade = $project->final_grade !== null;
@@ -297,10 +287,10 @@
                 <strong>Đủ điều kiện!</strong> Dự án này đã đáp ứng tất cả yêu cầu để chuyển sang thư viện công khai.
             </div>
             
-            <form method="POST" action="{{ route('admin.projects.move-to-public', $project->id) }}" 
-                  onsubmit="return confirmMoveToPublic()">
+                        <form method="POST" action="{{ route('admin.projects.move-to-public', $project->id) }}" 
+                                    onsubmit="return confirmMoveToPublic(event)">
                 @csrf
-                <button type="submit" class="btn btn-info btn-lg" id="moveToPublicBtn">
+                                <button type="submit" class="btn btn-primary-clean btn-lg" id="moveToPublicBtn">
                     <i class="bi bi-cloud-upload me-2"></i>Chuyển sang Thư viện Công khai
                 </button>
             </form>
@@ -328,7 +318,7 @@
                 @endif
             </div>
             
-            <button type="button" class="btn btn-secondary btn-lg" disabled>
+            <button type="button" class="btn btn-secondary-clean btn-lg" disabled>
                 <i class="bi bi-cloud-upload me-2"></i>Chuyển sang Thư viện Công khai
             </button>
         @endif

@@ -6,128 +6,41 @@
 
 @section('dashboard-content')
 
-<style>
-    .support-header {
-        background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);
-        border-radius: 15px;
-        padding: 2rem;
-        color: white;
-        margin-bottom: 2rem;
-    }
-
-    .chat-container {
-        max-height: 400px;
-        overflow-y: auto;
-        background: #f8f9fa;
-        border-radius: 10px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    .message {
-        margin-bottom: 1rem;
-        display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-    }
-
-    .message.admin {
-        flex-direction: row-reverse;
-    }
-
-    .message-avatar {
-        width: 35px;
-        height: 35px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        font-size: 0.8rem;
-        flex-shrink: 0;
-    }
-
-    .message-avatar.student {
-        background: #007bff;
-        color: white;
-    }
-
-    .message-avatar.admin {
-        background: #dc3545;
-        color: white;
-    }
-
-    .message-bubble {
-        max-width: 70%;
-        padding: 0.75rem 1rem;
-        border-radius: 15px;
-        word-wrap: break-word;
-    }
-
-    .message-bubble.student {
-        background: #e3f2fd;
-        color: #1565c0;
-        border-bottom-left-radius: 5px;
-    }
-
-    .message-bubble.admin {
-        background: #ffebee;
-        color: #c62828;
-        border-bottom-right-radius: 5px;
-    }
-
-    .message-meta {
-        font-size: 0.75rem;
-        color: #6c757d;
-        margin-top: 0.25rem;
-    }
-
-    .reply-form {
-        background: white;
-        border-radius: 10px;
-        padding: 1rem;
-        border: 1px solid #dee2e6;
-    }
-
-    .resolve-btn {
-        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-        border: none;
-        color: white;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-
-    .resolve-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-        color: white;
-    }
-</style>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-life-preserver me-2 text-danger"></i>Chi tiết yêu cầu hỗ trợ</h1>
+            <div class="breadcrumb-text">Theo dõi và phản hồi yêu cầu hỗ trợ từ sinh viên</div>
+        </div>
+        <a href="{{ route('admin.support.index') }}" class="btn btn-secondary-clean">Quay lại</a>
+    </div>
+</div>
 
 <div class="row">
     <div class="col-lg-8">
         <!-- Support Request Header -->
-        <div class="support-header">
-            <h3 class="mb-2">{{ $supportRequest->title }}</h3>
-            <div class="d-flex gap-2 align-items-center">
-                <span class="badge bg-{{ $supportRequest->status_color ?? 'secondary' }}">
-                    {{ ucfirst($supportRequest->status) }}
-                </span>
-                <span class="badge bg-{{ $supportRequest->priority_color ?? 'secondary' }}">
-                    {{ ucfirst($supportRequest->priority) }}
-                </span>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin yêu cầu</div>
             </div>
-            <div class="mt-3">
-                <small>Sinh viên: {{ $supportRequest->student->display_name ?? $supportRequest->student->username }}</small>
+            <div class="card-body">
+                <h5 class="mb-2">{{ $supportRequest->title }}</h5>
+                <div class="d-flex gap-2 align-items-center mb-2">
+                    <span class="badge bg-{{ $supportRequest->status_color ?? 'secondary' }}">
+                        {{ ucfirst($supportRequest->status) }}
+                    </span>
+                    <span class="badge bg-{{ $supportRequest->priority_color ?? 'secondary' }}">
+                        {{ ucfirst($supportRequest->priority) }}
+                    </span>
+                </div>
+                <small class="text-muted">Sinh viên: {{ $supportRequest->student->display_name ?? $supportRequest->student->username }}</small>
             </div>
         </div>
 
         <!-- Request Description -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header">
-                <h6 class="mb-0">Nội dung yêu cầu</h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title">Nội dung yêu cầu</div>
             </div>
             <div class="card-body">
                 <p>{{ $supportRequest->description }}</p>
@@ -135,13 +48,13 @@
         </div>
 
         <!-- Messages -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header">
-                <h6 class="mb-0">Cuộc trò chuyện ({{ $messages->count() }} tin nhắn)</h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title">Cuộc trò chuyện ({{ $messages->count() }} tin nhắn)</div>
             </div>
             <div class="card-body p-0">
                 @if($messages->count() > 0)
-                    <div class="chat-container">
+                    <div class="p-3 bg-light max-h-420 overflow-auto rounded-bottom">
                         @foreach($messages as $message)
                             @php
                                 $isAdminMessage = ($message->sender_type === 'admin');
@@ -149,18 +62,16 @@
                                 $senderInitial = strtoupper(substr($senderName, 0, 1));
                             @endphp
                             
-                            <div class="message {{ $isAdminMessage ? 'admin' : 'student' }}">
-                                <div class="message-avatar {{ $isAdminMessage ? 'admin' : 'student' }}">
+                            <div class="d-flex {{ $isAdminMessage ? 'flex-row-reverse text-end' : '' }} mb-3 gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white icon-2rem {{ $isAdminMessage ? 'bg-danger' : 'bg-primary' }}">
                                     {{ $senderInitial }}
                                 </div>
-                                <div class="message-bubble {{ $isAdminMessage ? 'admin' : 'student' }}">
-                                    <div>{{ $message->message }}</div>
-                                    <div class="message-meta">
+                                <div class="p-2 rounded {{ $isAdminMessage ? 'bg-danger bg-opacity-10 border border-danger' : 'bg-primary bg-opacity-10 border border-primary' }} w-75">
+                                    <div class="mb-1">{{ $message->message }}</div>
+                                    <div class="small text-muted">
                                         {{ $senderName }} • {{ $message->created_at->format('d/m/Y H:i') }}
                                         @if($message->is_solution)
-                                            <span class="badge bg-success ms-1">
-                                                <i class="bi bi-check-circle-fill me-1"></i>✅ Giải quyết xong
-                                            </span>
+                                            <span class="badge bg-success ms-1"><i class="bi bi-check-circle-fill me-1"></i>Giải quyết xong</span>
                                         @endif
                                     </div>
                                 </div>
@@ -178,7 +89,7 @@
                     <!-- ĐÃ GIẢI QUYẾT - CHỈ HIỂN THỊ THÔNG BÁO -->
                     <div class="alert alert-success mb-0">
                         <div class="d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-3" style="font-size: 2rem; color: #28a745;"></i>
+                            <i class="bi bi-check-circle-fill me-3 text-success icon-2rem"></i>
                             <div>
                                 <h5 class="mb-2 text-success">✅ Yêu cầu đã được giải quyết thành công!</h5>
                                 <p class="mb-1">
@@ -195,7 +106,7 @@
                     </div>
                 @else
                     <!-- FORM REPLY - CHỈ HIỂN THỊ KHI CHƯA RESOLVED -->
-                    <div class="reply-form">
+                    <div class="card-clean mt-0 border-0">
                         <form action="{{ route('admin.support.add-message', $supportRequest->id) }}" method="POST">
                             @csrf
                             <div class="mb-3">
@@ -213,12 +124,12 @@
                                 
                                 <div class="d-flex gap-2">
                                     <!-- NÚT GỬI PHẢN HỒI THƯỜNG -->
-                                    <button type="submit" class="btn btn-danger">
+                                    <button type="submit" class="btn btn-primary-clean">
                                         <i class="bi bi-reply me-1"></i>Gửi phản hồi
                                     </button>
                                     
                                     <!-- NÚT GIẢI QUYẾT XONG -->
-                                    <button type="submit" name="resolve" value="1" class="btn btn-success"
+                                    <button type="submit" name="resolve" value="1" class="btn btn-secondary-clean"
                                             onclick="return confirm('Bạn có chắc muốn đánh dấu yêu cầu này đã được giải quyết? Không thể thay đổi sau khi hoàn tất.')">
                                         <i class="bi bi-check-circle me-1"></i>Giải quyết xong
                                     </button>
@@ -235,12 +146,8 @@
     <div class="col-lg-4">
         @if($supportRequest->status !== 'resolved')
             <!-- Assignment Section - CHỈ HIỂN THỊ KHI CHƯA RESOLVED -->
-            <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-                <div class="card-header bg-danger text-white" style="border-radius: 15px 15px 0 0;">
-                    <h6 class="card-title mb-0">
-                        <i class="bi bi-person-plus me-2"></i>Phân công xử lý
-                    </h6>
-                </div>
+            <div class="card-clean mb-4">
+                <div class="card-header-clean"><div class="section-title"><i class="bi bi-person-plus me-2"></i>Phân công xử lý</div></div>
                 <div class="card-body">
                     @if(!$supportRequest->assigned_to)
                         <form action="{{ route('admin.support.assign', $supportRequest->id) }}" method="POST">
@@ -270,7 +177,7 @@
                                           placeholder="VD: Chuyển cho giảng viên chuyên môn phù hợp..."></textarea>
                             </div>
                             
-                            <button type="submit" class="btn btn-danger w-100">
+                            <button type="submit" class="btn btn-primary-clean w-100">
                                 <i class="bi bi-arrow-right-circle me-1"></i>Phân công và chuyển
                             </button>
                         </form>
@@ -290,12 +197,8 @@
             </div>
         @else
             <!-- RESOLVED STATUS INFO -->
-            <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-                <div class="card-header bg-success text-white" style="border-radius: 15px 15px 0 0;">
-                    <h6 class="card-title mb-0">
-                        <i class="bi bi-check-circle-fill me-2"></i>Đã giải quyết
-                    </h6>
-                </div>
+            <div class="card-clean mb-4">
+                <div class="card-header-clean"><div class="section-title"><i class="bi bi-check-circle-fill me-2"></i>Đã giải quyết</div></div>
                 <div class="card-body">
                     <div class="alert alert-success mb-0">
                         <h6 class="text-success mb-2">
@@ -323,10 +226,8 @@
         @endif
 
         <!-- Request Info - LUÔN HIỂN THỊ -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-info text-white">
-                <h6 class="mb-0">Thông tin yêu cầu</h6>
-            </div>
+        <div class="card-clean">
+            <div class="card-header-clean"><div class="section-title">Thông tin yêu cầu</div></div>
             <div class="card-body">
                 <div class="mb-2">
                     <strong>Danh mục:</strong><br>
@@ -357,7 +258,7 @@
                 </div>
 
                 <div class="mt-3">
-                    <a href="{{ route('admin.support.index') }}" class="btn btn-outline-secondary w-100">
+                    <a href="{{ route('admin.support.index') }}" class="btn btn-secondary-clean w-100">
                         <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
                     </a>
                 </div>

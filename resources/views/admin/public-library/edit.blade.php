@@ -5,33 +5,34 @@
 
 @section('dashboard-content')
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="display-6 fw-bold text-danger">
-        <i class="bi bi-pencil-square me-3"></i>Chỉnh sửa Dự án Công khai
-    </h1>
-</div>
-
-@if($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show">
-        <strong>Có lỗi xảy ra:</strong>
-        <ul class="mb-0">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-pencil-square me-2 text-danger"></i>Chỉnh sửa Dự án Công khai</h1>
+            <div class="breadcrumb-text">Cập nhật thông tin hiển thị trên thư viện công khai</div>
+        </div>
+        <a href="{{ route('admin.public-library.show', $publicProject->id) }}" class="btn btn-secondary-clean">Hủy</a>
     </div>
-@endif
+    @if($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show mt-3 mb-0">
+            <strong>Có lỗi xảy ra:</strong>
+            <ul class="mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+</div>
 
 <div class="row">
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin dự án
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin dự án</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 <form method="POST" action="{{ route('admin.public-library.update', $publicProject->id) }}">
                     @csrf
                     @method('PUT')
@@ -127,11 +128,11 @@
                     </div>
                     
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success">
+                        <button type="submit" class="btn btn-primary-clean">
                             <i class="bi bi-check-circle me-2"></i>Lưu thay đổi
                         </button>
                         <a href="{{ route('admin.public-library.show', $publicProject->id) }}" 
-                           class="btn btn-secondary">
+                           class="btn btn-secondary-clean">
                             <i class="bi bi-x-circle me-2"></i>Hủy
                         </a>
                     </div>
@@ -141,11 +142,9 @@
     </div>
     
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header bg-light">
-                <h6 class="card-title mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Lưu ý
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Lưu ý</div>
             </div>
             <div class="card-body">
                 <ul class="mb-0">

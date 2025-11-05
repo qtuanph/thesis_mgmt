@@ -5,57 +5,51 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #20c997;">
-        <i class="bi bi-building me-3"></i>BÁO CÁO THƯ VIỆN CÔNG KHAI
-    </h1>
-    <p class="lead text-muted">Thống kê các đồ án được công khai</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-building me-2 text-success"></i>Báo cáo Thư viện Công khai</h1>
+            <div class="breadcrumb-text">Thống kê các đồ án được công khai</div>
+        </div>
+    </div>
 </div>
 
 <!-- Statistics -->
 <div class="row g-4 mb-4">
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-archive text-success" style="font-size: 2.5rem;"></i>
-                <h3 class="fw-bold mt-2">{{ $stats['total'] }}</h3>
-                <small class="text-muted">Đồ án công khai</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-success"><i class="bi bi-archive"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total'] }}</div>
+            <div class="text-muted">Đồ án công khai</div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-download text-primary" style="font-size: 2.5rem;"></i>
-                <h3 class="fw-bold mt-2">{{ $stats['total_downloads'] }}</h3>
-                <small class="text-muted">Lượt tải xuống</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-primary"><i class="bi bi-download"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total_downloads'] }}</div>
+            <div class="text-muted">Lượt tải xuống</div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-eye text-info" style="font-size: 2.5rem;"></i>
-                <h3 class="fw-bold mt-2">{{ $stats['total_views'] }}</h3>
-                <small class="text-muted">Lượt xem</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-info"><i class="bi bi-eye"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ $stats['total_views'] }}</div>
+            <div class="text-muted">Lượt xem</div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center" style="border-radius: 15px;">
-            <div class="card-body">
-                <i class="bi bi-star text-warning" style="font-size: 2.5rem;"></i>
-                <h3 class="fw-bold mt-2">{{ number_format($stats['avg_grade'], 2) }}</h3>
-                <small class="text-muted">Điểm TB</small>
-            </div>
+        <div class="stat-card text-center">
+            <div class="icon-3rem text-warning"><i class="bi bi-star"></i></div>
+            <div class="h4 fw-bold mt-2 mb-0">{{ number_format($stats['avg_grade'], 2) }}</div>
+            <div class="text-muted">Điểm TB</div>
         </div>
     </div>
 </div>
 
 <!-- By Year Chart -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header bg-light">
-        <h6 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Phân bố theo Năm</h6>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-bar-chart me-2"></i>Phân bố theo Năm</div>
     </div>
     <div class="card-body">
         <div class="row text-center">
@@ -72,9 +66,9 @@
 </div>
 
 <!-- Filters -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header bg-light">
-        <h6 class="mb-0"><i class="bi bi-funnel me-2"></i>Bộ lọc</h6>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-funnel me-2"></i>Bộ lọc</div>
     </div>
     <div class="card-body">
         <form method="GET">
@@ -105,10 +99,10 @@
                 <div class="col-md-2">
                     <label class="form-label small">&nbsp;</label>
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                        <button type="submit" class="btn btn-primary-clean btn-sm flex-fill">
                             <i class="bi bi-search me-1"></i>Lọc
                         </button>
-                        <a href="{{ route('admin.reports.public-library') }}" class="btn btn-outline-secondary btn-sm">
+                        <a href="{{ route('admin.reports.public-library') }}" class="btn btn-secondary-clean btn-sm">
                             <i class="bi bi-x-lg"></i>
                         </a>
                     </div>
@@ -119,16 +113,14 @@
 </div>
 
 <!-- Projects Table -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #20c997 0%, #17a2b8 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-list me-2"></i>Danh sách Đồ án ({{ $projects->total() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-list me-2"></i>Danh sách Đồ án ({{ $projects->total() }})</div>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+            <table class="table table-hover table-clean mb-0">
+                <thead>
                     <tr>
                         <th width="30%">Đồ án</th>
                         <th width="15%">Sinh viên</th>
@@ -177,7 +169,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center text-muted py-5">
-                                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                <i class="bi bi-inbox icon-3rem"></i>
                                 <p class="mt-3">Không có dữ liệu</p>
                             </td>
                         </tr>

@@ -123,6 +123,28 @@ class SubmissionController extends Controller
     }
 
     /**
+     * Xem file submission trực tiếp trên trình duyệt (inline)
+     */
+    public function view($id)
+    {
+        $submission = Submission::findOrFail($id);
+
+        $checkPath = str_replace('private/', '', $submission->file_path);
+        if (!Storage::disk('local')->exists($checkPath)) {
+            return back()->with('error', 'File không tồn tại trên server.');
+        }
+
+        $fullPath = storage_path('app/private/' . $checkPath);
+        $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
+
+        // Trả về inline để trình duyệt hiển thị nếu hỗ trợ
+        return response()->file($fullPath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($submission->file_path) . '"'
+        ]);
+    }
+
+    /**
      * Cập nhật feedback
      */
     public function updateFeedback(Request $request, $id)

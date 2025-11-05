@@ -5,11 +5,18 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-bell-fill me-3"></i>QUẢN LÝ THÔNG BÁO HỆ THỐNG
-    </h1>
-    <p class="lead text-muted">Quản lý tất cả thông báo trong hệ thống và gửi thông báo mới</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Quản lý thông báo</h1>
+            <div class="breadcrumb-text">Quản trị / Thông báo</div>
+        </div>
+        <a href="{{ route('admin.notifications.create') }}" class="btn btn-primary-clean">
+            <i class="bi bi-plus-circle me-1"></i>Tạo thông báo mới
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Quản lý tất cả thông báo trong hệ thống và gửi thông báo mới</div>
+    
 </div>
 
 @if(session('success'))
@@ -32,64 +39,43 @@
 @endif
 
 <!-- Statistics Cards -->
-<div class="row g-4 mb-4">
+<div class="row g-3 mb-4">
     <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-primary mb-2">
-                    <i class="bi bi-bell"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['total']) }}</h3>
-                <p class="text-muted mb-0">Tổng thông báo</p>
-            </div>
+        <div class="stat-card text-center h-100">
+            <div class="text-primary mb-1"><i class="bi bi-bell icon-4rem"></i></div>
+            <div class="h4 mb-0">{{ number_format($stats['total']) }}</div>
+            <div class="text-muted fs-0875">Tổng thông báo</div>
         </div>
     </div>
-    
     <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-warning mb-2">
-                    <i class="bi bi-bell-slash"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['unread']) }}</h3>
-                <p class="text-muted mb-0">Chưa đọc</p>
-            </div>
+        <div class="stat-card text-center h-100">
+            <div class="text-warning mb-1"><i class="bi bi-bell-slash icon-4rem"></i></div>
+            <div class="h4 mb-0">{{ number_format($stats['unread']) }}</div>
+            <div class="text-muted fs-0875">Chưa đọc</div>
         </div>
     </div>
-    
     <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-success mb-2">
-                    <i class="bi bi-check-circle"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['read']) }}</h3>
-                <p class="text-muted mb-0">Đã đọc</p>
-            </div>
+        <div class="stat-card text-center h-100">
+            <div class="text-success mb-1"><i class="bi bi-check-circle icon-4rem"></i></div>
+            <div class="h4 mb-0">{{ number_format($stats['read']) }}</div>
+            <div class="text-muted fs-0875">Đã đọc</div>
         </div>
     </div>
-    
     <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-info mb-2">
-                    <i class="bi bi-calendar-day"></i>
-                </div>
-                <h3 class="fw-bold">{{ number_format($stats['today']) }}</h3>
-                <p class="text-muted mb-0">Hôm nay</p>
-            </div>
+        <div class="stat-card text-center h-100">
+            <div class="text-info mb-1"><i class="bi bi-calendar-day icon-4rem"></i></div>
+            <div class="h4 mb-0">{{ number_format($stats['today']) }}</div>
+            <div class="text-muted fs-0875">Hôm nay</div>
         </div>
     </div>
 </div>
 
 <!-- Filter and Actions -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-funnel me-2"></i>Bộ lọc và Thao tác
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-funnel me-2"></i>Bộ lọc và Thao tác</div>
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <!-- Filters -->
         <form method="GET" class="row g-3 mb-3">
             <div class="col-md-3">
@@ -123,7 +109,7 @@
                 <div class="input-group">
                     <input type="text" name="search" class="form-control" 
                            placeholder="Tìm kiếm..." value="{{ request('search') }}">
-                    <button class="btn btn-outline-secondary" type="submit">
+                    <button class="btn btn-secondary-clean" type="submit">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
@@ -132,13 +118,13 @@
 
         <!-- Action Buttons -->
         <div class="d-flex gap-2 flex-wrap">
-            <a href="{{ route('admin.notifications.create') }}" class="btn btn-primary">
+            <a href="{{ route('admin.notifications.create') }}" class="btn btn-primary-clean">
                 <i class="bi bi-plus-circle me-1"></i>Tạo thông báo mới
             </a>
-            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#bulkSendModal">
+            <button type="button" class="btn btn-primary-clean" data-bs-toggle="modal" data-bs-target="#bulkSendModal">
                 <i class="bi bi-send me-1"></i>Gửi hàng loạt
             </button>
-            <button type="button" class="btn btn-warning" onclick="bulkAction('mark_read')" id="markReadBtn" disabled>
+            <button type="button" class="btn btn-secondary-clean" onclick="bulkAction('mark_read')" id="markReadBtn" disabled>
                 <i class="bi bi-check-all me-1"></i>Đánh dấu đã đọc
             </button>
             <button type="button" class="btn btn-danger" onclick="bulkAction('delete')" id="deleteBtn" disabled>
@@ -149,15 +135,13 @@
 </div>
 
 <!-- Notifications Table -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-list-ul me-2"></i>Danh sách thông báo ({{ $notifications->total() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách thông báo ({{ $notifications->total() }})</div>
     </div>
     <div class="card-body p-0">
         @if($notifications->count() > 0)
-            <div class="table-responsive">
+            <div class="table-responsive table-clean">
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
@@ -221,18 +205,18 @@
                                 <td>
                                     <div class="btn-group" role="group">
                                         <a href="{{ route('admin.notifications.show', $notification->id) }}" 
-                                           class="btn btn-sm btn-outline-primary">
+                                           class="btn btn-sm btn-secondary-clean">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <a href="{{ route('admin.notifications.edit', $notification->id) }}" 
-                                           class="btn btn-sm btn-outline-warning">
+                                           class="btn btn-sm btn-secondary-clean">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form method="POST" action="{{ route('admin.notifications.destroy', $notification->id) }}" 
-                                              style="display: inline;" onsubmit="return confirm('Chắc chắn xóa thông báo này?')">
+                            <form method="POST" action="{{ route('admin.notifications.destroy', $notification->id) }}" 
+                                class="d-inline" onsubmit="return confirm('Chắc chắn xóa thông báo này?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <button type="submit" class="btn btn-sm btn-danger">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -245,7 +229,7 @@
             </div>
 
             <!-- Pagination -->
-            <div class="card-footer bg-light">
+            <div class="card-footer bg-body-tertiary">
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="text-muted small">
                         Hiển thị {{ $notifications->firstItem() }} - {{ $notifications->lastItem() }} 
@@ -258,10 +242,10 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-bell-slash text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-bell-slash text-muted icon-4rem"></i>
                 <h5 class="mt-3 text-muted">Không có thông báo nào</h5>
                 <p class="text-muted">Hãy tạo thông báo mới để bắt đầu</p>
-                <a href="{{ route('admin.notifications.create') }}" class="btn btn-primary">
+                <a href="{{ route('admin.notifications.create') }}" class="btn btn-primary-clean">
                     <i class="bi bi-plus-circle me-1"></i>Tạo thông báo đầu tiên
                 </a>
             </div>
@@ -272,7 +256,7 @@
 <!-- Bulk Send Modal -->
 <div class="modal fade" id="bulkSendModal" tabindex="-1">
     <div class="modal-dialog">
-        <div class="modal-content">
+        <div class="modal-content modal-accent">
             <form method="POST" action="{{ route('admin.notifications.bulk-send') }}">
                 @csrf
                 <div class="modal-header">
@@ -314,9 +298,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">
+                <div class="modal-footer border-top-soft">
+                    <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary-clean">
                         <i class="bi bi-send me-1"></i>Gửi thông báo
                     </button>
                 </div>

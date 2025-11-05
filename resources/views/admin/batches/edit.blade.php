@@ -5,11 +5,17 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-pencil-square me-3"></i>CHỈNH SỬA ĐỢT ĐỒ ÁN
-    </h1>
-    <p class="lead text-muted">Cập nhật thông tin và thời gian đợt đồ án</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Chỉnh sửa đợt đồ án</h1>
+            <div class="breadcrumb-text">Quản trị / Đợt đồ án / Chỉnh sửa</div>
+        </div>
+        <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Cập nhật thông tin và thời gian đợt đồ án</div>
 </div>
 
 @if(session('success'))
@@ -33,25 +39,23 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án: {{ $batch->code }}
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án: {{ $batch->code }}</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 
                 <!-- Thông tin hiện tại -->
                 <div class="row mb-4">
                     <div class="col-md-6">
-                        <div class="bg-light p-3 rounded">
+                        <div class="border-soft rounded-2 p-3">
                             <strong>Mã đợt:</strong> {{ $batch->code }}<br>
                             <strong>Học kỳ:</strong> {{ $batch->semester->name }}<br>
                             <strong>Năm học:</strong> {{ $batch->semester->academic_year }}
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="bg-light p-3 rounded">
+                        <div class="border-soft rounded-2 p-3">
                             <strong>Hiện tại:</strong><br>
                             {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} - 
                             {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}<br>
@@ -67,8 +71,8 @@
                     <div class="row g-3">
                         <div class="col-12">
                             <label for="name" class="form-label fw-semibold text-danger">Tên đợt đồ án</label>
-                            <input type="text" 
-                                   class="form-control form-control-lg @error('name') is-invalid @enderror" 
+                <input type="text" 
+                    class="form-control @error('name') is-invalid @enderror" 
                                    id="name" 
                                    name="name" 
                                    value="{{ old('name', $batch->name) }}" 
@@ -81,8 +85,8 @@
 
                         <div class="col-md-6">
                             <label for="start_date" class="form-label fw-semibold text-danger">Ngày bắt đầu</label>
-                            <input type="date" 
-                                   class="form-control form-control-lg @error('start_date') is-invalid @enderror" 
+                <input type="date" 
+                    class="form-control @error('start_date') is-invalid @enderror" 
                                    id="start_date" 
                                    name="start_date" 
                                    value="{{ old('start_date', $batch->start_date->format('Y-m-d')) }}" 
@@ -94,8 +98,8 @@
 
                         <div class="col-md-6">
                             <label for="end_date" class="form-label fw-semibold text-danger">Ngày kết thúc</label>
-                            <input type="date" 
-                                   class="form-control form-control-lg @error('end_date') is-invalid @enderror" 
+                <input type="date" 
+                    class="form-control @error('end_date') is-invalid @enderror" 
                                    id="end_date" 
                                    name="end_date" 
                                    value="{{ old('end_date', $batch->end_date->format('Y-m-d')) }}" 
@@ -125,11 +129,11 @@
                         </div>
                     @endif
 
-                    <div class="d-flex gap-3 mt-4">
-                        <button type="submit" class="btn btn-danger btn-lg">
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary-clean">
                             <i class="bi bi-check-circle me-2"></i>Cập nhật đợt đồ án
                         </button>
-                        <a href="{{ route('admin.batches.index') }}" class="btn btn-outline-secondary btn-lg">
+                        <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
                             <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                         </a>
                     </div>

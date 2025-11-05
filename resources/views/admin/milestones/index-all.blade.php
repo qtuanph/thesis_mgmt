@@ -5,29 +5,27 @@
 
 @section('dashboard-content')
 
-    <div class="text-center mb-5">
-        <h1 class="display-6 fw-bold" style="color: #dc3545;">
-            <i class="bi bi-flag-fill me-3"></i>QUẢN LÝ MILESTONES
-        </h1>
-        <p class="lead text-muted">Cập nhật thời gian cho 6 mốc chuẩn của từng đợt đồ án</p>
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="mb-1"><i class="bi bi-flag-fill me-2 text-danger"></i>Quản lý Milestones</h1>
+                <div class="breadcrumb-text">Cập nhật thời gian cho 6 mốc chuẩn của từng đợt đồ án</div>
+            </div>
+        </div>
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show mt-3 mb-0" role="alert">
+                <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
     <!-- ENHANCED Batch Selection với CASCADE DROPDOWN -->
-    <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-        <div class="card-header"
-            style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-            <h5 class="card-title text-white mb-0">
-                <i class="bi bi-funnel-fill me-2"></i>Chọn đợt đồ án để cập nhật milestones
-            </h5>
+    <div class="card-clean mb-4">
+        <div class="card-header-clean">
+            <div class="section-title"><i class="bi bi-funnel-fill me-2"></i>Chọn đợt đồ án để cập nhật milestones</div>
         </div>
-        <div class="card-body p-4">
+        <div class="card-body">
             <div class="row align-items-end">
                 <!-- DROPDOWN 1: CHỌN NĂM HỌC - FIX SORTING: CŨ TRƯỚC MỚI SAU -->
                 <div class="col-lg-4 col-md-6 mb-3 mb-md-0">
@@ -52,7 +50,7 @@
 
                 <!-- SAVE BUTTON -->
                 <div class="col-lg-4 col-md-12">
-                    <button type="button" class="btn btn-danger btn-lg w-100" onclick="saveMilestones()" id="saveBtn"
+                    <button type="button" class="btn btn-primary-clean btn-lg w-100" onclick="saveMilestones()" id="saveBtn"
                         disabled>
                         <i class="bi bi-floppy-fill me-2"></i>Lưu thay đổi
                     </button>
@@ -60,14 +58,14 @@
             </div>
 
             <!-- BATCH INFO -->
-            <div id="batchInfo" class="alert alert-info mt-3" style="display: none;">
+            <div id="batchInfo" class="alert alert-info mt-3 d-none">
                 <i class="bi bi-info-circle-fill me-2"></i>
                 <strong>Thời gian đợt đồ án:</strong> <span id="batchDuration"></span><br>
                 <small>⚠️ <strong>Tất cả milestones phải nằm trong khoảng thời gian này!</strong></small>
             </div>
 
             <!-- COMPLETED BATCH WARNING -->
-            <div id="completedWarning" class="alert alert-warning mt-3" style="display: none;">
+            <div id="completedWarning" class="alert alert-warning mt-3 d-none">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
                 <strong>Đợt đồ án đã hoàn thành!</strong> Không thể chỉnh sửa milestones cho đợt đã kết thúc.
             </div>
@@ -75,18 +73,15 @@
     </div>
 
     <!-- Milestones Table -->
-    <div id="milestonesContainer" style="display: none;">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header"
-                style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-list-check me-2"></i>6 Mốc thời gian chuẩn
-                </h5>
+    <div id="milestonesContainer" class="d-none">
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-list-check me-2"></i>6 Mốc thời gian chuẩn</div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
+                    <table class="table table-hover table-clean mb-0">
+                        <thead>
                             <tr>
                                 <th width="5%">STT</th>
                                 <th width="25%">Tên Milestone</th>
@@ -106,7 +101,7 @@
     </div>
 
     <!-- Loading indicator -->
-    <div id="loadingIndicator" class="text-center py-5" style="display: none;">
+    <div id="loadingIndicator" class="text-center py-5 d-none">
         <div class="spinner-border text-danger" role="status">
             <span class="visually-hidden">Đang tải...</span>
         </div>
@@ -115,7 +110,7 @@
 
     <!-- Empty state -->
     <div id="emptyState" class="text-center py-5">
-        <i class="bi bi-calendar2-week text-muted" style="font-size: 3rem;"></i>
+        <i class="bi bi-calendar2-week text-muted icon-4rem"></i>
         <h5 class="mt-3 text-muted">Chọn đợt đồ án để cập nhật milestones</h5>
         <p class="text-muted">Hệ thống sẽ hiển thị 6 mốc thời gian chuẩn để bạn điều chỉnh</p>
     </div>
@@ -554,25 +549,25 @@
         }
 
         function showEmptyState() {
-            document.getElementById('milestonesContainer').style.display = 'none';
-            document.getElementById('loadingIndicator').style.display = 'none';
-            document.getElementById('emptyState').style.display = 'block';
-            document.getElementById('batchInfo').style.display = 'none';
-            document.getElementById('completedWarning').style.display = 'none';
+            document.getElementById('milestonesContainer').classList.add('d-none');
+            document.getElementById('loadingIndicator').classList.add('d-none');
+            document.getElementById('emptyState').classList.remove('d-none');
+            document.getElementById('batchInfo').classList.add('d-none');
+            document.getElementById('completedWarning').classList.add('d-none');
             document.getElementById('saveBtn').disabled = true;
         }
 
         function showLoading() {
-            document.getElementById('milestonesContainer').style.display = 'none';
-            document.getElementById('emptyState').style.display = 'none';
-            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('milestonesContainer').classList.add('d-none');
+            document.getElementById('emptyState').classList.add('d-none');
+            document.getElementById('loadingIndicator').classList.remove('d-none');
         }
 
         function showMilestonesContainer() {
-            document.getElementById('loadingIndicator').style.display = 'none';
-            document.getElementById('emptyState').style.display = 'none';
-            document.getElementById('completedWarning').style.display = 'none';
-            document.getElementById('milestonesContainer').style.display = 'block';
+            document.getElementById('loadingIndicator').classList.add('d-none');
+            document.getElementById('emptyState').classList.add('d-none');
+            document.getElementById('completedWarning').classList.add('d-none');
+            document.getElementById('milestonesContainer').classList.remove('d-none');
         }
 
         // CLEANED formatDateForInput - removed excessive logging

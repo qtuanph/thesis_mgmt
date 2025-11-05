@@ -148,6 +148,12 @@
 
     // Auto-open submenu if current page is in that section
     document.addEventListener('DOMContentLoaded', function() {
+        // Enable Bootstrap tooltips globally (icon-only buttons accessibility)
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
         // Check if we're on time management pages
         const currentPath = window.location.pathname;
         

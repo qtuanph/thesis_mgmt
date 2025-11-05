@@ -5,68 +5,64 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #0d6efd;">
-        <i class="bi bi-file-earmark-bar-graph me-3"></i>BÁO CÁO NỘP BÀI
-    </h1>
-    <p class="lead text-muted">Thống kê chi tiết các bài nộp của sinh viên</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1"><i class="bi bi-file-earmark-bar-graph me-2 text-primary"></i>Báo cáo Nộp bài</h1>
+            <div class="breadcrumb-text">Thống kê chi tiết các bài nộp của sinh viên</div>
+        </div>
+    </div>
 </div>
 
 <!-- Statistics Cards -->
-<div class="row g-4 mb-4">
+<div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px; border-left: 5px solid #0d6efd;">
-            <div class="card-body">
+        <div class="stat-card">
                 <div class="d-flex align-items-center">
                     <div class="flex-shrink-0">
-                        <i class="bi bi-files text-primary" style="font-size: 2.5rem;"></i>
+                        <i class="bi bi-files text-primary icon-3rem"></i>
                     </div>
                     <div class="flex-grow-1 ms-3">
-                        <h3 class="fw-bold mb-0">{{ $stats['total'] }}</h3>
+                    <div class="h4 fw-bold mb-0">{{ $stats['total'] }}</div>
                         <p class="text-muted mb-0">Tổng bài nộp</p>
                     </div>
                 </div>
-            </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px; border-left: 5px solid #198754;">
-            <div class="card-body">
+        <div class="stat-card">
                 <div class="d-flex align-items-center">
                     <div class="flex-shrink-0">
-                        <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
+                        <i class="bi bi-check-circle text-success icon-3rem"></i>
                     </div>
                     <div class="flex-grow-1 ms-3">
-                        <h3 class="fw-bold mb-0">{{ $stats['with_feedback'] }}</h3>
+                    <div class="h4 fw-bold mb-0">{{ $stats['with_feedback'] }}</div>
                         <p class="text-muted mb-0">Đã có feedback</p>
                     </div>
                 </div>
-            </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px; border-left: 5px solid #ffc107;">
-            <div class="card-body">
+        <div class="stat-card">
                 <div class="d-flex align-items-center">
                     <div class="flex-shrink-0">
-                        <i class="bi bi-hourglass-split text-warning" style="font-size: 2.5rem;"></i>
+                        <i class="bi bi-hourglass-split text-warning icon-3rem"></i>
                     </div>
                     <div class="flex-grow-1 ms-3">
-                        <h3 class="fw-bold mb-0">{{ $stats['without_feedback'] }}</h3>
+                    <div class="h4 fw-bold mb-0">{{ $stats['without_feedback'] }}</div>
                         <p class="text-muted mb-0">Chờ feedback</p>
                     </div>
                 </div>
-            </div>
         </div>
     </div>
 </div>
 
 <!-- Filters -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header bg-light">
-        <h6 class="mb-0"><i class="bi bi-funnel me-2"></i>Bộ lọc</h6>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-funnel me-2"></i>Bộ lọc</div>
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.reports.submissions') }}">
@@ -105,10 +101,10 @@
                 <div class="col-md-3">
                     <label class="form-label small">&nbsp;</label>
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                        <button type="submit" class="btn btn-primary-clean btn-sm flex-fill">
                             <i class="bi bi-search me-1"></i>Lọc
                         </button>
-                        <a href="{{ route('admin.reports.submissions') }}" class="btn btn-outline-secondary btn-sm">
+                        <a href="{{ route('admin.reports.submissions') }}" class="btn btn-secondary-clean btn-sm">
                             <i class="bi bi-x-lg"></i>
                         </a>
                     </div>
@@ -119,16 +115,14 @@
 </div>
 
 <!-- Submissions Table -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-list me-2"></i>Chi tiết Bài nộp ({{ $submissions->total() }})
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-list me-2"></i>Chi tiết Bài nộp ({{ $submissions->total() }})</div>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+            <table class="table table-hover table-clean mb-0">
+                <thead>
                     <tr>
                         <th width="15%">Sinh viên</th>
                         <th width="20%">Đồ án</th>
@@ -188,7 +182,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center text-muted py-5">
-                                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                <i class="bi bi-inbox icon-3rem"></i>
                                 <p class="mt-3">Không có dữ liệu</p>
                             </td>
                         </tr>

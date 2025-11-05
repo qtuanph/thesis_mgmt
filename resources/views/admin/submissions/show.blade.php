@@ -6,11 +6,15 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #dc3545;">
-        <i class="bi bi-file-earmark-text me-3"></i>CHI TIẾT BÀI NỘP
-    </h1>
-    <p class="lead text-muted">Đánh giá và feedback bài nộp của sinh viên</p>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">Chi tiết bài nộp</h1>
+            <div class="breadcrumb-text">Quản trị / Bài nộp / Chi tiết</div>
+        </div>
+        <a href="{{ route('admin.submissions.index') }}" class="btn btn-secondary-clean">Quay lại</a>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Đánh giá và feedback bài nộp của sinh viên</div>
 </div>
 
 @if(session('success'))
@@ -24,11 +28,9 @@
     <!-- Main Content -->
     <div class="col-lg-8">
         <!-- Submission Info -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin bài nộp
-                </h5>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin bài nộp</div>
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -71,11 +73,9 @@
         </div>
 
         <!-- File Download & Preview - SỬA LẠI HOÀN TOÀN -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-file-arrow-down me-2"></i>File đã nộp
-                </h5>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-file-arrow-down me-2"></i>File đã nộp</div>
             </div>
             <div class="card-body">
                 @if($submission->file_path)
@@ -116,7 +116,7 @@
                     
                     @if($fileExists)
                         <div class="text-center mb-3">
-                            <i class="{{ $iconClass }}" style="font-size: 4rem;"></i>
+                            <i class="{{ $iconClass }} icon-4rem"></i>
                         </div>
                         
                         <div class="text-center">
@@ -130,15 +130,20 @@
                             </p>
                             
                             <div class="d-flex gap-2 justify-content-center mb-3">
+                                <!-- VIEW INLINE BUTTON (prefer) -->
+                                <a href="{{ route('admin.submissions.view', $submission->id) }}" 
+                                   target="_blank" class="btn btn-primary-clean">
+                                    <i class="bi bi-eye me-1"></i>Xem trực tiếp
+                                </a>
                                 <!-- DOWNLOAD BUTTON -->
                                 <a href="{{ route('admin.submissions.download', $submission->id) }}" 
-                                   class="btn btn-success">
+                                   class="btn btn-secondary-clean">
                                     <i class="bi bi-download me-1"></i>Tải xuống
                                 </a>
                                 
                                 <!-- PREVIEW BUTTON CHỈ CHO PDF -->
                                 @if($extension === 'pdf')
-                                    <button type="button" class="btn btn-primary" 
+                                    <button type="button" class="btn btn-secondary-clean" 
                                             onclick="togglePreview()">
                                         <i class="bi bi-eye me-1"></i><span id="previewBtnText">Xem trước</span>
                                     </button>
@@ -146,29 +151,28 @@
                                 
                                 <!-- Nút mở tab mới cho DOCX -->
                                 @if(in_array($extension, ['doc', 'docx']))
-                                    <a href="{{ route('admin.submissions.download', $submission->id) }}" 
-                                       target="_blank" class="btn btn-primary">
+                                                <a href="{{ route('admin.submissions.download', $submission->id) }}" 
+                                                    target="_blank" class="btn btn-secondary-clean">
                                         <i class="bi bi-box-arrow-up-right me-1"></i>Mở file
                                     </a>
                                 @endif
                             </div>
                             
                             <!-- PDF PREVIEW CONTAINER -->
-                            @if($extension === 'pdf')
-                                <div id="pdfPreviewContainer" style="display: none;" class="mt-3">
+                                @if($extension === 'pdf')
+                                <div id="pdfPreviewContainer" class="mt-3 d-none">
                                     <div class="border rounded p-2">
-                                        <embed src="{{ route('admin.submissions.download', $submission->id) }}" 
+                                            <embed src="{{ route('admin.submissions.view', $submission->id) }}" 
                                                type="application/pdf" 
                                                width="100%" 
-                                               height="600px"
-                                               style="border-radius: 8px;">
+                                               height="600px">
                                     </div>
                                 </div>
                             @endif
                         </div>
                     @else
                         <div class="text-center text-muted py-4">
-                            <i class="bi bi-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                            <i class="bi bi-exclamation-triangle text-warning icon-4rem"></i>
                             <h6 class="mt-3 text-warning">⚠️ File không tồn tại</h6>
                             <div class="alert alert-warning mt-3">
                                 <strong>Thông tin debug:</strong><br>
@@ -186,7 +190,7 @@
                     @endif
                 @else
                     <div class="text-center text-muted py-4">
-                        <i class="bi bi-file-x" style="font-size: 3rem;"></i>
+                        <i class="bi bi-file-x icon-4rem"></i>
                         <h6 class="mt-3">Không có file đính kèm</h6>
                         <p class="text-muted">Submission này không có file path trong database</p>
                     </div>
@@ -195,11 +199,9 @@
         </div>
 
         <!-- Admin Feedback Form - BỎ ADMIN_NOTES -->
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-dark mb-0">
-                    <i class="bi bi-chat-text me-2"></i>Đánh giá và Feedback
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-chat-text me-2"></i>Đánh giá và Feedback</div>
             </div>
             <div class="card-body">
                 <form action="{{ route('admin.submissions.feedback', $submission->id) }}" method="POST">
@@ -214,10 +216,10 @@
                     </div>
 
                     <div class="text-end">
-                        <a href="{{ route('admin.submissions.index') }}" class="btn btn-secondary me-2">
+                        <a href="{{ route('admin.submissions.index') }}" class="btn btn-secondary-clean me-2">
                             <i class="bi bi-arrow-left me-1"></i>Quay lại
                         </a>
-                        <button type="submit" class="btn btn-danger">
+                        <button type="submit" class="btn btn-primary-clean">
                             <i class="bi bi-floppy me-1"></i>Lưu feedback
                         </button>
                     </div>
@@ -229,21 +231,19 @@
     <!-- Sidebar -->
     <div class="col-lg-4">
         <!-- Current Status -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #6f42c1 0%, #5a2d91 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-activity me-2"></i>Trạng thái hiện tại
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-activity me-2"></i>Trạng thái hiện tại</div>
             </div>
             <div class="card-body">
                 <div class="text-center mb-3">
                     @if($submission->feedback)
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                        <i class="bi bi-check-circle-fill text-success icon-3rem"></i>
                         <div class="mt-2">
                             <span class="badge bg-success">Đã có feedback</span>
                         </div>
                     @else
-                        <i class="bi bi-hourglass-split text-danger" style="font-size: 3rem;"></i>
+                        <i class="bi bi-hourglass-split text-danger icon-3rem"></i>
                         <div class="mt-2">
                             <span class="badge bg-danger">Chờ feedback</span>
                         </div>
@@ -262,11 +262,9 @@
         </div>
 
         <!-- Project Overview -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-diagram-3 me-2"></i>Tổng quan dự án
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Tổng quan dự án</div>
             </div>
             <div class="card-body">
                 <div class="mb-3">
@@ -300,7 +298,7 @@
                 
                 <div class="mt-3">
                     <a href="{{ route('admin.projects.show', $submission->project->id) }}" 
-                       class="btn btn-outline-info btn-sm w-100">
+                       class="btn btn-secondary-clean btn-sm w-100">
                         <i class="bi bi-eye me-1"></i>Xem chi tiết dự án
                     </a>
                 </div>
@@ -308,28 +306,30 @@
         </div>
 
         <!-- Quick Actions -->
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #fd7e14 0%, #e8650e 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-lightning me-2"></i>Thao tác nhanh
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-lightning me-2"></i>Thao tác nhanh</div>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
                     @if($submission->file_path && \Storage::exists($submission->file_path))
+                        <a href="{{ route('admin.submissions.view', $submission->id) }}" target="_blank"
+                           class="btn btn-primary-clean btn-sm">
+                            <i class="bi bi-eye me-1"></i>Xem trực tiếp
+                        </a>
                         <a href="{{ route('admin.submissions.download', $submission->id) }}" 
-                           class="btn btn-outline-success btn-sm">
+                           class="btn btn-secondary-clean btn-sm">
                             <i class="bi bi-download me-1"></i>Tải file
                         </a>
                     @endif
                     
                     <a href="{{ route('admin.submissions.index', ['batch_id' => $submission->project->batch_id]) }}" 
-                       class="btn btn-outline-primary btn-sm">
+                       class="btn btn-secondary-clean btn-sm">
                         <i class="bi bi-list me-1"></i>Bài nộp cùng đợt
                     </a>
                     
                     <a href="{{ route('admin.submissions.index', ['milestone_type' => strtolower($submission->milestone->name)]) }}" 
-                       class="btn btn-outline-info btn-sm">
+                       class="btn btn-secondary-clean btn-sm">
                         <i class="bi bi-collection me-1"></i>Bài nộp cùng loại
                     </a>
                 </div>
@@ -349,7 +349,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-0">
-                <div id="filePreviewContainer" style="min-height: 600px;">
+                <div id="filePreviewContainer" class="min-h-600">
                     <!-- File content sẽ được load ở đây -->
                 </div>
             </div>
@@ -368,12 +368,12 @@
 function togglePreview() {
     const container = document.getElementById('pdfPreviewContainer');
     const btnText = document.getElementById('previewBtnText');
-    
-    if (container.style.display === 'none') {
-        container.style.display = 'block';
+    const isHidden = container.classList.contains('d-none');
+    if (isHidden) {
+        container.classList.remove('d-none');
         btnText.textContent = 'Ẩn xem trước';
     } else {
-        container.style.display = 'none';
+        container.classList.add('d-none');
         btnText.textContent = 'Xem trước';
     }
 }
@@ -396,10 +396,10 @@ function previewFile(downloadUrl, fileType) {
     if (fileType === 'pdf') {
         // PDF preview
         container.innerHTML = `
-            <iframe src="${downloadUrl}" 
-                    width="100%" 
-                    height="600px" 
-                    style="border: none;">
+        <iframe src="${downloadUrl}" 
+            width="100%" 
+            height="600px" 
+            class="border-0">
                 <p>Trình duyệt không hỗ trợ hiển thị PDF. 
                    <a href="${downloadUrl}" target="_blank">Mở trong tab mới</a>
                 </p>
@@ -410,10 +410,10 @@ function previewFile(downloadUrl, fileType) {
         const officeViewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(window.location.origin + downloadUrl)}`;
         
         container.innerHTML = `
-            <iframe src="${officeViewerUrl}" 
-                    width="100%" 
-                    height="600px" 
-                    style="border: none;">
+        <iframe src="${officeViewerUrl}" 
+            width="100%" 
+            height="600px" 
+            class="border-0">
                 <div class="text-center py-5">
                     <i class="bi bi-exclamation-triangle text-warning fs-1"></i>
                     <h6 class="mt-3">Không thể xem trước file Word</h6>
@@ -431,7 +431,7 @@ function previewFile(downloadUrl, fileType) {
             iframe.onerror = () => {
                 container.innerHTML = `
                     <div class="text-center py-5">
-                        <i class="bi bi-file-earmark-word text-primary" style="font-size: 4rem;"></i>
+                        <i class="bi bi-file-earmark-word text-primary icon-4rem"></i>
                         <h6 class="mt-3">Xem trước file Word</h6>
                         <p class="text-muted">Để xem đầy đủ nội dung, vui lòng tải xuống file</p>
                         <a href="${downloadUrl}" class="btn btn-primary">
