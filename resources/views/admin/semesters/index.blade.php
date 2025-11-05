@@ -93,7 +93,7 @@
                                           onsubmit="return confirm('Bạn có chắc muốn xóa học kỳ này?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm">
+                                        <button type="submit" class="btn btn-danger-clean btn-sm">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>

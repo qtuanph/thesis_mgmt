@@ -138,7 +138,7 @@
                 class="d-inline-block">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-danger btn-sm" 
+            <button type="submit" class="btn btn-danger-clean btn-sm" 
                             onclick="return confirm('Bạn có chắc muốn xóa thông báo này?')">
                         <i class="bi bi-trash me-1"></i>Xóa thông báo
                     </button>

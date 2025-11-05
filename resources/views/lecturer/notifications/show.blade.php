@@ -5,75 +5,68 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #28a745;">
-        <i class="bi bi-eye-fill me-3"></i>CHI TIẾT THÔNG BÁO
+<div class="page-header">
+    <h1>
+        <i class="bi bi-eye-fill me-2 text-brand"></i>Chi tiết thông báo
     </h1>
-    <p class="lead text-muted">Xem thông tin chi tiết thông báo</p>
+    <div class="breadcrumb-text">Xem thông tin chi tiết thông báo</div>
 </div>
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="card-title text-white mb-0">
-                        <i class="bi bi-info-circle me-2"></i>Thông tin thông báo
-                    </h5>
-                    <span class="badge bg-white text-dark">
-                        ID: #{{ str_pad($notification->id, 6, '0', STR_PAD_LEFT) }}
-                    </span>
-                </div>
+<div class="row">
+    <div class="col">
+        <div class="card-clean">
+            <div class="card-header-clean d-flex justify-content-between align-items-center">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin thông báo</div>
+                <span class="badge-simple">ID: #{{ str_pad($notification->id, 6, '0', STR_PAD_LEFT) }}</span>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 <!-- Status Badge -->
-                <div class="text-center mb-4">
+                <div class="mb-3">
                     @if($notification->is_read)
-                        <span class="badge bg-success fs-6 px-3 py-2">
-                            <i class="bi bi-check-circle me-2"></i>ĐÃ ĐỌC
+                        <span class="badge-simple">
+                            <i class="bi bi-check-circle me-1"></i>Đã đọc
                         </span>
                     @else
-                        <span class="badge bg-warning fs-6 px-3 py-2">
-                            <i class="bi bi-clock me-2"></i>CHƯA ĐỌC
+                        <span class="badge-simple">
+                            <i class="bi bi-clock me-1"></i>Chưa đọc
                         </span>
                     @endif
                 </div>
 
                 <!-- Title -->
-                <div class="mb-4">
-                    <label class="form-label fw-semibold text-muted">TIÊU ĐỀ</label>
-                    <div class="p-3 bg-light rounded-3 border">
-                        <h4 class="mb-0">{{ $notification->title }}</h4>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-muted mb-2">Tiêu đề</label>
+                    <div class="p-2 bg-light rounded border">
+                        <h6 class="mb-0">{{ $notification->title }}</h6>
                     </div>
                 </div>
 
                 <!-- Message -->
-                <div class="mb-4">
-                    <label class="form-label fw-semibold text-muted">NỘI DUNG</label>
-                    <div class="p-3 bg-light rounded-3 border">
-                        <p class="mb-0" style="white-space: pre-wrap; line-height: 1.6;">{{ $notification->message }}</p>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-muted mb-2">Nội dung</label>
+                    <div class="p-2 bg-light rounded border">
+                        <p class="mb-0 text-prewrap" style="font-size: 0.9375rem;">{{ $notification->message }}</p>
                     </div>
                 </div>
 
                 <!-- Details Row -->
-                <div class="row g-3 mb-4">
+                <div class="row g-3 mb-3">
                     <!-- Type -->
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold text-muted">LOẠI THÔNG BÁO</label>
-                        <div class="p-3 bg-light rounded-3 border">
-                            <span class="badge bg-{{ $notification->type === 'success' ? 'success' : ($notification->type === 'error' ? 'danger' : ($notification->type === 'warning' ? 'warning' : 'info')) }} fs-6">
-                                {{ ucfirst($notification->type) }}
-                            </span>
+                        <label class="form-label fw-semibold text-muted mb-2">Loại thông báo</label>
+                        <div class="p-2 bg-light rounded border">
+                            <span class="badge-simple">{{ ucfirst($notification->type) }}</span>
                         </div>
                     </div>
 
                     <!-- Created Date -->
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold text-muted">THỜI GIAN TẠO</label>
-                        <div class="p-3 bg-light rounded-3 border">
-                            <i class="bi bi-calendar me-2"></i>
-                            {{ $notification->created_at->format('d/m/Y H:i:s') }}
-                            <br>
+                        <label class="form-label fw-semibold text-muted mb-2">Thời gian tạo</label>
+                        <div class="p-2 bg-light rounded border">
+                            <div style="font-size: 0.9375rem;">
+                                <i class="bi bi-calendar me-2"></i>
+                                {{ $notification->created_at->format('d/m/Y H:i:s') }}
+                            </div>
                             <small class="text-muted">{{ $notification->created_at->diffForHumans() }}</small>
                         </div>
                     </div>
@@ -81,25 +74,27 @@
 
                 <!-- Related Info -->
                 @if($notification->related_type && $notification->related_id)
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold text-muted">LIÊN QUAN ĐẾN</label>
-                        <div class="p-3 bg-light rounded-3 border">
-                            <i class="bi bi-link me-2"></i>
-                            <strong>{{ $notification->related_type }}</strong> 
-                            <span class="text-muted">(ID: {{ $notification->related_id }})</span>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-muted mb-2">Liên quan đến</label>
+                        <div class="p-2 bg-light rounded border">
+                            <span style="font-size: 0.9375rem;">
+                                <i class="bi bi-link me-2"></i>
+                                <strong>{{ $notification->related_type }}</strong> 
+                                <span class="text-muted">(ID: {{ $notification->related_id }})</span>
+                            </span>
                         </div>
                     </div>
                 @endif
 
                 <!-- Action Buttons -->
-                <div class="d-flex gap-2 justify-content-between">
-                    <a href="{{ route('lecturer.notifications.index') }}" class="btn btn-secondary btn-lg">
+                <div class="d-flex gap-2 justify-content-between mt-4">
+                    <a href="{{ route('lecturer.notifications.index') }}" class="btn btn-secondary-clean">
                         <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
                     </a>
                     
                     <div class="d-flex gap-2">
                         @if(!$notification->is_read)
-                            <button onclick="markAsRead({{ $notification->id }})" class="btn btn-success btn-lg">
+                            <button onclick="markAsRead({{ $notification->id }})" class="btn btn-primary-clean">
                                 <i class="bi bi-check-circle me-2"></i>Đánh dấu đã đọc
                             </button>
                         @endif
@@ -108,7 +103,7 @@
                               style="display: inline;" onsubmit="return confirm('Chắc chắn xóa thông báo này?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-lg">
+                            <button type="submit" class="btn btn-danger-clean">
                                 <i class="bi bi-trash me-2"></i>Xóa
                             </button>
                         </form>

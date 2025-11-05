@@ -41,6 +41,15 @@
 .badge-verified{background:#dcfce7;color:#166534;border-color:#bbf7d0}
 .badge-unverified{background:#fef3c7;color:#92400e;border-color:#fde68a}
 
+/* Ensure readable contrast for Bootstrap background badges */
+.badge.bg-primary,.badge.bg-success,.badge.bg-danger,.badge.bg-info,.badge.bg-dark{color:#fff!important}
+.badge.bg-warning,.badge.bg-secondary,.badge.bg-light{color:#111!important}
+
+/* Brand helpers (soft background and text) */
+.bg-brand-soft{background:var(--role-light)!important}
+.text-brand{color:var(--brand)!important}
+.border-brand{border-color:var(--brand)!important}
+
 /* Tables */
 .table-clean thead th{background:var(--surface);border-bottom:1px solid var(--divider);color:var(--muted);font-weight:600;font-size:.875rem;position:sticky;top:0;z-index:1}
 .table-clean td,.table-clean th{vertical-align:middle;border-top:1px solid var(--border);padding:.5rem .75rem}

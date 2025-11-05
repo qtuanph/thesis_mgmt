@@ -127,7 +127,7 @@
             <button type="button" class="btn btn-secondary-clean" onclick="bulkAction('mark_read')" id="markReadBtn" disabled>
                 <i class="bi bi-check-all me-1"></i>Đánh dấu đã đọc
             </button>
-            <button type="button" class="btn btn-danger" onclick="bulkAction('delete')" id="deleteBtn" disabled>
+            <button type="button" class="btn btn-danger-clean" onclick="bulkAction('delete')" id="deleteBtn" disabled>
                 <i class="bi bi-trash me-1"></i>Xóa được chọn
             </button>
         </div>

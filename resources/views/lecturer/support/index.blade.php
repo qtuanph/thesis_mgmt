@@ -7,7 +7,7 @@
 
 <div class="page-header">
     <h1>
-        <i class="bi bi-question-circle-fill me-2 text-success"></i>Hỗ trợ sinh viên
+        <i class="bi bi-question-circle-fill me-2 text-brand"></i>Hỗ trợ sinh viên
     </h1>
     <div class="breadcrumb-text">Danh sách yêu cầu hỗ trợ được phân công cho bạn</div>
  </div>
@@ -80,7 +80,7 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label">&nbsp;</label>
-                <button type="submit" class="btn btn-success w-100">
+                <button type="submit" class="btn btn-primary-clean w-100">
                     <i class="bi bi-search"></i> Lọc
                 </button>
             </div>
@@ -90,8 +90,8 @@
 
 <!-- Support Requests List -->
 <div class="card-clean">
-    <div class="card-header-clean header-grad-success rounded-top-12">
-        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Danh sách yêu cầu hỗ trợ</h5>
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách yêu cầu hỗ trợ</div>
     </div>
     <div class="card-body p-0">
         @if($supportRequests->count() > 0)
@@ -149,7 +149,7 @@
                                 </td>
                                 <td>
                                     <a href="{{ route('lecturer.support.show', $support->id) }}" 
-                                       class="btn btn-sm btn-outline-success">
+                                       class="btn btn-sm btn-secondary-clean">
                                         <i class="bi bi-eye"></i> Xem & Trả lời
                                     </a>
                                 </td>
@@ -161,7 +161,7 @@
             <div class="p-3">{{ $supportRequests->links() }}</div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-inbox text-muted icon-3rem"></i>
                 <h5 class="mt-3 text-muted">Chưa có yêu cầu hỗ trợ nào được phân công</h5>
                 <p class="text-muted">Khi admin phân công yêu cầu hỗ trợ cho bạn, chúng sẽ hiển thị ở đây</p>
             </div>

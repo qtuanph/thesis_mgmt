@@ -5,23 +5,23 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #28a745;">
-        <i class="bi bi-people me-3"></i>SINH VIÊN ĐƯỢC GIÁM SÁT
+<div class="page-header">
+    <h1>
+        <i class="bi bi-people me-2 text-brand"></i>Sinh viên được giám sát
     </h1>
-    <p class="lead text-muted">Danh sách sinh viên đang thực hiện đồ án dưới sự hướng dẫn của bạn</p>
+    <div class="breadcrumb-text">Danh sách sinh viên do bạn hướng dẫn</div>
 </div>
 
 @if($allSupervisedProjects->count() > 0)
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-        <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-            <h5 class="card-title text-white mb-0">
+    <div class="card-clean">
+        <div class="card-header-clean">
+            <div class="section-title">
                 <i class="bi bi-list me-2"></i>Danh sách sinh viên ({{ $allSupervisedProjects->count() }})
-            </h5>
+            </div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 table-clean">
                     <thead class="table-light">
                         <tr>
                             <th width="20%">Sinh viên</th>
@@ -76,14 +76,14 @@
                                 <td>
                                     <div class="btn-group" role="group">
                                         <a href="{{ route('lecturer.projects.show', $project->id) }}" 
-                                           class="btn btn-sm btn-outline-primary" title="Xem chi tiết đồ án">
+                                           class="btn btn-sm btn-secondary-clean" title="Xem chi tiết đồ án">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <a href="{{ route('lecturer.students.contact', $project->student->id) }}" 
-                                           class="btn btn-sm btn-outline-success" title="Thông tin liên hệ">
+                                           class="btn btn-sm btn-secondary-clean" title="Thông tin liên hệ">
                                             <i class="bi bi-telephone"></i>
                                         </a>
-                                        <button class="btn btn-sm btn-outline-warning" 
+                                        <button class="btn btn-sm btn-secondary-clean" 
                                                 onclick="sendQuickReminder({{ $project->id }}, '{{ $project->student->display_name ?? $project->student->username }}')"
                                                 title="Gửi nhắc nhở">
                                             <i class="bi bi-bell"></i>
@@ -99,10 +99,10 @@
     </div>
 @else
     <div class="text-center py-5">
-        <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
+        <i class="bi bi-people text-muted icon-4rem"></i>
         <h5 class="mt-3 text-muted">Chưa có sinh viên được phân công</h5>
         <p class="text-muted">Bạn chưa được phân công hướng dẫn sinh viên nào hoặc chưa có sinh viên đăng ký với bạn.</p>
-        <a href="{{ route('lecturer.dashboard') }}" class="btn btn-outline-primary mt-3">
+        <a href="{{ route('lecturer.dashboard') }}" class="btn btn-secondary-clean mt-3">
             <i class="bi bi-arrow-left me-1"></i>Quay lại Dashboard
         </a>
     </div>
@@ -137,8 +137,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-warning">
+                    <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary-clean">
                         <i class="bi bi-send me-1"></i>Gửi nhắc nhở
                     </button>
                 </div>
@@ -184,7 +184,12 @@ document.getElementById('quickReminderForm').addEventListener('submit', function
                 <i class="bi bi-check-circle me-2"></i>Đã gửi thông báo nhắc nhở thành công!
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             `;
-            document.querySelector('.lecturer-dashboard-container').insertBefore(alert, document.querySelector('.lecturer-dashboard-container').firstChild);
+            const container = document.querySelector('.app-dashboard-container') || document.querySelector('.admin-dashboard-container') || document.body;
+            if (container.firstChild) {
+                container.insertBefore(alert, container.firstChild);
+            } else {
+                container.appendChild(alert);
+            }
             
             // Reset form
             this.reset();

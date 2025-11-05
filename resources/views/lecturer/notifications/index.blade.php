@@ -7,7 +7,7 @@
 
 <div class="page-header">
     <h1>
-        <i class="bi bi-bell-fill me-2 text-success"></i>Thông báo của tôi
+        <i class="bi bi-bell-fill me-2 text-brand"></i>Thông báo của tôi
     </h1>
     <div class="breadcrumb-text">Quản lý và theo dõi tất cả thông báo từ hệ thống</div>
  </div>
@@ -36,10 +36,10 @@
     <div class="col-lg-4 col-md-6">
         <div class="stat-card h-100 text-center">
             <div class="card-body p-3">
-                <div class="display-4 text-primary mb-2">
+                <div class="icon-2rem text-brand mb-2">
                     <i class="bi bi-bell"></i>
                 </div>
-                <h3 class="fw-bold">{{ number_format($stats['total']) }}</h3>
+                <h5 class="fw-semibold mb-1">{{ number_format($stats['total']) }}</h5>
                 <p class="text-muted mb-0">Tổng thông báo</p>
             </div>
         </div>
@@ -48,10 +48,10 @@
     <div class="col-lg-4 col-md-6">
         <div class="stat-card h-100 text-center">
             <div class="card-body p-3">
-                <div class="display-4 text-warning mb-2">
+                <div class="icon-2rem text-warning mb-2">
                     <i class="bi bi-bell-slash"></i>
                 </div>
-                <h3 class="fw-bold">{{ number_format($stats['unread']) }}</h3>
+                <h5 class="fw-semibold mb-1">{{ number_format($stats['unread']) }}</h5>
                 <p class="text-muted mb-0">Chưa đọc</p>
             </div>
         </div>
@@ -60,10 +60,10 @@
     <div class="col-lg-4 col-md-6">
         <div class="stat-card h-100 text-center">
             <div class="card-body p-3">
-                <div class="display-4 text-success mb-2">
+                <div class="icon-2rem text-success mb-2">
                     <i class="bi bi-check-circle"></i>
                 </div>
-                <h3 class="fw-bold">{{ number_format($stats['read']) }}</h3>
+                <h5 class="fw-semibold mb-1">{{ number_format($stats['read']) }}</h5>
                 <p class="text-muted mb-0">Đã đọc</p>
             </div>
         </div>
@@ -72,8 +72,8 @@
 
 <!-- Filter and Actions -->
 <div class="card-clean mb-4">
-    <div class="card-header-clean header-grad-success rounded-top-12">
-        <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Bộ lọc và thao tác</h5>
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-funnel me-2"></i>Bộ lọc và thao tác</div>
     </div>
     <div class="card-body">
         <!-- Filters -->
@@ -99,7 +99,7 @@
                 <div class="input-group">
                     <input type="text" name="search" class="form-control" 
                            placeholder="Tìm kiếm..." value="{{ request('search') }}">
-                    <button class="btn btn-outline-secondary" type="submit">
+                    <button class="btn btn-secondary-clean" type="submit">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
@@ -117,7 +117,7 @@
             <button type="button" class="btn-danger-clean" onclick="bulkDelete()" id="deleteBtn" disabled>
                 <i class="bi bi-trash me-1"></i>Xóa được chọn
             </button>
-            <button type="button" class="btn btn-outline-danger" onclick="deleteAllConfirm()">
+            <button type="button" class="btn btn-danger-clean" onclick="deleteAllConfirm()">
                 <i class="bi bi-trash3 me-1"></i>Xóa tất cả
             </button>
         </div>
@@ -126,8 +126,8 @@
 
 <!-- Notifications Table -->
 <div class="card-clean">
-    <div class="card-header-clean header-grad-success rounded-top-12">
-        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Danh sách thông báo ({{ $notifications->total() }})</h5>
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách thông báo ({{ $notifications->total() }})</div>
     </div>
     <div class="card-body p-0">
         @if($notifications->count() > 0)
@@ -187,15 +187,15 @@
                                 </td>
                                 <td>
                                     <div class="btn-group" role="group">
-                                        <a href="{{ route('lecturer.notifications.show', $notification->id) }}" 
-                                           class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                                     <a href="{{ route('lecturer.notifications.show', $notification->id) }}" 
+                                                         class="btn btn-sm btn-secondary-clean" title="Xem chi tiết">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <form method="POST" action="{{ route('lecturer.notifications.destroy', $notification->id) }}" 
                                               style="display: inline;" onsubmit="return confirm('Chắc chắn xóa thông báo này?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <button type="submit" class="btn btn-sm btn-danger-clean" title="Xóa">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -217,7 +217,7 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-bell-slash text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-bell-slash text-muted icon-3rem"></i>
                 <h5 class="mt-3 text-muted">Không có thông báo nào</h5>
                 <p class="text-muted">Bạn chưa có thông báo nào trong hệ thống</p>
                 <a href="{{ route('lecturer.dashboard') }}" class="btn-primary-clean">
@@ -229,25 +229,30 @@
 </div>
 
 <script>
-// Checkbox selection handling
-document.getElementById('selectAll').addEventListener('change', function() {
-    const checkboxes = document.querySelectorAll('.notification-checkbox');
-    checkboxes.forEach(checkbox => {
-        checkbox.checked = this.checked;
+// Checkbox selection handling (guard for empty state)
+const selectAllEl = document.getElementById('selectAll');
+if (selectAllEl) {
+    selectAllEl.addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.notification-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateActionButtons();
     });
-    updateActionButtons();
-});
 
-document.querySelectorAll('.notification-checkbox').forEach(checkbox => {
-    checkbox.addEventListener('change', updateActionButtons);
-});
+    document.querySelectorAll('.notification-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateActionButtons);
+    });
+}
 
 function updateActionButtons() {
     const checkedBoxes = document.querySelectorAll('.notification-checkbox:checked');
     const hasSelection = checkedBoxes.length > 0;
     
-    document.getElementById('markReadBtn').disabled = !hasSelection;
-    document.getElementById('deleteBtn').disabled = !hasSelection;
+    const markReadBtn = document.getElementById('markReadBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+    if (markReadBtn) markReadBtn.disabled = !hasSelection;
+    if (deleteBtn) deleteBtn.disabled = !hasSelection;
 }
 
 // Mark all as read

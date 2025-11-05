@@ -5,23 +5,22 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #28a745;">
-        <i class="bi bi-bell-fill me-3"></i>THÔNG BÁO CỦA TÔI
+<div class="page-header">
+    <h1>
+        <i class="bi bi-bell-fill me-2 text-brand"></i>Thông báo của tôi
     </h1>
-    <p class="lead text-muted">Cập nhật thông tin mới nhất về sinh viên và hệ thống</p>
-</div>
+    <div class="breadcrumb-text">Cập nhật thông tin mới nhất về sinh viên và hệ thống</div>
+ </div>
 
 @if($notifications->count() > 0)
     <div class="row">
         @foreach($notifications as $notification)
             <div class="col-12 mb-3">
-                <div class="card border-0 shadow-sm">
+                <div class="card-clean">
                     <div class="card-body">
                         <div class="d-flex align-items-start">
                             <div class="me-3">
-                                <div class="bg-success rounded-circle d-flex align-items-center justify-content-center" 
-                                     style="width: 40px; height: 40px;">
+                                <div class="bg-success rounded-circle d-flex align-items-center justify-content-center avatar-40">
                                     <i class="bi bi-bell text-white"></i>
                                 </div>
                             </div>
@@ -42,10 +41,10 @@
     </div>
 @else
     <div class="text-center py-5">
-        <i class="bi bi-bell-slash text-muted" style="font-size: 4rem;"></i>
-        <h4 class="mt-3 text-muted">Chưa có thông báo nào</h4>
+        <i class="bi bi-bell-slash text-muted icon-4rem"></i>
+        <h5 class="mt-3 text-muted">Chưa có thông báo nào</h5>
         <p class="text-muted">Bạn sẽ nhận được thông báo về sinh viên và hệ thống ở đây.</p>
-        <a href="{{ route('lecturer.dashboard') }}" class="btn btn-success">
+        <a href="{{ route('lecturer.dashboard') }}" class="btn btn-primary-clean">
             <i class="bi bi-arrow-left me-1"></i>Quay lại Dashboard
         </a>
     </div>

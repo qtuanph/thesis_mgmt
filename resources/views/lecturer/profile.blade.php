@@ -7,12 +7,12 @@
 @section('dashboard-content')
 
 <!-- Page Title -->
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #28a745;">
-        <i class="bi bi-person-circle me-3"></i>THÔNG TIN CÁ NHÂN
+<div class="page-header">
+    <h1>
+        <i class="bi bi-person-circle me-2 text-brand"></i>Thông tin cá nhân
     </h1>
-    <p class="lead text-muted">Xem thông tin tài khoản và dự án giám sát</p>
-</div>
+    <div class="breadcrumb-text">Xem thông tin tài khoản và dự án giám sát</div>
+ </div>
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -24,13 +24,11 @@
 <div class="row">
     <!-- Main Profile Info -->
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-person-gear me-2"></i>Thông tin giảng viên
-                </h5>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-person-gear me-2"></i>Thông tin giảng viên</div>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body">
                 
                 <div class="row g-4">
                     <!-- Basic Information -->
@@ -70,9 +68,7 @@
                         <label class="form-label fw-semibold text-muted small">VAI TRÒ</label>
                         <div class="p-3 bg-light rounded-3 border">
                             <i class="bi bi-shield-check me-2 text-warning"></i>
-                            <span class="badge" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); font-size: 12px;">
-                                {{ ucfirst($profileData['role_name']) }}
-                            </span>
+                            <span class="badge-simple">{{ ucfirst($profileData['role_name']) }}</span>
                         </div>
                     </div>
 
@@ -88,10 +84,10 @@
                 <!-- Action Buttons -->
                 <div class="mt-4 pt-3 border-top">
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="{{ route('auth.change-password') }}" class="btn btn-outline-primary">
+                        <a href="{{ route('auth.change-password') }}" class="btn btn-primary-clean">
                             <i class="bi bi-key me-1"></i>Đổi mật khẩu
                         </a>
-                        <a href="{{ route('lecturer.dashboard') }}" class="btn btn-secondary">
+                        <a href="{{ route('lecturer.dashboard') }}" class="btn btn-secondary-clean">
                             <i class="bi bi-arrow-left me-1"></i>Quay lại Dashboard
                         </a>
                     </div>
@@ -107,11 +103,9 @@
 
     <div class="col-lg-4">
         <!-- Supervised Projects Summary -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-diagram-3 me-2"></i>Dự án giám sát
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Dự án giám sát</div>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
@@ -129,7 +123,7 @@
                 
                 @if($profileData['total_students'] > 0)
                     <div class="mt-3">
-                        <a href="{{ route('lecturer.students') }}" class="btn btn-outline-success btn-sm w-100">
+                        <a href="{{ route('lecturer.students') }}" class="btn btn-secondary-clean btn-sm w-100">
                             <i class="bi bi-eye me-1"></i>Xem danh sách sinh viên
                         </a>
                     </div>
@@ -138,11 +132,9 @@
         </div>
 
         <!-- Quick Stats -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-bar-chart me-2"></i>Thống kê nhanh
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-bar-chart me-2"></i>Thống kê nhanh</div>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
@@ -159,7 +151,7 @@
                 </div>
                 
                 <div class="mt-3">
-                    <a href="{{ route('lecturer.notifications.index') }}" class="btn btn-outline-info btn-sm w-100">
+                    <a href="{{ route('lecturer.notifications.index') }}" class="btn btn-secondary-clean btn-sm w-100">
                         <i class="bi bi-bell me-1"></i>Xem thông báo
                     </a>
                 </div>
@@ -167,11 +159,9 @@
         </div>
 
         <!-- Account Info -->
-        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); border-radius: 15px 15px 0 0;">
-                <h6 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin tài khoản
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin tài khoản</div>
             </div>
             <div class="card-body">
                 <div class="small text-muted">
