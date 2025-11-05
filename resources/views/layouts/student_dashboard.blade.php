@@ -215,6 +215,18 @@
         }
     }
 
+    /* Ultra-small devices (smaller than iPhone XR, <=414px) */
+    @media (max-width: 414px) {
+        .top-header { padding: 10px 12px; }
+        .dashboard-container { padding: 0 12px 12px; }
+        .user-info .text-end { display: none; }
+        .user-avatar { width: 32px; height: 32px; font-size: .9rem; }
+        .nav-link { padding: 10px 8px; gap: 10px; font-size: 12px; }
+        .nav-link span { max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .display-6, h5 { font-size: 1rem; }
+        .badge { font-size: .7rem; }
+    }
+
     /* Floating Action Button */
     .fab {
         position: fixed;

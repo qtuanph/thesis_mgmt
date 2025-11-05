@@ -1,4 +1,4 @@
-@extends('layouts.lecturer_dashboard')
+@extends('layouts.lecturer_layout')
 
 @section('page-title', 'Sinh viên được giám sát - Giảng viên')
 @section('nav-students', 'active')

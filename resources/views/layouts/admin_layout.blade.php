@@ -84,6 +84,16 @@
 </button>
 @endif
 
+<!-- Admin rotate device overlay (mobile portrait) -->
+<div class="rotate-overlay">
+    <div>
+        <div class="icon"><i class="bi bi-phone-landscape"></i></div>
+        <div class="title">Vui lòng xoay ngang thiết bị</div>
+        <div class="desc">Giao diện quản trị tối ưu cho màn hình ngang trên điện thoại.</div>
+    </div>
+    <div class="mt-3 text-muted fs-0875">Nếu vẫn thấy màn hình này, hãy tắt khóa xoay màn hình trên thiết bị.</div>
+ </div>
+
 <script>
     function toggleAdminSidebar() {
         const sidebar = document.getElementById('adminSidebar');
