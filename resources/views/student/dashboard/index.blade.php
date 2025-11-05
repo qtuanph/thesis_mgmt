@@ -71,6 +71,7 @@
         box-shadow: 0 5px 15px rgba(0,0,0,0.08);
         position: relative;
         transition: all 0.3s ease;
+        border-left: 4px solid transparent;
     }
 
     .timeline-content:hover {
@@ -106,6 +107,11 @@
     .timeline-icon.pending {
         background: #6c757d;
     }
+
+    /* Accent border by status */
+    .timeline-content.completed { border-left-color: #28a745; }
+    .timeline-content.current { border-left-color: #007bff; }
+    .timeline-content.pending { border-left-color: #6c757d; }
 
     @keyframes pulse {
         0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
@@ -328,10 +334,14 @@
             <div class="card-body p-0">
                 @foreach($availableBatches as $batch)
                     @php
-                        $isCurrentBatch = now()->between($batch->start_date, $batch->end_date);
-                        $isUpcoming = now()->lt($batch->start_date);
-                        $canRegister = $batch->milestones->where('name', 'Chọn đợt làm đồ án')->first() 
-                                      && now()->lte($batch->milestones->where('name', 'Chọn đợt làm đồ án')->first()->end_date);
+                        // DATE-only comparisons for batches
+                        $today = \Carbon\Carbon::today();
+                        $bStart = \Carbon\Carbon::parse($batch->start_date);
+                        $bEnd   = \Carbon\Carbon::parse($batch->end_date);
+                        $isCurrentBatch = $today->gte($bStart) && $today->lte($bEnd);
+                        $isUpcoming = $today->lt($bStart);
+                        $registerMilestone = $batch->milestones->where('name', 'Chọn đợt làm đồ án')->first();
+                        $canRegister = $registerMilestone && $today->lte(\Carbon\Carbon::parse($registerMilestone->end_date));
                     @endphp
                     
                     <div class="border-bottom p-4 {{ $isCurrentBatch ? 'bg-light' : '' }}">
@@ -409,7 +419,7 @@
 <div class="timeline-container">
     <div class="timeline">
         @php
-            $today = \Carbon\Carbon::now();
+            $today = \Carbon\Carbon::today();
             $timelineIcons = [
                 'Chọn đợt làm đồ án' => 'bi-calendar-check',
                 'Phân công Giảng viên hướng dẫn' => 'bi-person-plus',
@@ -425,19 +435,19 @@
                 $startDate = \Carbon\Carbon::parse($milestone->start_date);
                 $endDate = \Carbon\Carbon::parse($milestone->end_date);
                 
-                // Xác định trạng thái dựa trên ngày hiện tại
+                // Xác định trạng thái dựa trên ngày hiện tại (DATE-only)
                 if ($today->gt($endDate)) {
                     $status = 'completed';
                     $statusClass = 'status-completed';
-                    $statusText = 'Hoàn thành';
-                } elseif ($today->between($startDate, $endDate)) {
+                    $statusText = 'Đã xong';
+                } elseif ($today->gte($startDate) && $today->lte($endDate)) {
                     $status = 'current';
                     $statusClass = 'status-current';
-                    $statusText = 'Đang thực hiện';
+                    $statusText = 'Đang diễn ra';
                 } else {
                     $status = 'pending';
                     $statusClass = 'status-pending';
-                    $statusText = 'Chưa thực hiện';
+                    $statusText = 'Chưa bắt đầu';
                 }
                 
                 // Icon cho milestone với fallback
@@ -448,7 +458,7 @@
                 <div class="timeline-icon {{ $status }}">
                     <i class="{{ $icon }}"></i>
                 </div>
-                <div class="timeline-content">
+                <div class="timeline-content {{ $status }}">
                     <div class="timeline-date">
                         {{ $startDate->format('d/m') }} - {{ $endDate->format('d/m') }}
                     </div>
@@ -464,19 +474,20 @@
                             
                             @if($status === 'completed')
                                 <i class="bi bi-check-circle-fill text-success me-1"></i>
-                                Đã hoàn thành vào {{ $endDate->format('d/m/Y') }}
+                                Đã xong vào {{ $endDate->format('d/m/Y') }}
                             @elseif($status === 'current')
                                 @php
-                                    $daysLeft = floor($today->diffInDays($endDate, false));
+                                    $daysLeft = $today->diffInDays($endDate, false);
                                 @endphp
                                 <i class="bi bi-clock text-warning me-1"></i>
-                                Còn {{ $daysLeft }} ngày (đến {{ $endDate->format('d/m/Y') }})
+                                Còn {{ max(0, $daysLeft) }} ngày (đến {{ $endDate->format('d/m/Y') }})
                             @else
                                 @php
-                                    $daysToStart = floor($startDate->diffInDays($today, false));
+                                    // days until start should never be negative
+                                    $daysToStart = $today->diffInDays($startDate, false);
                                 @endphp
                                 <i class="bi bi-hourglass text-muted me-1"></i>
-                                Bắt đầu sau {{ $daysToStart }} ngày
+                                Bắt đầu sau {{ max(0, $daysToStart) }} ngày
                             @endif
                         </div>
                         

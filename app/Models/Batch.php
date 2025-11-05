@@ -62,7 +62,8 @@ class Batch extends Model
      */
     public function isCompleted()
     {
-        return now()->gt($this->end_date);
+        $today = \Carbon\Carbon::today();
+        return $today->gt(\Carbon\Carbon::parse($this->end_date)->endOfDay());
     }
 
     /**
@@ -70,7 +71,11 @@ class Batch extends Model
      */
     public function isCurrent()
     {
-        return now()->between($this->start_date, $this->end_date);
+        $today = \Carbon\Carbon::today();
+        return $today->between(
+            \Carbon\Carbon::parse($this->start_date)->startOfDay(),
+            \Carbon\Carbon::parse($this->end_date)->endOfDay()
+        );
     }
 
     /**
@@ -78,7 +83,8 @@ class Batch extends Model
      */
     public function isUpcoming()
     {
-        return now()->lt($this->start_date);
+        $today = \Carbon\Carbon::today();
+        return $today->lt(\Carbon\Carbon::parse($this->start_date)->startOfDay());
     }
 
     /**

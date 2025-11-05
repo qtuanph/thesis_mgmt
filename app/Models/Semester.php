@@ -38,8 +38,11 @@ class Semester extends Model
      */
     public function isCurrent(): bool
     {
-        $now = Carbon::now();
-        return $now->between($this->start_date, $this->end_date);
+        $today = Carbon::today();
+        return $today->between(
+            Carbon::parse($this->start_date)->startOfDay(),
+            Carbon::parse($this->end_date)->endOfDay()
+        );
     }
 
     /**
@@ -47,7 +50,7 @@ class Semester extends Model
      */
     public function isUpcoming(): bool
     {
-        return Carbon::now()->lt($this->start_date);
+        return Carbon::today()->lt(Carbon::parse($this->start_date)->startOfDay());
     }
 
     /**
@@ -55,7 +58,7 @@ class Semester extends Model
      */
     public function isPast(): bool
     {
-        return Carbon::now()->gt($this->end_date);
+        return Carbon::today()->gt(Carbon::parse($this->end_date)->endOfDay());
     }
 
     /**

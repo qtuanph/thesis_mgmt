@@ -167,7 +167,7 @@ CREATE TABLE notifications (
   user_id INT NOT NULL,
   title VARCHAR(255) NOT NULL,                 -- tiêu đề thông báo
   message TEXT NOT NULL,                       -- nội dung thông báo
-  type ENUM('info','warning','success','danger') DEFAULT 'info',
+  type ENUM('info', 'success', 'warning', 'error', 'danger', 'system') DEFAULT 'info',
   related_id INT,
   related_type VARCHAR(50),
   is_read BOOLEAN DEFAULT FALSE,

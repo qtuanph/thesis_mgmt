@@ -110,6 +110,7 @@ class SearchController extends Controller
         
         $fileName = "{$project->student_name}_{$project->title}.zip";
         
-        return Storage::disk('local')->download($project->file_path, $fileName);
+    $fullPath = Storage::disk('local')->path($project->file_path);
+    return response()->download($fullPath, $fileName);
     }
 }

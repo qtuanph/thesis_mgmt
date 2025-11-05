@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class PublicProject extends Model
 {
@@ -105,7 +106,7 @@ class PublicProject extends Model
      */
     public function getHasFilesAttribute()
     {
-        return !empty($this->file_path) && \Storage::disk('local')->exists($this->file_path);
+    return !empty($this->file_path) && Storage::disk('local')->exists($this->file_path);
     }
 
     /**
@@ -118,7 +119,7 @@ class PublicProject extends Model
         }
         
         try {
-            return \Storage::disk('local')->size($this->file_path);
+            return Storage::disk('local')->size($this->file_path);
         } catch (\Exception $e) {
             return 0;
         }

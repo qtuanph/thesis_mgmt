@@ -40,7 +40,7 @@
                         {{ $publicProject->project->letter_grade }}
                     </div>
                     <div class="mt-2">
-                        <strong>{{ number_format($publicProject->final_grade, 1) }}/10</strong>
+                        <strong>{{ number_format((float) ($publicProject->final_grade ?? 0), 1) }}/10</strong>
                     </div>
                 </div>
                 

@@ -27,6 +27,7 @@ class User extends Authenticatable
         'password',
         'phone',
         'department',
+        'active',
     ];
 
     /**
@@ -42,6 +43,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'password' => 'hashed',
+        'active' => 'boolean',
     ];
 
     /**

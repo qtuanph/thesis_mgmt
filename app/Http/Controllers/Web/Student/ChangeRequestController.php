@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\ChangeRequest;
 use App\Models\User;
 use App\Models\Notification;
+use App\Models\Milestone;
 
 class ChangeRequestController extends Controller
 {
@@ -37,6 +38,17 @@ class ChangeRequestController extends Controller
         if (!$user->projects) {
             return redirect()->route('student.dashboard')
                            ->withErrors(['error' => 'Bạn chưa có dự án nào để đổi giảng viên hướng dẫn.']);
+        }
+
+        // Chỉ cho phép đổi GVHD trong giai đoạn "Phân công Giảng viên hướng dẫn"
+        $assignmentWindow = Milestone::where('batch_id', $user->projects->batch_id)
+                                      ->where('name', 'Phân công Giảng viên hướng dẫn')
+                                      ->first();
+        if ($assignmentWindow && ! $assignmentWindow->isActive()) {
+            $start = \Carbon\Carbon::parse($assignmentWindow->start_date)->format('d/m/Y');
+            $end = \Carbon\Carbon::parse($assignmentWindow->end_date)->format('d/m/Y');
+            return redirect()->route('student.change-requests.index')
+                           ->withErrors(['error' => "Chỉ được đổi GVHD trong giai đoạn 'Phân công Giảng viên hướng dẫn' ({$start} - {$end})."]);
         }
         
         // Kiểm tra có yêu cầu đang chờ xử lý không
@@ -83,6 +95,16 @@ class ChangeRequestController extends Controller
         
         if (!$project) {
             return back()->withErrors(['error' => 'Bạn chưa có dự án nào.']);
+        }
+
+        // Gate theo milestone
+        $assignmentWindow = Milestone::where('batch_id', $project->batch_id)
+                                      ->where('name', 'Phân công Giảng viên hướng dẫn')
+                                      ->first();
+        if ($assignmentWindow && ! $assignmentWindow->isActive()) {
+            $start = \Carbon\Carbon::parse($assignmentWindow->start_date)->format('d/m/Y');
+            $end = \Carbon\Carbon::parse($assignmentWindow->end_date)->format('d/m/Y');
+            return back()->withErrors(['error' => "Chỉ được gửi yêu cầu trong giai đoạn 'Phân công Giảng viên hướng dẫn' ({$start} - {$end})."]);
         }
         
         // Kiểm tra yêu cầu pending

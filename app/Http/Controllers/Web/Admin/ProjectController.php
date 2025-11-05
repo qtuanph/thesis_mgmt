@@ -127,9 +127,9 @@ class ProjectController extends Controller
         $project = Project::findOrFail($id);
         
         // KIỂM TRA MILESTONE "Cập nhật điểm"
-        $gradingMilestone = Milestone::where('batch_id', $project->batch_id)
-                                    ->where('name', 'Cập nhật điểm')
-                                    ->first();
+    $gradingMilestone = Milestone::where('batch_id', $project->batch_id)
+                    ->whereIn('name', ['Cập nhật điểm', 'Cập nhật điểm từ hội đồng'])
+                    ->first();
         
         if ($gradingMilestone) {
             if ($gradingMilestone->notStarted()) {
@@ -580,13 +580,13 @@ class ProjectController extends Controller
                 $missingSubmissions = $project->missing_submissions;
                 $nextDeadline = $project->next_deadline;
 
-                if ($nextDeadline && now()->diffInDays($nextDeadline->end_date, false) <= $request->days_before_deadline) {
+                if ($nextDeadline && Carbon::today()->diffInDays($nextDeadline->end_date, false) <= $request->days_before_deadline) {
                     Notification::create([
                         'user_id' => $project->student_id,
                         'title' => '📢 NHẮC NHỞ: Sắp hết hạn nộp bài đồ án',
                         'message' => "Chú ý! Bạn chưa nộp: " . implode(', ', $missingSubmissions) . 
                                     ". Hạn nộp: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')} " .
-                                    "(còn " . now()->diffInDays($nextDeadline->end_date, false) . " ngày). " .
+                                    "(còn " . Carbon::today()->diffInDays($nextDeadline->end_date, false) . " ngày). " .
                                     "Hãy nộp bài ngay để không bị trễ hạn!",
                         'type' => 'warning', // ĐÚNG TYPE - không dùng 'danger'
                         'related_id' => $project->id,

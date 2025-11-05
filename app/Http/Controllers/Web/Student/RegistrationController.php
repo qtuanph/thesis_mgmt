@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Web\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+use App\Models\Milestone;
 
 class RegistrationController extends Controller
 {
@@ -76,8 +78,14 @@ class RegistrationController extends Controller
                                       ->where('name', 'Chọn đợt làm đồ án')
                                       ->first();
 
-        if ($registrationMilestone && $registrationMilestone->hasEnded()) {
-            return back()->withErrors(['error' => 'Thời gian đăng ký đợt này đã hết']);
+        // Chỉ cho phép đăng ký trong đúng cửa sổ thời gian
+        if ($registrationMilestone) {
+            if ($registrationMilestone->notStarted()) {
+                return back()->withErrors(['error' => 'Chưa đến thời gian đăng ký đợt này']);
+            }
+            if ($registrationMilestone->hasEnded()) {
+                return back()->withErrors(['error' => 'Thời gian đăng ký đợt này đã hết']);
+            }
         }
 
         try {
@@ -127,6 +135,18 @@ class RegistrationController extends Controller
 
         if ($user->projects) {
             return back()->withErrors(['error' => 'Bạn đã có dự án rồi']);
+        }
+
+        // Kiểm tra cửa sổ "Phân công Giảng viên hướng dẫn"
+        $batch = $studentBatch->batch;
+        $assignmentWindow = $batch->milestones()->where('name', 'Phân công Giảng viên hướng dẫn')->first();
+        if ($assignmentWindow) {
+            if ($assignmentWindow->notStarted()) {
+                return back()->withErrors(['error' => 'Chưa đến thời gian phân công giảng viên hướng dẫn']);
+            }
+            if ($assignmentWindow->hasEnded()) {
+                return back()->withErrors(['error' => 'Đã hết thời gian phân công giảng viên hướng dẫn']);
+            }
         }
 
         try {
@@ -204,6 +224,17 @@ class RegistrationController extends Controller
             $project->setRelation('supervisor2', $supervisor2);
         }
 
+        // Chỉ hiển thị/cho phép đăng ký đề tài trong giai đoạn "Nộp đề cương"
+        $proposal = Milestone::where('batch_id', $project->batch_id)
+                              ->where('name', 'Nộp đề cương')
+                              ->first();
+        if ($proposal && ! $proposal->isActive()) {
+            $start = \Carbon\Carbon::parse($proposal->start_date)->format('d/m/Y');
+            $end = \Carbon\Carbon::parse($proposal->end_date)->format('d/m/Y');
+            return redirect()->route('student.register.index')
+                             ->withErrors(['error' => "Chỉ được đăng ký/đổi đề tài trong giai đoạn 'Nộp đề cương' ({$start} - {$end})."]);
+        }
+
         return view('student.registration.topic', compact('user', 'project'));
     }
 
@@ -228,6 +259,16 @@ class RegistrationController extends Controller
         $project = \App\Models\Project::where('student_id', $user->id)
                                      ->where('status', 'draft')
                                      ->findOrFail($projectId);
+
+        // Bắt buộc trong giai đoạn "Nộp đề cương"
+        $proposal = Milestone::where('batch_id', $project->batch_id)
+                              ->where('name', 'Nộp đề cương')
+                              ->first();
+        if ($proposal && ! $proposal->isActive()) {
+            $start = \Carbon\Carbon::parse($proposal->start_date)->format('d/m/Y');
+            $end = \Carbon\Carbon::parse($proposal->end_date)->format('d/m/Y');
+            return back()->withErrors(['error' => "Chỉ được đăng ký đề tài trong giai đoạn 'Nộp đề cương' ({$start} - {$end})."]);
+        }
 
         try {
             $isPublic = $request->has('is_public') && $request->input('is_public');
@@ -262,9 +303,9 @@ class RegistrationController extends Controller
     {
         $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                            ->whereHas('semester', function($q) {
-                                               $q->where('end_date', '>=', now());
+                                               $q->where('end_date', '>=', Carbon::today());
                                            })
-                                           ->where('end_date', '>=', now())
+                                           ->where('end_date', '>=', Carbon::today())
                                            ->orderBy('start_date', 'asc')
                                            ->get();
 

@@ -31,21 +31,20 @@ class UserController extends Controller
         // Get available batches for registration
         $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                            ->whereHas('semester', function($q) {
-                                               $q->where('end_date', '>=', now());
+                                               $q->where('end_date', '>=', Carbon::today());
                                            })
-                                           ->where('end_date', '>=', now())
+                                           ->where('end_date', '>=', Carbon::today())
                                            ->orderBy('start_date', 'asc')
                                            ->take(3)
                                            ->get();
 
-        // Get upcoming milestones cho student đã có project
+        // Get ALL milestones for the student's batch (full journey timeline)
         $milestones = collect();
         if ($user->projects && $user->projects->batch) {
-            $milestones = $user->projects->batch->milestones()
-                                              ->where('end_date', '>=', now())
-                                              ->orderBy('start_date', 'asc')
-                                              ->take(3)
-                                              ->get();
+            $milestones = $user->projects->batch
+                ->milestones()
+                ->orderBy('start_date', 'asc')
+                ->get();
         }
 
         // FIX: Statistics với methods có sẵn trong Project model
@@ -56,7 +55,7 @@ class UserController extends Controller
             'unread_notifications' => $user->notifications->count(),
         ];
 
-        return view('student.dashboard.index', compact('user', 'stats', 'milestones', 'availableBatches'));
+    return view('student.dashboard.index', compact('user', 'stats', 'milestones', 'availableBatches'));
     }
 
     /**

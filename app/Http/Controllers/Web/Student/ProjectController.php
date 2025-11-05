@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Web\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Milestone;
+use Carbon\Carbon;
 
 class ProjectController extends Controller
 {
@@ -59,10 +61,19 @@ class ProjectController extends Controller
             return redirect()->route('student.register.index')
                            ->with('error', 'Bạn chưa có dự án để chỉnh sửa.');
         }
-        
-        if ($project->status !== 'draft') {
+
+        // Cho phép chỉnh sửa nếu còn trong giai đoạn "Nộp đề cương" (để SV có thể đổi tên/mô tả)
+        $proposalWindowActive = false;
+        if ($project->batch_id) {
+            $proposal = Milestone::where('batch_id', $project->batch_id)
+                                  ->where('name', 'Nộp đề cương')
+                                  ->first();
+            $proposalWindowActive = $proposal ? $proposal->isActive() : false;
+        }
+
+        if ($project->status !== 'draft' && ! $proposalWindowActive) {
             return redirect()->route('student.project')
-                           ->with('error', 'Không thể chỉnh sửa dự án đã được phê duyệt.');
+                           ->with('error', 'Không thể chỉnh sửa ngoài giai đoạn đăng ký/đề cương.');
         }
         
         return view('student.project.edit', compact('user', 'project'));
@@ -82,9 +93,23 @@ class ProjectController extends Controller
         $user = Auth::user();
         $project = $user->projects;
         
-        if (!$project || $project->status !== 'draft') {
+        if (!$project) {
             return redirect()->route('student.project')
                            ->with('error', 'Không thể cập nhật dự án này.');
+        }
+
+        // Chỉ cho phép cập nhật nếu còn ở draft hoặc đang trong giai đoạn "Nộp đề cương"
+        $proposalWindowActive = false;
+        if ($project->batch_id) {
+            $proposal = Milestone::where('batch_id', $project->batch_id)
+                                  ->where('name', 'Nộp đề cương')
+                                  ->first();
+            $proposalWindowActive = $proposal ? $proposal->isActive() : false;
+        }
+
+        if ($project->status !== 'draft' && ! $proposalWindowActive) {
+            return redirect()->route('student.project')
+                           ->with('error', 'Đã khóa chỉnh sửa sau giai đoạn "Nộp đề cương".');
         }
 
         try {
@@ -145,7 +170,7 @@ class ProjectController extends Controller
      */
     private function getNextDeadline($milestones)
     {
-        $today = now();
+        $today = Carbon::today();
         
         return $milestones->filter(function($milestone) use ($today) {
             return $today->lte($milestone->end_date);

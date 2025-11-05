@@ -17,6 +17,12 @@ class Kernel extends ConsoleKernel
                  ->dailyAt('06:00')
                  ->withoutOverlapping()
                  ->runInBackground();
+
+        // Milestone-based automation: supervisor assignment and account locks
+        $schedule->command('milestones:automation')
+                 ->dailyAt('06:10')
+                 ->withoutOverlapping()
+                 ->runInBackground();
     }
 
     /**

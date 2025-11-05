@@ -189,7 +189,7 @@ class Project extends Model
         
         return $this->batch->milestones()
             ->whereIn('name', $missingSubmissions)
-            ->where('end_date', '>=', now())
+            ->where('end_date', '>=', \Carbon\Carbon::today())
             ->orderBy('end_date', 'asc')
             ->first();
     }

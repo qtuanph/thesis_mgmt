@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Batch;
 use App\Models\Semester;
+use Carbon\Carbon;
 
 class BatchController extends Controller
 {
@@ -54,7 +55,7 @@ class BatchController extends Controller
      */
     public function create()
     {
-        $semesters = Semester::where('end_date', '>=', now())
+        $semesters = Semester::where('end_date', '>=', Carbon::today())
                             ->orderBy('start_date', 'asc')
                             ->get();
 
@@ -275,9 +276,9 @@ class BatchController extends Controller
     {
         $availableBatches = Batch::with(['semester', 'milestones'])
                                 ->whereHas('semester', function($q) {
-                                    $q->where('end_date', '>=', now());
+                                    $q->where('end_date', '>=', Carbon::today());
                                 })
-                                ->where('end_date', '>=', now())
+                                ->where('end_date', '>=', Carbon::today())
                                 ->orderBy('start_date', 'asc')
                                 ->get();
 

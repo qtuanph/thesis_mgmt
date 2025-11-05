@@ -28,6 +28,11 @@ class AuthController
             return back()->withErrors(['login' => 'Tài khoản không tồn tại']);
         }
 
+        // Từ chối đăng nhập nếu tài khoản bị khóa
+        if (isset($user->active) && $user->active === false) {
+            return back()->withErrors(['login' => 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.']);
+        }
+
         // Sử dụng Hash::check() thay vì password_verify()
         if (!Hash::check($request->password, $user->password)) {
             return back()->withErrors(['login' => 'Sai mật khẩu']);

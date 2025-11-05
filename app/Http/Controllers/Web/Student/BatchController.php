@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class BatchController extends Controller
 {
@@ -15,9 +16,9 @@ class BatchController extends Controller
     {
         $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                 ->whereHas('semester', function($q) {
-                                    $q->where('end_date', '>=', now());
+                                    $q->where('end_date', '>=', Carbon::today());
                                 })
-                                ->where('end_date', '>=', now())
+                                ->where('end_date', '>=', Carbon::today())
                                 ->orderBy('start_date', 'asc')
                                 ->get();
 
@@ -57,7 +58,7 @@ class BatchController extends Controller
         
         $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                 ->whereHas('semester', function($q) {
-                                    $q->where('end_date', '>=', now());
+                                    $q->where('end_date', '>=', Carbon::today());
                                 })
                                 ->orderBy('start_date', 'asc')
                                 ->get();

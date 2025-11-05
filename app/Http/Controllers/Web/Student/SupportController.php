@@ -9,6 +9,7 @@ use App\Models\SupportRequest;
 use App\Models\SupportMessage;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
+use App\Models\Notification;
 
 class SupportController extends Controller
 {
@@ -116,7 +117,7 @@ class SupportController extends Controller
                 // GỬI TRỰC TIẾP ĐẾN LECTURER ĐƯỢC CHỌN
                 $userName = $user->display_name ? $user->display_name : $user->username;
                 
-                \App\Models\Notification::create([
+                Notification::create([
                     'user_id' => $assignedTo,
                     'title' => 'Yêu cầu hỗ trợ mới từ sinh viên',
                     'message' => "Sinh viên {$userName} đã gửi yêu cầu hỗ trợ trực tiếp: {$request->title}",
@@ -127,14 +128,14 @@ class SupportController extends Controller
                 ]);
             } else {
                 // FIX: GỬI CHO TẤT CẢ ADMIN - AI CŨNG THẤY ĐƯỢC
-                $adminUsers = \App\Models\User::whereHas('roles', function($q) {
+                $adminUsers = User::whereHas('roles', function($q) {
                     $q->where('name', 'admin');
                 })->get();
 
                 $userName = $user->display_name ? $user->display_name : $user->username;
 
                 foreach ($adminUsers as $admin) {
-                    \App\Models\Notification::create([
+                    Notification::create([
                         'user_id' => $admin->id,
                         'title' => 'Yêu cầu hỗ trợ mới cần xử lý',
                         'message' => "Sinh viên {$userName} đã gửi yêu cầu hỗ trợ: {$request->title}. Bạn có thể xử lý trực tiếp hoặc phân công cho giảng viên.",
@@ -190,7 +191,7 @@ class SupportController extends Controller
             if ($supportRequest->assigned_to) {
                 $userName = $user->display_name ? $user->display_name : $user->username;
                 
-                \App\Models\Notification::create([
+                Notification::create([
                     'user_id' => $supportRequest->assigned_to,
                     'title' => 'Tin nhắn mới trong yêu cầu hỗ trợ',
                     'message' => "Sinh viên {$userName} đã gửi tin nhắn mới.",
@@ -253,7 +254,7 @@ class SupportController extends Controller
             ]);
 
             // KHÔNG GỬI MESSAGE - CHỈ TẠO NOTIFICATION
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $supportRequest->assigned_to ?: 1, // Thông báo cho người xử lý hoặc admin
                 'title' => 'Sinh viên đã đóng phiếu hỗ trợ',
                 'message' => "Sinh viên {$user->display_name} đã đóng phiếu hỗ trợ '{$supportRequest->title}' với mức độ hài lòng.",
