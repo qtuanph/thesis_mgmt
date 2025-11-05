@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Chi tiết yêu cầu đổi GVHD - Admin')
 @section('nav-change-requests', 'active')

@@ -1,0 +1,180 @@
+@extends('layouts.layout')
+
+@section('title', '@yield("page-title", "Dashboard - Quản trị viên")')
+
+@section('extra-styles')
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+@endsection
+
+@section('content')
+
+<!-- Admin Sidebar (Component) -->
+<x-admin-sidebar />
+
+<!-- Admin Main Content -->
+<div class="admin-main-content" id="adminMainContent">
+    <!-- Admin Top Header -->
+    <div class="admin-top-header">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h5 class="mb-0">Xin chào, 
+                    @if(isset($user))
+                        {{ $user->display_name ?? $user->username }}
+                    @else
+                        @yield('user-name', 'Quản trị viên')
+                    @endif
+                </h5>
+                <small class="text-muted">
+                    @if(isset($user))
+                        Quản trị viên - {{ $user->department ?? "Khoa Công nghệ thông tin" }}
+                    @else
+                        @yield('user-role', 'Quản trị viên - Khoa Công nghệ thông tin')
+                    @endif
+                </small>
+            </div>
+            <div class="admin-user-info">
+                <div class="text-end">
+                    <div class="fw-bold">
+                        @if(isset($user))
+                            {{ str($user->display_name ?? $user->username) }}
+                        @else
+                            @yield('user-name', 'ADMIN')
+                        @endif
+                    </div>
+                    <small class="text-muted">
+                        @if(isset($user))
+                            #{{ str_pad($user->id, 6, "0", STR_PAD_LEFT) }}
+                        @else
+                            @yield('user-id', 'ADM001')
+                        @endif
+                    </small>
+                </div>
+                <div class="admin-user-avatar">
+                    @if(isset($user))
+                        {{ strtoupper(substr($user->display_name ?? $user->username, 0, 1)) }}
+                    @else
+                        @yield('user-avatar', 'A')
+                    @endif
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-link text-decoration-none p-0" data-bs-toggle="dropdown">
+                        <i class="bi bi-chevron-down text-muted"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ route('admin.profile') }}">Thông tin cá nhân</a></li>
+                        <li><a class="dropdown-item" href="{{ route('auth.change-password') }}">Đổi mật khẩu</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ route('auth.logout') }}">Đăng xuất</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Content -->
+    <div class="admin-dashboard-container">
+        @yield('dashboard-content')
+    </div>
+</div>
+
+<!-- Admin Floating Action Button (optional) -->
+@if(!empty(trim($__env->yieldContent('show-fab'))))
+<button class="admin-fab" title="@yield('fab-title', 'Thao tác nhanh')">
+    <i class="@yield('fab-icon', 'bi bi-plus')"></i>
+</button>
+@endif
+
+<script>
+    function toggleAdminSidebar() {
+        const sidebar = document.getElementById('adminSidebar');
+        const mainContent = document.getElementById('adminMainContent');
+        const toggleIcon = document.getElementById('adminToggleIcon');
+        
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+        
+        // Change icon based on sidebar state
+        if (sidebar.classList.contains('collapsed')) {
+            toggleIcon.className = 'bi bi-chevron-right';
+        } else {
+            toggleIcon.className = 'bi bi-list';
+        }
+    }
+
+    // Auto-collapse sidebar on mobile
+    function handleAdminResize() {
+        const sidebar = document.getElementById('adminSidebar');
+        const mainContent = document.getElementById('adminMainContent');
+        const toggleIcon = document.getElementById('adminToggleIcon');
+        
+        if (window.innerWidth <= 768) {
+            sidebar.classList.add('collapsed');
+            mainContent.classList.add('expanded');
+            toggleIcon.className = 'bi bi-chevron-right';
+        } else {
+            sidebar.classList.remove('collapsed');
+            mainContent.classList.remove('expanded');
+            toggleIcon.className = 'bi bi-list';
+        }
+    }
+
+    window.addEventListener('resize', handleAdminResize);
+    handleAdminResize(); // Call on load
+
+    // Submenu toggle functionality
+    function toggleSubmenu(submenuId) {
+        const submenu = document.getElementById(submenuId);
+        const toggle = document.getElementById(submenuId.replace('Submenu', 'Toggle'));
+        
+        submenu.classList.toggle('show');
+        toggle.classList.toggle('rotated');
+        
+        // Close other submenus
+        const allSubmenus = document.querySelectorAll('.admin-nav-submenu');
+        const allToggles = document.querySelectorAll('.admin-nav-toggle');
+        
+        allSubmenus.forEach(menu => {
+            if (menu.id !== submenuId && menu.classList.contains('show')) {
+                menu.classList.remove('show');
+            }
+        });
+        
+        allToggles.forEach(toggleIcon => {
+            if (toggleIcon.id !== toggle.id && toggleIcon.classList.contains('rotated')) {
+                toggleIcon.classList.remove('rotated');
+            }
+        });
+    }
+
+    // Auto-open submenu if current page is in that section
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check if we're on time management pages
+        const currentPath = window.location.pathname;
+        
+        if (currentPath.includes('/semesters') || currentPath.includes('/batches') || currentPath.includes('/milestones')) {
+            toggleSubmenu('timeSubmenu');
+        }
+        
+        // Auto-collapse all submenus when sidebar is collapsed
+        const toggleBtn = document.getElementById('adminToggleBtn');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                const sidebar = document.getElementById('adminSidebar');
+                if (sidebar.classList.contains('collapsed')) {
+                    // Close all submenus when collapsing
+                    document.querySelectorAll('.admin-nav-submenu.show').forEach(submenu => {
+                        submenu.classList.remove('show');
+                    });
+                    document.querySelectorAll('.admin-nav-toggle.rotated').forEach(toggle => {
+                        toggle.classList.remove('rotated');
+                    });
+                }
+            });
+        }
+    });
+
+    // Additional admin scripts
+    @yield('dashboard-scripts')
+</script>
+
+@endsection

@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Báo cáo Điểm số')
 @section('nav-reports-grades', 'active')

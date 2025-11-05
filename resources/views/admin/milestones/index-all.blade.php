@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Quản lý Milestones - Admin')
 @section('nav-milestones', 'active')

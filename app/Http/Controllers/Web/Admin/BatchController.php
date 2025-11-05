@@ -103,7 +103,7 @@ class BatchController extends Controller
             return redirect()->route('admin.batches.index')
                             ->with('success', "Tạo đợt đồ án mới thành công. 
                                 Đợt vừa tạo: {$batch->name} ({$batch->code})
-                                Thời gian: " . \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') . " - " . \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') . "
+                                Thời gian: " . Carbon::parse($batch->start_date)->format('d/m/Y') . " - " . Carbon::parse($batch->end_date)->format('d/m/Y') . "
                                 Hệ thống đã tự động tạo 6 mốc thời gian chuẩn.");
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Lỗi tạo đợt: ' . $e->getMessage()]);
@@ -202,7 +202,7 @@ class BatchController extends Controller
             return redirect()->route('admin.batches.index')
                             ->with('success', "Cập nhật đợt đồ án thành công. 
                                 Đợt đã cập nhật: {$batch->name} ({$batch->code})
-                                Thời gian mới: " . \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') . " - " . \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y'));
+                                Thời gian mới: " . Carbon::parse($batch->start_date)->format('d/m/Y') . " - " . Carbon::parse($batch->end_date)->format('d/m/Y'));
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Lỗi cập nhật: ' . $e->getMessage()])->withInput();
         }
@@ -253,10 +253,10 @@ class BatchController extends Controller
                     'id' => $existingBatch->id,
                     'name' => $existingBatch->name,
                     'code' => $existingBatch->code,
-                    'start_date' => \Carbon\Carbon::parse($existingBatch->start_date)->format('Y-m-d'),
-                    'end_date' => \Carbon\Carbon::parse($existingBatch->end_date)->format('Y-m-d'),
-                    'start_date_formatted' => \Carbon\Carbon::parse($existingBatch->start_date)->format('d/m/Y'),
-                    'end_date_formatted' => \Carbon\Carbon::parse($existingBatch->end_date)->format('d/m/Y'),
+                    'start_date' => Carbon::parse($existingBatch->start_date)->format('Y-m-d'),
+                    'end_date' => Carbon::parse($existingBatch->end_date)->format('Y-m-d'),
+                    'start_date_formatted' => Carbon::parse($existingBatch->start_date)->format('d/m/Y'),
+                    'end_date_formatted' => Carbon::parse($existingBatch->end_date)->format('d/m/Y'),
                     'milestones_count' => $existingBatch->milestones->count()
                 ],
                 'message' => "Đợt {$batchNumber} đã tồn tại trong học kỳ này."

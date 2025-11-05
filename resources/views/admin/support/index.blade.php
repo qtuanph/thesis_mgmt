@@ -1,5 +1,5 @@
 {{-- filepath: d:\Dev\MyProject\GraduationProject\thesis_mgmt\resources\views\admin\support\index.blade.php --}}
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Quản lý Yêu cầu Hỗ trợ - Admin')
 @section('nav-support', 'active')

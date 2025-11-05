@@ -1,5 +1,5 @@
 {{-- filepath: d:\Dev\MyProject\GraduationProject\thesis_mgmt\resources\views\admin\profile.blade.php --}}
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Profile - Quản trị viên')
 @section('nav-profile', 'active')

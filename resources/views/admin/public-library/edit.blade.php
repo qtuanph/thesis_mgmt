@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Chỉnh sửa Dự án Công khai - Admin')
 @section('nav-public-library', 'active')

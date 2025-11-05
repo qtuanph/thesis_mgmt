@@ -29,6 +29,16 @@ class UserManagementController extends Controller
             });
         }
         
+        // Filter by active state
+        if ($request->filled('active')) {
+            $active = $request->active;
+            if ($active === '1' || $active === 1 || $active === true || $active === 'true') {
+                $query->where('active', true);
+            } elseif ($active === '0' || $active === 0 || $active === false || $active === 'false') {
+                $query->where('active', false);
+            }
+        }
+
         // Search by username, display_name, email
         if ($request->filled('search')) {
             $search = $request->search;
@@ -44,7 +54,7 @@ class UserManagementController extends Controller
         $users = $query->orderBy('created_at', 'desc')->paginate(15);
         
         // Fix pagination to preserve filters
-        $users->appends($request->only(['role', 'search']));
+    $users->appends($request->only(['role', 'search', 'active']));
         
         // Statistics
         $stats = [
@@ -52,12 +62,109 @@ class UserManagementController extends Controller
             'students' => User::whereHas('roles', function($q) { $q->where('name', 'student'); })->count(),
             'lecturers' => User::whereHas('roles', function($q) { $q->where('name', 'lecturer'); })->count(),
             'admins' => User::whereHas('roles', function($q) { $q->where('name', 'admin'); })->count(),
+            'active' => User::where('active', true)->count(),
+            'inactive' => User::where('active', false)->count(),
         ];
         
         // Available roles for filter
         $roles = Role::orderBy('name')->get();
         
         return view('admin.users.index', compact('users', 'stats', 'roles'));
+    }
+
+    /**
+     * Activate a user (set active=true)
+     */
+    public function activate($id)
+    {
+        $user = User::with('roles')->findOrFail($id);
+        
+        if ($user->active) {
+            return back()->with('info', 'Tài khoản đã ở trạng thái hoạt động.');
+        }
+        
+        $user->active = true;
+        $user->save();
+
+        return back()->with('success', "Đã mở khóa tài khoản {$user->username}.");
+    }
+
+    /**
+     * Deactivate a user (set active=false) with guards
+     */
+    public function deactivate($id)
+    {
+        $currentUserId = Auth::id();
+        $user = User::with('roles')->findOrFail($id);
+
+        // Prevent self-deactivation
+        if ($user->id === $currentUserId) {
+            return back()->withErrors(['error' => 'Không thể tự khóa tài khoản của chính mình.']);
+        }
+
+        // Prevent locking the last active admin
+        $isAdmin = $user->roles->contains(fn($r) => $r->name === 'admin');
+        if ($isAdmin) {
+            $activeAdmins = User::where('active', true)->whereHas('roles', function($q){ $q->where('name','admin'); })->count();
+            if ($activeAdmins <= 1) {
+                return back()->withErrors(['error' => 'Không thể khóa quản trị viên cuối cùng còn hoạt động.']);
+            }
+        }
+
+        $user->active = false;
+        $user->save();
+
+        return back()->with('success', "Đã khóa tài khoản {$user->username}.");
+    }
+
+    /**
+     * Bulk set active status for multiple users
+     */
+    public function bulkSetActive(Request $request)
+    {
+        $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'exists:users,id',
+            'active' => 'required|boolean',
+        ]);
+
+        $currentUserId = Auth::id();
+        $targetActive = (bool) $request->active;
+        $updated = 0;
+        $errors = [];
+
+        foreach ($request->user_ids as $uid) {
+            try {
+                $user = User::with('roles')->findOrFail($uid);
+
+                // Skip self
+                if ($user->id === $currentUserId) {
+                    $errors[] = "Bỏ qua {$user->username}: Không thể tự thay đổi trạng thái của mình.";
+                    continue;
+                }
+
+                // Guard last active admin on deactivation
+                if ($targetActive === false && $user->roles->contains(fn($r) => $r->name === 'admin')) {
+                    $activeAdmins = User::where('active', true)->whereHas('roles', function($q){ $q->where('name','admin'); })->count();
+                    if ($activeAdmins <= 1) {
+                        $errors[] = "Bỏ qua {$user->username}: Không thể khóa quản trị viên cuối cùng.";
+                        continue;
+                    }
+                }
+
+                $user->active = $targetActive;
+                $user->save();
+                $updated++;
+            } catch (\Throwable $e) {
+                $errors[] = "Lỗi với user ID {$uid}: ".$e->getMessage();
+            }
+        }
+
+        if (empty($errors)) {
+            return back()->with('success', "Đã cập nhật trạng thái cho {$updated} tài khoản.");
+        }
+        $msg = "Đã cập nhật {$updated} tài khoản. Lỗi: ".implode('; ', $errors);
+        return back()->with('warning', $msg);
     }
 
     /**

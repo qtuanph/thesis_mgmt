@@ -225,6 +225,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('bulk-delete', [UserManagementController::class, 'bulkDestroy'])->name('bulk-destroy');
         Route::post('{id}/reset-password', [UserManagementController::class, 'resetPassword'])->name('reset-password');
         Route::post('{id}/update-role', [UserManagementController::class, 'updateRole'])->name('update-role');
+        // Active toggles
+        Route::post('{id}/activate', [UserManagementController::class, 'activate'])->name('activate');
+        Route::post('{id}/deactivate', [UserManagementController::class, 'deactivate'])->name('deactivate');
+        Route::post('bulk-set-active', [UserManagementController::class, 'bulkSetActive'])->name('bulk-set-active');
     });
 
     Route::resource('semesters', SemesterController::class);

@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Chỉnh sửa người dùng - Admin')
 @section('nav-users-list', 'active')
@@ -6,102 +6,41 @@
 @section('dashboard-content')
 
 <style>
-    .edit-user-card {
-        border-radius: 20px;
-        border: none;
-        box-shadow: 0 10px 30px rgba(220, 53, 69, 0.1);
-    }
+    /* Clean admin style (align with users.show) */
+    .page-header {background:#fef2f2;padding:1.5rem;border-radius:8px;margin-bottom:1.5rem;border:2px solid #fecaca;border-left:4px solid #dc2626}
+    .page-header h1{color:#1e293b;font-weight:600;margin:0;font-size:1.25rem}
+    .breadcrumb-text{color:#64748b;font-size:.875rem;margin-top:.25rem}
 
-    .edit-user-header {
-        background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%);
-        border-radius: 20px 20px 0 0;
-        padding: 2rem;
-        color: white;
-        position: relative;
-        overflow: hidden;
-    }
+    .card-clean{border:2px solid #fecaca;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(220,38,38,.08)}
+    .card-header-clean{background:#fef2f2;border-bottom:2px solid #fecaca;padding:1rem 1.25rem}
+    .section-title{color:#991b1b;font-weight:600;font-size:.95rem;margin:0}
+    .badge-simple{background:#fef2f2;color:#991b1b;padding:.375rem .75rem;border-radius:6px;font-weight:500;font-size:.75rem;border:2px solid #fecaca}
 
-    .edit-user-header::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -20px;
-        width: 100px;
-        height: 200%;
-        background: rgba(255, 255, 255, 0.1);
-        transform: rotate(15deg);
-    }
+    .btn-primary-clean{background:#dc2626;border:none;color:#fff;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
+    .btn-primary-clean:hover{background:#b91c1c;color:#fff}
+    .btn-secondary-clean{background:#fff;border:2px solid #fecaca;color:#dc2626;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
+    .btn-secondary-clean:hover{background:#fef2f2;border-color:#fca5a5;color:#dc2626}
+    .btn-danger-clean{background:#fff;border:2px solid #fecaca;color:#dc2626;padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500}
+    .btn-danger-clean:hover{background:#fef2f2;border-color:#fca5a5}
 
-    .form-floating > label {
-        color: #6c757d;
-        font-weight: 600;
-    }
+    .form-control,.form-select{border:2px solid #fecaca;border-radius:6px;font-size:.875rem}
+    .form-control:focus,.form-select:focus{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+    .form-label{font-size:.875rem;color:#475569;font-weight:500;margin-bottom:.5rem}
 
-    .form-floating > .form-control:focus ~ label {
-        color: #ffc107;
-    }
-
-    .form-floating > .form-control:focus {
-        border-color: #ffc107;
-        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
-    }
-
-    .btn-update-user {
-        background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%);
-        border: none;
-        padding: 12px 30px;
-        font-weight: 600;
-        border-radius: 12px;
-        transition: all 0.3s ease;
-        color: #212529;
-    }
-
-    .btn-update-user:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(255, 193, 7, 0.3);
-        background: linear-gradient(135deg, #ff8f00 0%, #e65100 100%);
-        color: white;
-    }
-
-    .role-card {
-        border: 2px solid #e9ecef;
-        border-radius: 12px;
-        padding: 1rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-align: center;
-    }
-
-    .role-card:hover {
-        border-color: #ffc107;
-        background: rgba(255, 193, 7, 0.05);
-    }
-
-    .role-card.selected {
-        border-color: #ffc107;
-        background: rgba(255, 193, 7, 0.1);
-    }
-
-    .role-card input[type="radio"] {
-        display: none;
-    }
-
-    .role-icon {
-        font-size: 2rem;
-        margin-bottom: 0.5rem;
-        display: block;
-    }
+    .role-card{border:2px solid #fecaca;border-radius:8px;padding:1rem;cursor:pointer;transition:all .2s ease;text-align:center;background:#fff}
+    .role-card:hover{border-color:#dc2626;background:#fff5f5}
+    .role-card.selected{border-color:#dc2626;background:#ffe9e9}
+    .role-card input[type="radio"]{display:none}
+    .role-icon{font-size:2rem;margin-bottom:.5rem;display:block}
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="display-6 fw-bold" style="color: #dc3545;">
-            <i class="bi bi-pencil-square me-3"></i>CHỈNH SỬA NGƯỜI DÙNG
-        </h1>
-        <p class="lead text-muted">Cập nhật thông tin tài khoản trong hệ thống</p>
-    </div>
-    <div>
-        <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1>Chỉnh sửa người dùng</h1>
+            <div class="breadcrumb-text">Quản trị / Người dùng / Sửa: {{ $user->username }}</div>
+        </div>
+        <a href="{{ route('admin.users.index') }}" class="btn btn-secondary-clean">
             <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
         </a>
     </div>
@@ -122,13 +61,9 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="card edit-user-card">
-            <div class="edit-user-header">
-                <h3 class="mb-0">
-                    <i class="bi bi-person-gear me-2"></i>
-                    Cập nhật thông tin: {{ $user->username }}
-                </h3>
-                <p class="mb-0 mt-2 opacity-75">Chỉnh sửa thông tin tài khoản đã tồn tại</p>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-person-gear me-2"></i>Cập nhật thông tin: {{ $user->username }}</div>
             </div>
             <div class="card-body p-4">
                 <form method="POST" action="{{ route('admin.users.update', $user->id) }}" id="editUserForm">
@@ -247,20 +182,20 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center pt-3" style="border-top:2px solid #fecaca;">
                         <div class="d-flex gap-2">
-                            <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-outline-info">
+                            <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-secondary-clean">
                                 <i class="bi bi-eye me-2"></i>Xem chi tiết
                             </a>
-                            <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
+                            <a href="{{ route('admin.users.index') }}" class="btn btn-secondary-clean">
                                 <i class="bi bi-arrow-left me-2"></i>Hủy thay đổi
                             </a>
                         </div>
                         <div class="d-flex gap-2">
-                            <button type="reset" class="btn btn-outline-warning">
+                            <button type="reset" class="btn btn-danger-clean">
                                 <i class="bi bi-arrow-clockwise me-2"></i>Khôi phục
                             </button>
-                            <button type="submit" class="btn btn-update-user">
+                            <button type="submit" class="btn btn-primary-clean">
                                 <i class="bi bi-check-lg me-2"></i>Cập nhật người dùng
                             </button>
                         </div>
@@ -272,13 +207,11 @@
     
     <div class="col-lg-4">
         <!-- Current User Info -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-info text-white">
-                <h6 class="card-title mb-0">
-                    <i class="bi bi-person-circle me-2"></i>Thông tin hiện tại
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-person-circle me-2"></i>Thông tin hiện tại</div>
             </div>
-            <div class="card-body">
+            <div class="card-body p-3">
                 <div class="mb-2">
                     <strong>ID:</strong> #{{ str_pad($user->id, 6, '0', STR_PAD_LEFT) }}
                 </div>
@@ -291,9 +224,9 @@
                 <div class="mb-2">
                     <strong>Vai trò:</strong> 
                     @if($user->roles->count() > 0)
-                        <span class="badge bg-primary">{{ ucfirst($user->roles->first()->name) }}</span>
+                        <span class="badge-simple">{{ ucfirst($user->roles->first()->name) }}</span>
                     @else
-                        <span class="badge bg-secondary">Chưa có</span>
+                        <span class="badge-simple">Chưa có</span>
                     @endif
                 </div>
                 <div class="mb-2">
@@ -306,13 +239,11 @@
         </div>
 
         <!-- Edit Guidelines -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-warning text-dark">
-                <h6 class="card-title mb-0">
-                    <i class="bi bi-lightbulb me-2"></i>Hướng dẫn chỉnh sửa
-                </h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-lightbulb me-2"></i>Hướng dẫn chỉnh sửa</div>
             </div>
-            <div class="card-body">
+            <div class="card-body p-3">
                 <h6 class="text-warning">✏️ Thay đổi được:</h6>
                 <ul class="small">
                     <li>Tên đăng nhập (phải duy nhất)</li>

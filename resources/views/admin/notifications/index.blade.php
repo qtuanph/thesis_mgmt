@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Quản lý Thông báo - Admin')
 @section('nav-notifications', 'active')

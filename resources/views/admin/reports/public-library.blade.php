@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Báo cáo Thư viện Công khai')
 @section('nav-reports-public', 'active')

@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Tạo Học kỳ mới - Admin')
 @section('nav-semesters', 'active')

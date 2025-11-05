@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Danh sách Dự án - Admin')
 @section('nav-projects', 'active')

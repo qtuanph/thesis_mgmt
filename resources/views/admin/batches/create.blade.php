@@ -1,4 +1,4 @@
-@extends('layouts.admin_dashboard')
+@extends('layouts.admin_layout')
 
 @section('page-title', 'Tạo đợt đồ án mới - Admin')
 @section('nav-batches', 'active')

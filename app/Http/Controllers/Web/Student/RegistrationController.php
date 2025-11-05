@@ -229,8 +229,8 @@ class RegistrationController extends Controller
                               ->where('name', 'Nộp đề cương')
                               ->first();
         if ($proposal && ! $proposal->isActive()) {
-            $start = \Carbon\Carbon::parse($proposal->start_date)->format('d/m/Y');
-            $end = \Carbon\Carbon::parse($proposal->end_date)->format('d/m/Y');
+            $start = Carbon::parse($proposal->start_date)->format('d/m/Y');
+            $end = Carbon::parse($proposal->end_date)->format('d/m/Y');
             return redirect()->route('student.register.index')
                              ->withErrors(['error' => "Chỉ được đăng ký/đổi đề tài trong giai đoạn 'Nộp đề cương' ({$start} - {$end})."]);
         }
@@ -265,8 +265,8 @@ class RegistrationController extends Controller
                               ->where('name', 'Nộp đề cương')
                               ->first();
         if ($proposal && ! $proposal->isActive()) {
-            $start = \Carbon\Carbon::parse($proposal->start_date)->format('d/m/Y');
-            $end = \Carbon\Carbon::parse($proposal->end_date)->format('d/m/Y');
+            $start = Carbon::parse($proposal->start_date)->format('d/m/Y');
+            $end = Carbon::parse($proposal->end_date)->format('d/m/Y');
             return back()->withErrors(['error' => "Chỉ được đăng ký đề tài trong giai đoạn 'Nộp đề cương' ({$start} - {$end})."]);
         }
 
