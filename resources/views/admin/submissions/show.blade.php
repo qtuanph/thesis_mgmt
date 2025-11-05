@@ -72,7 +72,7 @@
             </div>
         </div>
 
-        <!-- File Download & Preview - SỬA LẠI HOÀN TOÀN -->
+        <!-- File Download -->
         <div class="card-clean mb-4">
             <div class="card-header-clean">
                 <div class="section-title"><i class="bi bi-file-arrow-down me-2"></i>File đã nộp</div>
@@ -130,45 +130,12 @@
                             </p>
                             
                             <div class="d-flex gap-2 justify-content-center mb-3">
-                                <!-- VIEW INLINE BUTTON (prefer) -->
-                                <a href="{{ route('admin.submissions.view', $submission->id) }}" 
-                                   target="_blank" class="btn btn-primary-clean">
-                                    <i class="bi bi-eye me-1"></i>Xem trực tiếp
-                                </a>
-                                <!-- DOWNLOAD BUTTON -->
+                                <!-- DOWNLOAD ONLY -->
                                 <a href="{{ route('admin.submissions.download', $submission->id) }}" 
                                    class="btn btn-secondary-clean">
                                     <i class="bi bi-download me-1"></i>Tải xuống
                                 </a>
-                                
-                                <!-- PREVIEW BUTTON CHỈ CHO PDF -->
-                                @if($extension === 'pdf')
-                                    <button type="button" class="btn btn-secondary-clean" 
-                                            onclick="togglePreview()">
-                                        <i class="bi bi-eye me-1"></i><span id="previewBtnText">Xem trước</span>
-                                    </button>
-                                @endif
-                                
-                                <!-- Nút mở tab mới cho DOCX -->
-                                @if(in_array($extension, ['doc', 'docx']))
-                                                <a href="{{ route('admin.submissions.download', $submission->id) }}" 
-                                                    target="_blank" class="btn btn-secondary-clean">
-                                        <i class="bi bi-box-arrow-up-right me-1"></i>Mở file
-                                    </a>
-                                @endif
                             </div>
-                            
-                            <!-- PDF PREVIEW CONTAINER -->
-                                @if($extension === 'pdf')
-                                <div id="pdfPreviewContainer" class="mt-3 d-none">
-                                    <div class="border rounded p-2">
-                                            <embed src="{{ route('admin.submissions.view', $submission->id) }}" 
-                                               type="application/pdf" 
-                                               width="100%" 
-                                               height="600px">
-                                    </div>
-                                </div>
-                            @endif
                         </div>
                     @else
                         <div class="text-center text-muted py-4">
@@ -313,10 +280,6 @@
             <div class="card-body">
                 <div class="d-grid gap-2">
                     @if($submission->file_path && \Storage::exists($submission->file_path))
-                        <a href="{{ route('admin.submissions.view', $submission->id) }}" target="_blank"
-                           class="btn btn-primary-clean btn-sm">
-                            <i class="bi bi-eye me-1"></i>Xem trực tiếp
-                        </a>
                         <a href="{{ route('admin.submissions.download', $submission->id) }}" 
                            class="btn btn-secondary-clean btn-sm">
                             <i class="bi bi-download me-1"></i>Tải file
@@ -338,111 +301,6 @@
     </div>
 </div>
 
-<!-- File Preview Modal -->
-<div class="modal fade" id="filePreviewModal" tabindex="-1">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <i class="bi bi-eye me-2"></i>Xem trước file
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-0">
-                <div id="filePreviewContainer" class="min-h-600">
-                    <!-- File content sẽ được load ở đây -->
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                <a href="#" id="downloadFromPreview" class="btn btn-success">
-                    <i class="bi bi-download me-1"></i>Tải xuống
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-// Toggle PDF preview inline
-function togglePreview() {
-    const container = document.getElementById('pdfPreviewContainer');
-    const btnText = document.getElementById('previewBtnText');
-    const isHidden = container.classList.contains('d-none');
-    if (isHidden) {
-        container.classList.remove('d-none');
-        btnText.textContent = 'Ẩn xem trước';
-    } else {
-        container.classList.add('d-none');
-        btnText.textContent = 'Xem trước';
-    }
-}
-
-// Modal preview (for old code compatibility)
-function previewFile(downloadUrl, fileType) {
-    const modal = new bootstrap.Modal(document.getElementById('filePreviewModal'));
-    const container = document.getElementById('filePreviewContainer');
-    const downloadBtn = document.getElementById('downloadFromPreview');
-    
-    // Set download URL
-    downloadBtn.href = downloadUrl;
-    
-    // Clear previous content
-    container.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-3">Đang tải file...</p></div>';
-    
-    // Show modal
-    modal.show();
-    
-    if (fileType === 'pdf') {
-        // PDF preview
-        container.innerHTML = `
-        <iframe src="${downloadUrl}" 
-            width="100%" 
-            height="600px" 
-            class="border-0">
-                <p>Trình duyệt không hỗ trợ hiển thị PDF. 
-                   <a href="${downloadUrl}" target="_blank">Mở trong tab mới</a>
-                </p>
-            </iframe>
-        `;
-    } else if (fileType === 'doc' || fileType === 'docx') {
-        // Word document preview using Office Online Viewer
-        const officeViewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(window.location.origin + downloadUrl)}`;
-        
-        container.innerHTML = `
-        <iframe src="${officeViewerUrl}" 
-            width="100%" 
-            height="600px" 
-            class="border-0">
-                <div class="text-center py-5">
-                    <i class="bi bi-exclamation-triangle text-warning fs-1"></i>
-                    <h6 class="mt-3">Không thể xem trước file Word</h6>
-                    <p class="text-muted">Vui lòng tải xuống để xem nội dung</p>
-                    <a href="${downloadUrl}" class="btn btn-primary">
-                        <i class="bi bi-download me-1"></i>Tải xuống ngay
-                    </a>
-                </div>
-            </iframe>
-        `;
-        
-        // Fallback if Office viewer fails
-        setTimeout(() => {
-            const iframe = container.querySelector('iframe');
-            iframe.onerror = () => {
-                container.innerHTML = `
-                    <div class="text-center py-5">
-                        <i class="bi bi-file-earmark-word text-primary icon-4rem"></i>
-                        <h6 class="mt-3">Xem trước file Word</h6>
-                        <p class="text-muted">Để xem đầy đủ nội dung, vui lòng tải xuống file</p>
-                        <a href="${downloadUrl}" class="btn btn-primary">
-                            <i class="bi bi-download me-1"></i>Tải xuống ngay
-                        </a>
-                    </div>
-                `;
-            };
-        }, 3000);
-    }
-}
-</script>
+<!-- Preview and inline view removed: download only -->
 
 @endsection

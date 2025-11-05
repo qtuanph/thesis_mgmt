@@ -53,7 +53,7 @@
                         <h3 class="mb-1 fw-semibold">
                             {{ $user->display_name ?? $user->username }}
                         </h3>
-                        <p class="text-muted mb-2 fs-0875">@{{ $user->username }}</p>
+                        <p class="text-muted mb-2 fs-0875">&#64;{{ $user->username }}</p>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach($user->roles as $role)
                                 <span class="badge-simple">{{ ucfirst($role->name) }}</span>

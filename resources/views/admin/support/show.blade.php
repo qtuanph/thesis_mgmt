@@ -52,9 +52,9 @@
             <div class="card-header-clean">
                 <div class="section-title">Cuộc trò chuyện ({{ $messages->count() }} tin nhắn)</div>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body">
                 @if($messages->count() > 0)
-                    <div class="p-3 bg-light max-h-420 overflow-auto rounded-bottom">
+                    <div class="p-2 bg-light max-h-420 overflow-auto rounded">
                         @foreach($messages as $message)
                             @php
                                 $isAdminMessage = ($message->sender_type === 'admin');
@@ -66,7 +66,7 @@
                                 <div class="rounded-circle d-flex align-items-center justify-content-center text-white icon-2rem {{ $isAdminMessage ? 'bg-danger' : 'bg-primary' }}">
                                     {{ $senderInitial }}
                                 </div>
-                                <div class="p-2 rounded {{ $isAdminMessage ? 'bg-danger bg-opacity-10 border border-danger' : 'bg-primary bg-opacity-10 border border-primary' }} w-75">
+                                <div class="p-3 rounded-3 {{ $isAdminMessage ? 'bg-danger bg-opacity-10 border border-danger' : 'bg-primary bg-opacity-10 border border-primary' }} w-75">
                                     <div class="mb-1">{{ $message->message }}</div>
                                     <div class="small text-muted">
                                         {{ $senderName }} • {{ $message->created_at->format('d/m/Y H:i') }}
@@ -106,36 +106,38 @@
                     </div>
                 @else
                     <!-- FORM REPLY - CHỈ HIỂN THỊ KHI CHƯA RESOLVED -->
-                    <div class="card-clean mt-0 border-0">
-                        <form action="{{ route('admin.support.add-message', $supportRequest->id) }}" method="POST">
-                            @csrf
-                            <div class="mb-3">
-                                <textarea name="message" class="form-control" rows="3" 
-                                          placeholder="Nhập phản hồi..." required></textarea>
-                            </div>
-                            
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="is_internal" id="is_internal">
-                                    <label class="form-check-label" for="is_internal">
-                                        Tin nhắn nội bộ (chỉ admin thấy)
-                                    </label>
+                    <div class="card-clean mt-3 border-0">
+                        <div class="card-body pt-0">
+                            <form action="{{ route('admin.support.add-message', $supportRequest->id) }}" method="POST">
+                                @csrf
+                                <div class="mb-3">
+                                    <textarea name="message" class="form-control" rows="3" 
+                                              placeholder="Nhập phản hồi..." required></textarea>
                                 </div>
                                 
-                                <div class="d-flex gap-2">
-                                    <!-- NÚT GỬI PHẢN HỒI THƯỜNG -->
-                                    <button type="submit" class="btn btn-primary-clean">
-                                        <i class="bi bi-reply me-1"></i>Gửi phản hồi
-                                    </button>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="is_internal" id="is_internal">
+                                        <label class="form-check-label" for="is_internal">
+                                            Tin nhắn nội bộ (chỉ admin thấy)
+                                        </label>
+                                    </div>
                                     
-                                    <!-- NÚT GIẢI QUYẾT XONG -->
-                                    <button type="submit" name="resolve" value="1" class="btn btn-secondary-clean"
-                                            onclick="return confirm('Bạn có chắc muốn đánh dấu yêu cầu này đã được giải quyết? Không thể thay đổi sau khi hoàn tất.')">
-                                        <i class="bi bi-check-circle me-1"></i>Giải quyết xong
-                                    </button>
+                                    <div class="d-flex gap-2">
+                                        <!-- NÚT GỬI PHẢN HỒI THƯỜNG -->
+                                        <button type="submit" class="btn btn-primary-clean">
+                                            <i class="bi bi-reply me-1"></i>Gửi phản hồi
+                                        </button>
+                                        
+                                        <!-- NÚT GIẢI QUYẾT XONG -->
+                                        <button type="submit" name="resolve" value="1" class="btn btn-secondary-clean"
+                                                onclick="return confirm('Bạn có chắc muốn đánh dấu yêu cầu này đã được giải quyết? Không thể thay đổi sau khi hoàn tất.')">
+                                            <i class="bi bi-check-circle me-1"></i>Giải quyết xong
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        </form>
+                            </form>
+                        </div>
                     </div>
                 @endif
             </div>

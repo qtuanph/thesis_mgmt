@@ -1,6 +1,6 @@
 @extends('layouts.layout')
 
-@section('title', '@yield("page-title", "Dashboard - Sinh viên")')
+@section('title', View::yieldContent('page-title', 'Dashboard - Sinh viên'))
 
 @section('content')
 
