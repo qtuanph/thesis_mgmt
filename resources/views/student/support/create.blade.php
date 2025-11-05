@@ -1,4 +1,4 @@
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Tạo yêu cầu hỗ trợ - Sinh viên')
 @section('nav-support', 'active')

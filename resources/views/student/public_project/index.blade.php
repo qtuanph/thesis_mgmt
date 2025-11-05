@@ -1,4 +1,4 @@
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Chi tiết đề tài')
 @section('nav-topics', 'active')
@@ -101,7 +101,11 @@
                 {{ $publicProject->project->letter_grade }}
             </div>
             <div class="mt-2">
-                <strong>{{ number_format($publicProject->final_grade, 1) }}/10</strong>
+                @if(!is_null($publicProject->final_grade))
+                    <strong>{{ number_format((float)$publicProject->final_grade, 1) }}/10</strong>
+                @else
+                    <strong>—</strong>
+                @endif
             </div>
         </div>
     </div>

@@ -1,5 +1,5 @@
 {{-- filepath: d:\Dev\MyProject\GraduationProject\thesis_mgmt\resources\views\student\dashboard.blade.php --}}
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Dashboard - Trang chủ')
 @section('nav-dashboard', 'active')
@@ -572,7 +572,9 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // FAB click handler với real data
-document.querySelector('.fab').addEventListener('click', function() {
+const fabEl = document.querySelector('.app-fab');
+if (fabEl) {
+document.querySelector('.app-fab').addEventListener('click', function() {
     const notificationCount = {{ $stats['unread_notifications'] }};
     if (notificationCount > 0) {
         window.location.href = '{{ route("student.notifications.index") }}';
@@ -580,6 +582,7 @@ document.querySelector('.fab').addEventListener('click', function() {
         alert('Bạn không có thông báo mới!');
     }
 });
+}
 
 // Auto scroll to current milestone
 document.addEventListener('DOMContentLoaded', function() {

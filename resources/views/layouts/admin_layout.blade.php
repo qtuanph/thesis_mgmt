@@ -6,7 +6,6 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}">
 @endsection
 
-@section('body-class', 'theme-admin')
 
 @section('content')
 

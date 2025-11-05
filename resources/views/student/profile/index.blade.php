@@ -1,5 +1,5 @@
 {{-- filepath: d:\Dev\MyProject\GraduationProject\thesis_mgmt\resources\views\student\profile.blade.php --}}
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Profile - Sinh viên')
 @section('nav-profile', 'active')

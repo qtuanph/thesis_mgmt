@@ -1,4 +1,4 @@
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Nộp bài mới - Sinh viên')
 @section('nav-submissions', 'active')

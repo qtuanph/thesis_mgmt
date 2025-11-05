@@ -1,28 +1,17 @@
 :root{
-  --brand:#dc2626;--brand-hover:#b91c1c;--text:#1e293b;--muted:#64748b;
+  --brand:#0047b3;--brand-hover:#003087;--text:#1e293b;--muted:#64748b;
   --surface:#ffffff;--surface-subtle:#f8fafc;--border:#e9ecef;--divider:#edf2f7;
   --radius:8px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;
   --shadow-sm:0 1px 3px rgba(0,0,0,0.05);
   --sidebar-width:280px;--sidebar-collapsed-width:70px;
-  /* Role-neutral defaults (overridden by theme classes) */
-  --role-primary:#dc3545; /* default admin red */
-  --role-gradient-start:#dc3545;
-  --role-gradient-end:#b02a37;
+  /* Root student palette applied globally */
+  --role-primary:#0047b3;
+  --role-gradient-start:#0047b3;
+  --role-gradient-end:#003087;
+  --role-light:#cce0ff;
 }
 
-/* Role themes: apply on body or a root wrapper */
-.theme-admin{
-  --brand:#dc2626;--brand-hover:#b91c1c;
-  --role-primary:#dc3545;--role-gradient-start:#dc3545;--role-gradient-end:#b02a37;
-}
-.theme-lecturer{
-  --brand:#28a745;--brand-hover:#218838;
-  --role-primary:#28a745;--role-gradient-start:#28a745;--role-gradient-end:#218838;
-}
-.theme-student{
-  --brand:#0d6efd;--brand-hover:#0b5ed7;
-  --role-primary:#0d6efd;--role-gradient-start:#0d6efd;--role-gradient-end:#0056b3;
-}
+/* Theme classes removed: project now uses a single global student palette via :root */
 /* Page header */
 .page-header{background:var(--surface);padding:var(--space-4);border-radius:var(--radius);margin-bottom:var(--space-4);border:1px solid var(--border)}
 .page-header h1{color:var(--text);font-weight:600;margin:0;font-size:1.25rem}
@@ -61,7 +50,7 @@
 
 /* Forms */
 .form-control,.form-select{border:1px solid var(--border);border-radius:6px;font-size:.875rem;height:auto;padding:.5rem .75rem}
-.form-control:focus,.form-select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(220,38,38,0.08)}
+.form-control:focus,.form-select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,71,179,0.12)}
 .form-label{font-size:.875rem;color:#475569;font-weight:600;margin-bottom:.5rem}
 
 /* =============== App Shell (Sidebar + Shell Layout) =============== */

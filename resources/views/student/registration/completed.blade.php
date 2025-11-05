@@ -1,4 +1,4 @@
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Hoàn tất đăng ký')
 @section('nav-register', 'active')

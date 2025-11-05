@@ -3,8 +3,9 @@
 @section('title', View::yieldContent('page-title', 'Dashboard - Giảng viên'))
 
 @section('extra-styles')
-    <link rel="stylesheet" href="{{ asset('css/lecturer.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/global.css') }}">
 @endsection
+
 
 @section('content')
 
@@ -12,9 +13,9 @@
 <x-lecturer-sidebar />
 
 <!-- Lecturer Main Content -->
-<div class="lecturer-main-content" id="lecturerMainContent">
+<div class="app-main-content" id="lecturerMainContent">
     <!-- Lecturer Top Header -->
-    <div class="lecturer-top-header">
+    <div class="app-top-header">
         <div class="d-flex align-items-center justify-content-between">
             <div>
                 <h5 class="mb-0">Xin chào, 
@@ -32,7 +33,7 @@
                     @endif
                 </small>
             </div>
-            <div class="lecturer-user-info">
+            <div class="app-user-info">
                 <div class="text-end">
                     <div class="fw-bold">
                         @if(isset($user))
@@ -49,7 +50,7 @@
                         @endif
                     </small>
                 </div>
-                <div class="lecturer-user-avatar">
+                <div class="app-user-avatar">
                     @if(isset($user))
                         {{ strtoupper(substr($user->display_name ?? $user->username, 0, 1)) }}
                     @else
@@ -72,14 +73,14 @@
     </div>
 
     <!-- Lecturer Dashboard Content -->
-    <div class="lecturer-dashboard-container">
+    <div class="app-dashboard-container">
         @yield('dashboard-content')
     </div>
 </div>
 
 <!-- Lecturer Floating Action Button (optional) -->
 @if(!empty(trim($__env->yieldContent('show-fab'))))
-<button class="lecturer-fab" title="@yield('fab-title', 'Thao tác nhanh')">
+<button class="app-fab" title="@yield('fab-title', 'Thao tác nhanh')">
     <i class="@yield('fab-icon', 'bi bi-plus')"></i>
 </button>
 @endif

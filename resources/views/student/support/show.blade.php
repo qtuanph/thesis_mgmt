@@ -1,5 +1,5 @@
 {{-- filepath: d:\Dev\MyProject\GraduationProject\thesis_mgmt\resources\views\student\support\show.blade.php --}}
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Chi tiết yêu cầu hỗ trợ - Sinh viên')
 @section('nav-support', 'active')

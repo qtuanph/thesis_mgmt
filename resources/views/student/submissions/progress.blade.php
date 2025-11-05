@@ -1,4 +1,4 @@
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Nộp Báo cáo Tiến độ - Sinh viên')
 @section('nav-progress', 'active')

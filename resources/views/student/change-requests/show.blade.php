@@ -1,4 +1,4 @@
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Chi tiết yêu cầu đổi GVHD - Sinh viên')
 @section('nav-supervisors', 'active')

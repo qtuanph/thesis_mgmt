@@ -1,4 +1,4 @@
-@extends('layouts.student_dashboard')
+@extends('layouts.student_layout')
 
 @section('page-title', 'Thông tin các đợt - Sinh viên')
 @section('nav-batches', 'active')

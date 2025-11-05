@@ -142,7 +142,7 @@
     <div class="card-body p-0">
         @if($notifications->count() > 0)
             <div class="table-responsive table-clean">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 table-clean">
                     <thead class="table-light">
                         <tr>
                             <th width="3%">
