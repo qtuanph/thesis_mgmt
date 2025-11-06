@@ -195,15 +195,18 @@ Route::middleware(['auth', 'role:lecturer'])->prefix('lecturer')->name('lecturer
     // Notifications
     Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', [LecturerNotificationController::class, 'index'])->name('index');
-        Route::get('{id}', [LecturerNotificationController::class, 'show'])->name('show');
-        Route::post('{id}/mark-read', [LecturerNotificationController::class, 'markAsRead'])->name('mark-read');
-        Route::patch('{id}/read', [LecturerNotificationController::class, 'markAsRead']);
+        // Specific bulk routes FIRST to avoid being captured by `{id}` below
         Route::post('mark-multiple-read', [LecturerNotificationController::class, 'markMultipleAsRead'])->name('mark-multiple-read');
         Route::post('mark-all-read', [LecturerNotificationController::class, 'markAllAsRead'])->name('mark-all-read');
-        Route::delete('{id}', [LecturerNotificationController::class, 'destroy'])->name('destroy');
         Route::delete('destroy-multiple', [LecturerNotificationController::class, 'destroyMultiple'])->name('destroy-multiple');
         Route::delete('destroy-all', [LecturerNotificationController::class, 'destroyAll'])->name('destroy-all');
         Route::get('unread-count', [LecturerNotificationController::class, 'getUnreadCount']);
+
+        // Routes with {id} come AFTER and are constrained to numeric IDs
+        Route::get('{id}', [LecturerNotificationController::class, 'show'])->name('show')->whereNumber('id');
+        Route::post('{id}/mark-read', [LecturerNotificationController::class, 'markAsRead'])->name('mark-read')->whereNumber('id');
+        Route::patch('{id}/read', [LecturerNotificationController::class, 'markAsRead'])->whereNumber('id');
+        Route::delete('{id}', [LecturerNotificationController::class, 'destroy'])->name('destroy')->whereNumber('id');
     });
 });
 

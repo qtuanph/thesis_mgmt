@@ -5,32 +5,28 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-calendar-event me-3"></i>CHI TIẾT ĐỢT ĐỒ ÁN
-    </h1>
-    <p class="lead text-muted">Thông tin chi tiết về đợt {{ $batch->name }}</p>
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-calendar-event me-2"></i>Chi tiết đợt đồ án</h1>
+        <div class="breadcrumb-text">Thông tin chi tiết về đợt {{ $batch->name }}</div>
+    </div>
 </div>
 
 <!-- Back Button -->
-<div class="mb-4">
-    <a href="{{ route('student.batches.index') }}" class="btn btn-outline-secondary">
+<div class="mb-3">
+    <a href="{{ route('student.batches.index') }}" class="btn btn-secondary-clean">
         <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách đợt
     </a>
 </div>
 
 <!-- Batch Overview -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-info-circle me-2"></i>Thông tin tổng quan
-        </h5>
-    </div>
-    <div class="card-body p-4">
+<div class="card-clean mb-3">
+    <div class="card-header-clean"><div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin tổng quan</div></div>
+    <div class="card-body">
         <div class="row">
             <div class="col-md-8">
-                <h4 class="fw-bold text-primary">{{ $batch->name }}</h4>
-                <p class="text-muted mb-3">{{ $batch->code }}</p>
+                <h5 class="fw-bold mb-1">{{ $batch->name }}</h5>
+                <div class="text-muted mb-3">{{ $batch->code }}</div>
                 
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -38,17 +34,17 @@
                             <i class="bi bi-calendar3 text-primary me-2"></i>
                             <strong>Thời gian:</strong>
                         </div>
-                        <p class="text-muted ms-4">
+                        <div class="text-muted ms-4">
                             {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} - 
                             {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}
-                        </p>
+                        </div>
                     </div>
                     <div class="col-md-6">
                         <div class="d-flex align-items-center mb-2">
                             <i class="bi bi-book text-primary me-2"></i>
                             <strong>Học kỳ:</strong>
                         </div>
-                        <p class="text-muted ms-4">{{ $batch->semester->name }}</p>
+                        <div class="text-muted ms-4">{{ $batch->semester->name }}</div>
                     </div>
                 </div>
             </div>
@@ -60,17 +56,17 @@
                 @endphp
                 
                 @if($isCurrentBatch)
-                    <span class="badge bg-primary mb-2 fs-6">Đang diễn ra</span>
+                    <span class="badge badge-simple bg-primary mb-2">Đang diễn ra</span>
                 @elseif($isUpcoming)
-                    <span class="badge bg-warning mb-2 fs-6">Sắp tới</span>
+                    <span class="badge badge-simple bg-warning mb-2">Sắp tới</span>
                 @else
-                    <span class="badge bg-secondary mb-2 fs-6">Đã hoàn thành</span>
+                    <span class="badge badge-simple bg-secondary mb-2">Đã hoàn thành</span>
                 @endif
                 
                 <br>
                 
                 @if($canRegister && !$studentBatch)
-                    <a href="{{ route('student.register.index') }}" class="btn btn-primary mt-2">
+                    <a href="{{ route('student.register.index') }}" class="btn btn-primary-clean mt-2">
                         <i class="bi bi-pen me-1"></i>Đăng ký ngay
                     </a>
                 @elseif($studentBatch)
@@ -84,15 +80,11 @@
 </div>
 
 <!-- Milestones Timeline -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-flag me-2"></i>Lịch trình các mốc thời gian ({{ $batch->milestones->count() }} mốc)
-        </h5>
-    </div>
+<div class="card-clean mb-3">
+    <div class="card-header-clean"><div class="section-title"><i class="bi bi-flag me-2"></i>Lịch trình các mốc thời gian ({{ $batch->milestones->count() }} mốc)</div></div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover mb-0 table-clean">
                 <thead class="table-light">
                     <tr>
                         <th width="5%">STT</th>
@@ -142,12 +134,8 @@
 
 <!-- Student Registration Status -->
 @if($studentBatch)
-    <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-        <div class="card-header bg-success text-white" style="border-radius: 15px 15px 0 0;">
-            <h5 class="card-title mb-0">
-                <i class="bi bi-check-circle me-2"></i>Trạng thái đăng ký của bạn
-            </h5>
-        </div>
+    <div class="card-clean mb-3">
+        <div class="card-header-clean"><div class="section-title"><i class="bi bi-check-circle me-2"></i>Trạng thái đăng ký của bạn</div></div>
         <div class="card-body">
             <div class="row align-items-center">
                 <div class="col-md-8">
@@ -171,11 +159,11 @@
                 </div>
                 <div class="col-md-4 text-end">
                     @if($hasProject)
-                        <a href="{{ route('student.project') }}" class="btn btn-outline-primary">
+                        <a href="{{ route('student.project') }}" class="btn btn-secondary-clean">
                             <i class="bi bi-eye me-1"></i>Xem dự án
                         </a>
                     @else
-                        <a href="{{ route('student.register.index') }}" class="btn btn-warning">
+                        <a href="{{ route('student.register.index') }}" class="btn btn-primary-clean">
                             <i class="bi bi-person-plus me-1"></i>Chọn GVHD
                         </a>
                     @endif
@@ -187,12 +175,8 @@
 
 <!-- Projects Statistics -->
 @if($batch->projects->count() > 0)
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-        <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-            <h5 class="card-title text-white mb-0">
-                <i class="bi bi-bar-chart me-2"></i>Thống kê dự án đợt này
-            </h5>
-        </div>
+    <div class="card-clean">
+        <div class="card-header-clean"><div class="section-title"><i class="bi bi-bar-chart me-2"></i>Thống kê dự án đợt này</div></div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-3">
@@ -223,12 +207,10 @@
         </div>
     </div>
 @else
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-        <div class="card-body text-center py-5">
-            <i class="bi bi-folder-x text-muted" style="font-size: 3rem;"></i>
-            <h5 class="mt-3 text-muted">Chưa có dự án nào</h5>
-            <p class="text-muted">Đợt này chưa có sinh viên nào đăng ký dự án</p>
-        </div>
+    <div class="card-clean text-center py-5">
+        <i class="bi bi-folder-x text-muted icon-3rem"></i>
+        <h5 class="mt-3 text-muted">Chưa có dự án nào</h5>
+        <p class="text-muted">Đợt này chưa có sinh viên nào đăng ký dự án</p>
     </div>
 @endif
 

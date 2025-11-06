@@ -5,40 +5,17 @@
 
 @section('dashboard-content')
 
-<style>
-    .topic-card {
-        transition: all 0.3s ease;
-        border-radius: 15px;
-        border: none;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-    }
-    
-    .topic-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
-    }
-    
-    .grade-badge {
-        font-size: 16px;
-        font-weight: bold;
-        width: 45px;
-        height: 45px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-</style>
-
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-search me-3"></i>TÌM KIẾM ĐỀ TÀI ĐỒ ÁN
-    </h1>
-    <p class="lead text-muted">Khám phá các đề tài đồ án tốt nghiệp của cựu sinh viên</p>
+<div class="page-header">
+    <h1><i class="bi bi-search me-2"></i>Tìm kiếm đề tài đồ án</h1>
+    <p class="text-muted mb-0">Khám phá các đề tài đồ án tốt nghiệp của cựu sinh viên</p>
+    <hr>
 </div>
 
 <!-- Search Filters -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <i class="bi bi-funnel me-2"></i>Bộ lọc
+    </div>
     <div class="card-body p-4">
         <form method="GET" action="{{ route('student.search.topics') }}">
             <div class="row g-3">
@@ -84,8 +61,8 @@
                 <div class="col-md-2">
                     <label class="form-label fw-semibold">&nbsp;</label>
                     <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-search me-1"></i>Tìm kiếm
+                        <button type="submit" class="btn btn-primary-clean">
+                            <i class="bi bi-search me-1"></i> Tìm kiếm
                         </button>
                     </div>
                 </div>
@@ -98,7 +75,7 @@
     <div class="row g-4">
         @foreach($publicProjects as $topic)
             <div class="col-lg-6 col-xl-4">
-                <div class="topic-card card h-100">
+                <div class="card-clean h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <div class="flex-grow-1">
@@ -111,9 +88,9 @@
                                     <i class="bi bi-calendar me-1"></i>{{ $topic->year }}
                                 </div>
                             </div>
-                            <div class="grade-badge {{ $topic->project->grade_class }}">
+                            <span class="badge {{ $topic->project->grade_class }}">
                                 {{ $topic->project->letter_grade }}
-                            </div>
+                            </span>
                         </div>
 
                         <p class="card-text text-muted small mb-3">
@@ -122,12 +99,12 @@
 
                         <div class="d-flex gap-2">
                             <a href="{{ route('student.view.public.project', $topic->id) }}" 
-                               class="btn btn-outline-primary btn-sm flex-grow-1">
-                                <i class="bi bi-eye me-1"></i>Xem chi tiết
+                               class="btn btn-secondary-clean btn-sm flex-grow-1">
+                                <i class="bi bi-eye me-1"></i> Xem chi tiết
                             </a>
                             @if($topic->file_path)
                                 <a href="{{ route('student.download.public.project', $topic->id) }}" 
-                                   class="btn btn-success btn-sm">
+                                   class="btn btn-secondary-clean btn-sm">
                                     <i class="bi bi-download"></i>
                                 </a>
                             @endif
@@ -143,7 +120,7 @@
     </div>
 @else
     <div class="text-center py-5">
-        <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+        <i class="bi bi-search text-muted icon-3rem"></i>
         <h4 class="mt-3 text-muted">Không tìm thấy đề tài nào</h4>
         <p class="text-muted">Thử điều chỉnh bộ lọc để tìm kiếm rộng hơn</p>
     </div>

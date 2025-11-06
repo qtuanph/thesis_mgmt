@@ -7,106 +7,29 @@
 @section('dashboard-content')
 
 <style>
-    .support-header {
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        border-radius: 15px;
-        padding: 2rem;
-        color: white;
-        margin-bottom: 2rem;
-    }
-
-    .chat-container {
-        max-height: 400px;
-        overflow-y: auto;
-        background: #f8f9fa;
-        border-radius: 10px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    .message {
-        margin-bottom: 1rem;
-        display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-    }
-
-    .message.own {
-        flex-direction: row-reverse;
-    }
-
-    .message-avatar {
-        width: 35px;
-        height: 35px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        font-size: 0.8rem;
-        flex-shrink: 0;
-    }
-
-    .message-avatar.student {
-        background: #007bff;
-        color: white;
-    }
-
-    .message-avatar.admin {
-        background: #dc3545;
-        color: white;
-    }
-
-    .message-avatar.lecturer {
-        background: #28a745;
-        color: white;
-    }
-
-    .message-bubble {
-        max-width: 70%;
-        padding: 0.75rem 1rem;
-        border-radius: 15px;
-        word-wrap: break-word;
-    }
-
-    .message-bubble.own {
-        background: #e3f2fd;
-        color: #1565c0;
-        border-bottom-right-radius: 5px;
-    }
-
-    .message-bubble.admin {
-        background: #ffebee;
-        color: #c62828;
-        border-bottom-left-radius: 5px;
-    }
-
-    .message-bubble.lecturer {
-        background: #e8f5e8;
-        color: #2e7d32;
-        border-bottom-left-radius: 5px;
-    }
-
-    .message-meta {
-        font-size: 0.75rem;
-        color: #6c757d;
-        margin-top: 0.25rem;
-    }
-
-    .reply-form {
-        background: white;
-        border-radius: 10px;
-        padding: 1rem;
-        border: 1px solid #dee2e6;
-    }
+    /* Minimal chat styles (kept small and neutral) */
+    .chat-container{max-height:420px;overflow-y:auto;background:#f8f9fa;border-radius:10px;padding:1rem;margin-bottom:1rem}
+    .message{margin-bottom:1rem;display:flex;align-items:flex-start;gap:.75rem}
+    .message.own{flex-direction:row-reverse}
+    .message-avatar{width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.8rem;flex-shrink:0}
+    .message-avatar.student{background:#0d6efd;color:#fff}
+    .message-avatar.admin{background:#dc3545;color:#fff}
+    .message-avatar.lecturer{background:#198754;color:#fff}
+    .message-bubble{max-width:70%;padding:.75rem 1rem;border-radius:12px;word-wrap:break-word;background:#fff;border:1px solid var(--border)}
+    .message-bubble.own{background:#e6f0ff;color:#003087;border-bottom-right-radius:6px}
+    .message-bubble.admin{background:#fff5f5;color:#8b0000;border-bottom-left-radius:6px}
+    .message-bubble.lecturer{background:#eefaf0;color:#14532d;border-bottom-left-radius:6px}
+    .message-meta{font-size:.75rem;color:#6c757d;margin-top:.25rem}
 </style>
 
 <div class="row">
     <div class="col-lg-8">
-        <!-- Support Request Header -->
-        <div class="support-header">
-            <h3 class="mb-2">{{ $supportRequest->title }}</h3>
-            <div class="d-flex gap-2 align-items-center">
+        <!-- Header -->
+        <div class="page-header">
+            <h1>
+                <i class="bi bi-question-circle-fill me-2 text-brand"></i>{{ $supportRequest->title }}
+            </h1>
+            <div class="d-flex gap-2 align-items-center mt-2">
                 <span class="badge bg-{{ $supportRequest->status_color ?? 'secondary' }}">
                     {{ $supportRequest->status_display ?? ucfirst($supportRequest->status) }}
                 </span>
@@ -119,34 +42,32 @@
                     </span>
                 @endif
             </div>
-            <div class="mt-3">
+            <div class="breadcrumb-text mt-1">
                 @if($supportRequest->assignedTo)
-                    <small>Được phân cho: {{ $supportRequest->assignedTo->display_name ?? $supportRequest->assignedTo->username }}</small>
+                    Được phân cho: {{ $supportRequest->assignedTo->display_name ?? $supportRequest->assignedTo->username }}
                 @else
-                    <small>Chưa được phân công</small>
+                    Chưa được phân công
                 @endif
             </div>
         </div>
 
         <!-- Request Description -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header bg-light">
-                <h6 class="mb-0"><i class="bi bi-file-text me-2"></i>Nội dung yêu cầu</h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean">
+                <div class="section-title"><i class="bi bi-file-text me-2"></i>Nội dung yêu cầu</div>
             </div>
             <div class="card-body">
-                <p class="mb-0">{{ $supportRequest->description }}</p>
+                <p class="mb-0 text-prewrap">{{ $supportRequest->description }}</p>
             </div>
         </div>
 
         <!-- Messages -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header bg-light">
-                <h6 class="mb-0">
-                    <i class="bi bi-chat-dots me-2"></i>Cuộc trò chuyện
-                    <span class="badge bg-secondary">{{ $messages->count() }} tin nhắn</span>
-                </h6>
+        <div class="card-clean mb-4">
+            <div class="card-header-clean d-flex justify-content-between align-items-center">
+                <div class="section-title"><i class="bi bi-chat-dots me-2"></i>Cuộc trò chuyện</div>
+                <span class="badge bg-secondary">{{ $messages->count() }} tin nhắn</span>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body">
                 @if($messages->count() > 0)
                     <div class="chat-container">
                         @foreach($messages as $message)
@@ -182,9 +103,8 @@
                     </div>
                 @endif
 
-                <!-- Reply Form - BỎ NÚT ĐÓNG PHIẾU, CHỈ HIỂN THỊ THÔNG BÁO -->
+                <!-- Reply Form / Notices -->
                 @if($supportRequest->status === 'resolved')
-                    <!-- ĐÃ GIẢI QUYẾT - CHỈ HIỂN THỊ THÔNG BÁo THÀNH CÔNG -->
                     <div class="alert alert-success mb-0">
                         <div class="d-flex align-items-center">
                             <i class="bi bi-check-circle-fill me-3" style="font-size: 2rem; color: #28a745;"></i>
@@ -208,14 +128,12 @@
                         </div>
                     </div>
                 @elseif($supportRequest->status === 'closed')
-                    <!-- ĐÃ ĐÓNG PHIẾU - KHÔNG CÒN SỬ DỤNG NỮA -->
                     <div class="alert alert-secondary mb-0">
                         <i class="bi bi-archive me-2"></i>
                         <strong>Yêu cầu hỗ trợ đã được lưu trữ.</strong>
                     </div>
                 @else
-                    <!-- FORM REPLY THƯỜNG - CHƯA GIẢI QUYẾT -->
-                    <div class="reply-form">
+                    <div class="card-clean border-0">
                         <form action="{{ route('student.support.add-message', $supportRequest->id) }}" method="POST">
                             @csrf
                             <div class="mb-3">
@@ -225,10 +143,10 @@
                             </div>
                             
                             <div class="d-flex justify-content-end gap-2">
-                                <button type="reset" class="btn btn-outline-secondary">
+                                <button type="reset" class="btn btn-secondary-clean">
                                     <i class="bi bi-arrow-clockwise me-1"></i>Làm lại
                                 </button>
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary-clean">
                                     <i class="bi bi-send-fill me-1"></i>Gửi tin nhắn
                                 </button>
                             </div>
@@ -241,9 +159,9 @@
 
     <!-- Sidebar Info -->
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h6 class="mb-0">Thông tin yêu cầu</h6>
+        <div class="card-clean">
+            <div class="card-header-clean">
+                <div class="section-title">Thông tin yêu cầu</div>
             </div>
             <div class="card-body">
                 <div class="mb-2">
@@ -286,7 +204,7 @@
                 </div>
 
                 <div class="mt-3">
-                    <a href="{{ route('student.support.index') }}" class="btn btn-outline-secondary w-100">
+                    <a href="{{ route('student.support.index') }}" class="btn btn-secondary-clean w-100">
                         <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
                     </a>
                 </div>

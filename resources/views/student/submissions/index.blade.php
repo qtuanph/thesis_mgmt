@@ -5,11 +5,10 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-file-earmark-arrow-up me-3"></i>QUẢN LÝ NỘP BÀI
-    </h1>
-    <p class="lead text-muted">Nộp bài và theo dõi tiến độ đồ án tốt nghiệp</p>
+<div class="page-header">
+    <h1><i class="bi bi-file-earmark-arrow-up me-2"></i>Quản lý nộp bài</h1>
+    <p class="text-muted mb-0">Nộp bài và theo dõi tiến độ đồ án tốt nghiệp</p>
+    <hr>
 </div>
 
 @if(session('success'))
@@ -26,70 +25,62 @@
     </div>
 @endif
 
-<!-- Stats Cards - FIX LABELS -->
+<!-- Stats -->
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center">
-            <div class="card-body">
-                <i class="bi bi-file-earmark-text text-primary fs-1"></i>
-                <h4 class="mt-2">{{ $stats['total_submissions'] }}</h4>
-                <small class="text-muted">Tổng bài đã nộp</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center h-100">
+            <div class="icon-2rem text-primary mb-1"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="stat-value">{{ $stats['total_submissions'] }}</div>
+            <div class="stat-label">Tổng bài đã nộp</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center">
-            <div class="card-body">
-                <i class="bi bi-clock text-warning fs-1"></i>
-                <h4 class="mt-2">{{ $stats['no_feedback'] }}</h4>
-                <small class="text-muted">Chờ phản hồi</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center h-100">
+            <div class="icon-2rem text-warning mb-1"><i class="bi bi-clock"></i></div>
+            <div class="stat-value">{{ $stats['no_feedback'] }}</div>
+            <div class="stat-label">Chờ phản hồi</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center">
-            <div class="card-body">
-                <i class="bi bi-check-circle text-success fs-1"></i>
-                <h4 class="mt-2">{{ $stats['with_feedback'] }}</h4>
-                <small class="text-muted">Đã có phản hồi</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center h-100">
+            <div class="icon-2rem text-success mb-1"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-value">{{ $stats['with_feedback'] }}</div>
+            <div class="stat-label">Đã có phản hồi</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center">
-            <div class="card-body">
-                <i class="bi bi-star text-info fs-1"></i>
-                <h4 class="mt-2">{{ $stats['project_grade'] ? number_format($stats['project_grade'], 1) : '--' }}</h4>
-                <small class="text-muted">Điểm đồ án</small>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center h-100">
+            <div class="icon-2rem text-info mb-1"><i class="bi bi-star"></i></div>
+            <div class="stat-value">{{ $stats['project_grade'] ? number_format($stats['project_grade'], 1) : '--' }}</div>
+            <div class="stat-label">Điểm đồ án</div>
         </div>
     </div>
 </div>
 
-<!-- Filter Tabs - FIX: MÀU CHỮ TRẮNG -->
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body">
+<!-- Filter Tabs -->
+<div class="card-clean mb-4">
+    <div class="card-body p-3">
         <ul class="nav nav-pills">
             <li class="nav-item">
-                <a class="nav-link {{ !$submissionType ? 'active' : '' }} text-dark" 
+                <a class="nav-link {{ !$submissionType ? 'active' : '' }}" 
                    href="{{ route('student.submissions.index') }}">
                     Tất cả bài nộp
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link {{ $submissionType === 'proposal' ? 'active' : '' }} text-dark" 
+                <a class="nav-link {{ $submissionType === 'proposal' ? 'active' : '' }}" 
                    href="{{ route('student.submissions.index', ['type' => 'proposal']) }}">
                     Đề cương
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link {{ $submissionType === 'progress' ? 'active' : '' }} text-dark" 
+                <a class="nav-link {{ $submissionType === 'progress' ? 'active' : '' }}" 
                    href="{{ route('student.submissions.index', ['type' => 'progress']) }}">
                     Báo cáo tiến độ
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link {{ $submissionType === 'final' ? 'active' : '' }} text-dark" 
+                <a class="nav-link {{ $submissionType === 'final' ? 'active' : '' }}" 
                    href="{{ route('student.submissions.index', ['type' => 'final']) }}">
                     Đồ án cuối cùng
                 </a>
@@ -100,27 +91,62 @@
 
 <!-- Available Milestones for New Submissions -->
 @if($availableMilestones->count() > 0)
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-primary text-white">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-plus-circle me-2"></i>Nộp bài mới
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <i class="bi bi-plus-circle me-2"></i>Nộp bài mới
     </div>
     <div class="card-body">
         <div class="row g-3">
             @foreach($availableMilestones as $milestone)
+                @php
+                    $today = \Carbon\Carbon::today();
+                    $startDate = \Carbon\Carbon::parse($milestone->start_date);
+                    $endDate = \Carbon\Carbon::parse($milestone->end_date);
+
+                    if ($today->gt($endDate)) {
+                        $status = 'completed';
+                    } elseif ($today->gte($startDate) && $today->lte($endDate)) {
+                        $status = 'current';
+                    } else {
+                        $status = 'pending';
+                    }
+
+                    $totalDays = max(1, $startDate->diffInDays($endDate) + 1);
+                    if ($status === 'completed') {
+                        $percent = 100;
+                    } elseif ($status === 'current') {
+                        $elapsedDays = $startDate->diffInDays($today) + 1; // tính cả ngày hiện tại
+                        $percent = min(100, round(100 * $elapsedDays / $totalDays));
+                    } else {
+                        $percent = 0;
+                    }
+
+                    $alreadySubmitted = $project && $project->hasSubmissionFor($milestone->name);
+                @endphp
                 <div class="col-md-4">
-                    <div class="card border-primary">
+                    <div class="card-clean h-100">
                         <div class="card-body text-center">
-                            <h6 class="card-title">{{ $milestone->name }}</h6>
-                            <p class="card-text small">{{ $milestone->description }}</p>
-                            <p class="small text-muted">
-                                Hạn nộp: {{ \Carbon\Carbon::parse($milestone->end_date)->format('d/m/Y') }}
+                            <h6 class="mb-1">{{ $milestone->name }}</h6>
+                            <p class="small text-muted">{{ $milestone->description }}</p>
+                            <p class="small text-muted mb-1">
+                                <i class="bi bi-calendar me-1"></i>{{ $startDate->format('d/m/Y') }} - {{ $endDate->format('d/m/Y') }}
                             </p>
-                            <a href="{{ route('student.submissions.create', $milestone->id) }}" 
-                               class="btn btn-primary btn-sm">
-                                <i class="bi bi-upload me-1"></i>Nộp bài
-                            </a>
+
+                            <div class="progress mt-2" style="height: 6px;">
+                                <div class="progress-bar {{ $status === 'completed' ? 'bg-success' : ($status === 'current' ? 'bg-primary' : 'bg-secondary') }}" role="progressbar" style="width: {{ $percent }}%" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="text-muted small mt-1">Thời gian đã trôi qua: {{ $percent }}%</div>
+
+                            <div class="mt-3">
+                                @if($alreadySubmitted)
+                                    <span class="badge badge-simple bg-success"><i class="bi bi-check2-circle me-1"></i>Đã nộp</span>
+                                @else
+                                    <a href="{{ route('student.submissions.create', $milestone->id) }}" 
+                                       class="btn btn-primary-clean btn-sm">
+                                        <i class="bi bi-upload me-1"></i> Nộp bài
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -131,20 +157,15 @@
 @endif
 
 <!-- Submissions List -->
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-primary text-white">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-list-ul me-2"></i>
-            Danh sách bài đã nộp
-            @if($submissionType)
-                - {{ ucfirst($submissionType) }}
-            @endif
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <i class="bi bi-list-ul me-2"></i>
+        Danh sách bài đã nộp @if($submissionType) - {{ ucfirst($submissionType) }} @endif
     </div>
     <div class="card-body">
         @if($submissions->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table-clean table-hover">
                     <thead>
                         <tr>
                             <th>Tiêu đề bài nộp</th>
@@ -169,7 +190,7 @@
                                     </small>
                                 </td>
                                 <td>
-                                    <span class="badge bg-info">{{ $submission->milestone->name }}</span>
+                                    <span class="badge-simple bg-info">{{ $submission->milestone->name }}</span>
                                 </td>
                                 <td>
                                     {{ $submission->submitted_at->format('d/m/Y H:i') }}
@@ -193,11 +214,11 @@
                                 <td>
                                     <div class="d-flex gap-1">
                                         <a href="{{ route('student.submissions.show', $submission->id) }}" 
-                                           class="btn btn-outline-primary btn-sm" title="Xem chi tiết">
+                                           class="btn btn-secondary-clean btn-sm" title="Xem chi tiết">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <a href="{{ route('student.submissions.download', $submission->id) }}" 
-                                           class="btn btn-outline-success btn-sm" 
+                                           class="btn btn-secondary-clean btn-sm" 
                                            title="Tải file: {{ $submission->original_file_name ?? $submission->file_name }}">
                                             <i class="bi bi-download"></i>
                                         </a>
@@ -206,7 +227,7 @@
                                                   style="display: inline-block;">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                <button type="submit" class="btn btn-danger-clean btn-sm" 
                                                         title="Xóa bài nộp"
                                                         onclick="return confirm('Bạn có chắc muốn xóa bài nộp này?')">
                                                     <i class="bi bi-trash"></i>
@@ -222,7 +243,7 @@
             </div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-file-earmark-x text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-file-earmark-x text-muted icon-3rem"></i>
                 <h5 class="mt-3 text-muted">Chưa có bài nộp nào</h5>
                 <p class="text-muted">
                     @if($availableMilestones->count() > 0)

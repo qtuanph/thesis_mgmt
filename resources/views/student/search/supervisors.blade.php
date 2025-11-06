@@ -5,15 +5,17 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-person-video2 me-3"></i>TÌM KIẾM GIẢNG VIÊN
-    </h1>
-    <p class="lead text-muted">Tìm hiểu thông tin và kinh nghiệm của các giảng viên</p>
+<div class="page-header">
+    <h1><i class="bi bi-person-video2 me-2"></i>Tìm kiếm giảng viên</h1>
+    <p class="text-muted mb-0">Tìm hiểu thông tin và kinh nghiệm của các giảng viên</p>
+    <hr>
 </div>
 
 <!-- Search & Filters -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <i class="bi bi-funnel me-2"></i>Bộ lọc
+    </div>
     <div class="card-body">
         <form method="GET" class="row g-3">
             <div class="col-md-5">
@@ -33,10 +35,10 @@
             </div>
             <div class="col-md-3">
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-fill">
+                    <button type="submit" class="btn btn-primary-clean flex-fill">
                         <i class="bi bi-search"></i> Tìm
                     </button>
-                    <a href="{{ route('student.search.supervisors') }}" class="btn btn-outline-secondary">
+                    <a href="{{ route('student.search.supervisors') }}" class="btn btn-secondary-clean">
                         <i class="bi bi-arrow-clockwise"></i>
                     </a>
                 </div>
@@ -57,12 +59,9 @@
             @endphp
             
             <div class="col-md-6 col-lg-4">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+                <div class="card-clean h-100">
                     <div class="card-body p-4 text-center">
-                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white mx-auto mb-3" 
-                             style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: bold;">
-                            {{ strtoupper(substr($supervisor->display_name ?? $supervisor->username, 0, 1)) }}
-                        </div>
+                        <i class="bi bi-person-fill text-primary icon-3rem d-block mb-2"></i>
                         
                         <h6 class="fw-bold mb-2">{{ $supervisor->display_name ?? $supervisor->username }}</h6>
                         <p class="text-muted small mb-3">{{ $supervisor->department ?? 'Khoa Công nghệ thông tin' }}</p>
@@ -91,8 +90,8 @@
                         @endif
                         
                         <a href="{{ route('student.search.supervisor-detail', $supervisor->id) }}" 
-                           class="btn btn-outline-primary btn-sm w-100">
-                            <i class="bi bi-eye me-1"></i>Xem chi tiết
+                           class="btn btn-secondary-clean btn-sm w-100">
+                            <i class="bi bi-eye me-1"></i> Xem chi tiết
                         </a>
                     </div>
                 </div>
@@ -105,7 +104,7 @@
     </div>
 @else
     <div class="text-center py-5">
-        <i class="bi bi-person-x text-muted" style="font-size: 3rem;"></i>
+        <i class="bi bi-person-x text-muted icon-3rem"></i>
         <h5 class="mt-3 text-muted">Không tìm thấy giảng viên nào</h5>
         <p class="text-muted">Thử thay đổi từ khóa tìm kiếm</p>
     </div>

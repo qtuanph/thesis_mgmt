@@ -5,43 +5,11 @@
 
 @section('dashboard-content')
 
-<style>
-    .form-card {
-        border: none;
-        border-radius: 20px;
-        overflow: hidden;
-    }
-    
-    .form-header {
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        padding: 2rem;
-        color: white;
-    }
-    
-    .supervisor-option {
-        border: 2px solid #e9ecef;
-        border-radius: 12px;
-        padding: 1.5rem;
-        transition: all 0.3s ease;
-        cursor: pointer;
-    }
-    
-    .supervisor-option:hover {
-        border-color: #003087;
-        background: #f8f9ff;
-    }
-    
-    .supervisor-option.selected {
-        border-color: #003087;
-        background: #e6f0ff;
-    }
-</style>
-
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-plus-circle me-3"></i>TẠO YÊU CẦU ĐỔI GVHD
-    </h1>
-    <p class="lead text-muted">Gửi yêu cầu thay đổi giảng viên hướng dẫn đến admin</p>
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-plus-circle me-2"></i>Tạo yêu cầu đổi GVHD</h1>
+        <div class="breadcrumb-text">Gửi yêu cầu thay đổi giảng viên hướng dẫn đến admin</div>
+    </div>
 </div>
 
 @if($errors->any())
@@ -59,19 +27,18 @@
 
 <!-- Back Button -->
 <div class="mb-4">
-    <a href="{{ route('student.change-requests.index') }}" class="btn btn-outline-secondary">
+    <a href="{{ route('student.change-requests.index') }}" class="btn btn-secondary-clean">
         <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
     </a>
 </div>
 
 <!-- Form -->
-<div class="card form-card shadow-lg">
-    <div class="form-header">
-        <h4 class="mb-2"><i class="bi bi-file-earmark-text me-2"></i>Form yêu cầu đổi GVHD</h4>
-        <p class="mb-0 opacity-75">Vui lòng điền đầy đủ và chính xác thông tin</p>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <div class="section-title"><i class="bi bi-file-earmark-text me-2"></i>Form yêu cầu đổi GVHD</div>
+        <div class="text-muted small">Vui lòng điền đầy đủ và chính xác thông tin</div>
     </div>
-    
-    <div class="card-body p-4">
+    <div class="card-body">
         <form method="POST" action="{{ route('student.change-requests.store') }}">
             @csrf
             
@@ -101,80 +68,52 @@
             </div>
             
             <!-- Request Type Selection -->
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label fw-bold">
                     <i class="bi bi-ui-radios me-2 text-primary"></i>Loại yêu cầu <span class="text-danger">*</span>
                 </label>
-                
-                <div class="row g-3">
+                <div class="list-group">
                     @if($user->projects->supervisor_id1)
-                        <div class="col-md-6">
-                            <input type="radio" class="btn-check" name="request_type" id="type1" value="change_supervisor1" required>
-                            <label class="supervisor-option w-100" for="type1">
-                                <div class="d-flex align-items-start">
-                                    <div class="form-check-input mt-1 me-3"></div>
-                                    <div>
-                                        <h6 class="mb-2">Đổi GVHD chính</h6>
-                                        <p class="text-muted small mb-0">
-                                            Thay đổi giảng viên hướng dẫn chính của dự án
-                                        </p>
-                                        <div class="small text-info mt-2">
-                                            Hiện tại: {{ $user->projects->supervisor1->display_name ?? $user->projects->supervisor1->username }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
+                        <label class="list-group-item d-flex align-items-start gap-3">
+                            <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor1" required>
+                            <div>
+                                <div class="fw-semibold">Đổi GVHD chính</div>
+                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn chính của dự án</div>
+                                <div class="small text-muted mt-1">Hiện tại: {{ $user->projects->supervisor1->display_name ?? $user->projects->supervisor1->username }}</div>
+                            </div>
+                        </label>
                     @endif
                     
                     @if($user->projects->supervisor_id2)
-                        <div class="col-md-6">
-                            <input type="radio" class="btn-check" name="request_type" id="type2" value="change_supervisor2" required>
-                            <label class="supervisor-option w-100" for="type2">
-                                <div class="d-flex align-items-start">
-                                    <div class="form-check-input mt-1 me-3"></div>
-                                    <div>
-                                        <h6 class="mb-2">Đổi GVHD phụ</h6>
-                                        <p class="text-muted small mb-0">
-                                            Thay đổi giảng viên hướng dẫn phụ của dự án
-                                        </p>
-                                        <div class="small text-info mt-2">
-                                            Hiện tại: {{ $user->projects->supervisor2->display_name ?? $user->projects->supervisor2->username }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
+                        <label class="list-group-item d-flex align-items-start gap-3">
+                            <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor2" required>
+                            <div>
+                                <div class="fw-semibold">Đổi GVHD phụ</div>
+                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn phụ của dự án</div>
+                                <div class="small text-muted mt-1">Hiện tại: {{ $user->projects->supervisor2->display_name ?? $user->projects->supervisor2->username }}</div>
+                            </div>
+                        </label>
                     @endif
                     
                     @if(!$user->projects->supervisor_id2)
-                        <div class="col-md-6">
-                            <input type="radio" class="btn-check" name="request_type" id="type3" value="add_supervisor2" required>
-                            <label class="supervisor-option w-100" for="type3">
-                                <div class="d-flex align-items-start">
-                                    <div class="form-check-input mt-1 me-3"></div>
-                                    <div>
-                                        <h6 class="mb-2">Thêm GVHD phụ</h6>
-                                        <p class="text-muted small mb-0">
-                                            Thêm giảng viên hướng dẫn phụ mới cho dự án
-                                        </p>
-                                        <div class="small text-success mt-2">
-                                            <i class="bi bi-plus-circle me-1"></i>Hiện chưa có GVHD phụ
-                                        </div>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
+                        <label class="list-group-item d-flex align-items-start gap-3">
+                            <input class="form-check-input mt-1" type="radio" name="request_type" value="add_supervisor2" required>
+                            <div>
+                                <div class="fw-semibold">Thêm GVHD phụ</div>
+                                <div class="text-muted small">Thêm giảng viên hướng dẫn phụ mới cho dự án</div>
+                                <div class="small text-success mt-1"><i class="bi bi-plus-circle me-1"></i>Hiện chưa có GVHD phụ</div>
+                            </div>
+                        </label>
                     @endif
                 </div>
             </div>
             
             <!-- New Supervisor Selection -->
-            <div class="mb-4">
+            <div class="mb-3">
                 <label for="requested_supervisor_id" class="form-label fw-bold">
                     <i class="bi bi-person-check me-2 text-primary"></i>Giảng viên mong muốn <span class="text-danger">*</span>
                 </label>
-                <select class="form-select form-select-lg" id="requested_supervisor_id" name="requested_supervisor_id" required>
+                <select class="form-select" id="requested_supervisor_id" name="requested_supervisor_id" required>
                     <option value="">-- Chọn giảng viên --</option>
                     @foreach($lecturers as $lecturer)
                         <option value="{{ $lecturer->id }}" {{ old('requested_supervisor_id') == $lecturer->id ? 'selected' : '' }}>
@@ -192,7 +131,7 @@
             </div>
             
             <!-- Reason -->
-            <div class="mb-4">
+            <div class="mb-3">
                 <label for="reason" class="form-label fw-bold">
                     <i class="bi bi-chat-text me-2 text-primary"></i>Lý do đổi GVHD <span class="text-danger">*</span>
                 </label>
@@ -209,7 +148,7 @@
             </div>
             
             <!-- Important Notes -->
-            <div class="alert alert-warning mb-4">
+            <div class="alert alert-warning mb-3">
                 <h6 class="alert-heading">
                     <i class="bi bi-exclamation-triangle me-2"></i>Lưu ý quan trọng
                 </h6>
@@ -223,11 +162,11 @@
             </div>
             
             <!-- Action Buttons -->
-            <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
-                <a href="{{ route('student.change-requests.index') }}" class="btn btn-secondary">
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                <a href="{{ route('student.change-requests.index') }}" class="btn btn-secondary-clean">
                     <i class="bi bi-x-circle me-2"></i>Hủy bỏ
                 </a>
-                <button type="submit" class="btn btn-primary btn-lg">
+                <button type="submit" class="btn btn-primary-clean">
                     <i class="bi bi-send me-2"></i>Gửi yêu cầu
                 </button>
             </div>
@@ -252,19 +191,6 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             charCount.style.color = '#6c757d';
         }
-    });
-    
-    // Radio button styling
-    document.querySelectorAll('.btn-check').forEach(radio => {
-        radio.addEventListener('change', function() {
-            document.querySelectorAll('.supervisor-option').forEach(opt => {
-                opt.classList.remove('selected');
-            });
-            
-            if (this.checked) {
-                this.nextElementSibling.classList.add('selected');
-            }
-        });
     });
     
     // Form validation

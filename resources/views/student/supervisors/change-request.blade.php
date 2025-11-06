@@ -5,17 +5,16 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-arrow-left-right me-3"></i>YÊU CẦU THAY ĐỔI GVHD
-    </h1>
-    <p class="lead text-muted">Gửi yêu cầu thay đổi giảng viên hướng dẫn</p>
+<div class="page-header">
+    <h1><i class="bi bi-arrow-left-right me-2"></i>Yêu cầu thay đổi GVHD</h1>
+    <p class="text-muted mb-0">Gửi yêu cầu thay đổi giảng viên hướng dẫn</p>
+    <hr>
 </div>
 
 <!-- Back Button -->
 <div class="mb-4">
-    <a href="{{ route('student.supervisors.index') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    <a href="{{ route('student.supervisors.index') }}" class="btn btn-secondary-clean">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
     </a>
 </div>
 
@@ -41,11 +40,9 @@
 @endif
 
 <!-- Current Project Info -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header bg-primary text-white" style="border-radius: 15px 15px 0 0;">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án hiện tại
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án hiện tại
     </div>
     <div class="card-body">
         <div class="row">
@@ -62,11 +59,9 @@
 </div>
 
 <!-- Change Request Form -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header bg-warning text-dark" style="border-radius: 15px 15px 0 0;">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-pencil-square me-2"></i>Form yêu cầu thay đổi
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <i class="bi bi-pencil-square me-2"></i>Form yêu cầu thay đổi
     </div>
     <div class="card-body">
         <form action="{{ route('student.supervisors.change-request.submit') }}" method="POST" id="changeRequestForm">
@@ -139,11 +134,11 @@
             </div>
 
             <div class="text-end">
-                <a href="{{ route('student.supervisors.index') }}" class="btn btn-secondary me-2">
-                    <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                <a href="{{ route('student.supervisors.index') }}" class="btn btn-secondary-clean me-2">
+                    <i class="bi bi-x-circle me-1"></i> Hủy bỏ
                 </a>
-                <button type="submit" class="btn btn-warning" id="submitBtn">
-                    <i class="bi bi-send me-1"></i>Gửi yêu cầu
+                <button type="submit" class="btn btn-primary-clean" id="submitBtn">
+                    <i class="bi bi-send me-1"></i> Gửi yêu cầu
                 </button>
             </div>
         </form>

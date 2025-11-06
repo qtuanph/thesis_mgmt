@@ -5,35 +5,11 @@
 
 @section('dashboard-content')
 
-<style>
-    .request-card {
-        border: none;
-        border-radius: 15px;
-        margin-bottom: 1.5rem;
-        transition: all 0.3s ease;
-    }
-    
-    .request-card:hover {
-        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    }
-    
-    .status-badge {
-        padding: 0.5rem 1rem;
-        border-radius: 20px;
-        font-weight: 600;
-        font-size: 0.875rem;
-    }
-    
-    .status-pending { background: #fff3cd; color: #856404; }
-    .status-approved { background: #d4edda; color: #155724; }
-    .status-rejected { background: #f8d7da; color: #721c24; }
-</style>
-
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-arrow-left-right me-3"></i>YÊU CẦU ĐỔI GVHD
-    </h1>
-    <p class="lead text-muted">Quản lý các yêu cầu thay đổi giảng viên hướng dẫn</p>
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-arrow-left-right me-2"></i>Yêu cầu đổi GVHD</h1>
+        <div class="breadcrumb-text">Quản lý các yêu cầu thay đổi giảng viên hướng dẫn</div>
+    </div>
 </div>
 
 @if(session('success'))
@@ -57,19 +33,12 @@
 @endif
 
 <!-- Action Buttons -->
-<div class="mb-4 d-flex justify-content-between align-items-center">
-    <a href="{{ route('student.supervisors.index') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-2"></i>Quay lại thông tin GVHD
-    </a>
-    
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <a href="{{ route('student.supervisors.index') }}" class="btn btn-secondary-clean"><i class="bi bi-arrow-left me-2"></i>Quay lại thông tin GVHD</a>
     @if(!$user->changeRequests()->where('status', 'pending')->exists())
-        <a href="{{ route('student.change-requests.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-2"></i>Tạo yêu cầu mới
-        </a>
+        <a href="{{ route('student.change-requests.create') }}" class="btn btn-primary-clean"><i class="bi bi-plus-circle me-2"></i>Tạo yêu cầu mới</a>
     @else
-        <button class="btn btn-secondary" disabled>
-            <i class="bi bi-hourglass-split me-2"></i>Đang có yêu cầu chờ xử lý
-        </button>
+        <button class="btn btn-secondary-clean" disabled><i class="bi bi-hourglass-split me-2"></i>Đang có yêu cầu chờ xử lý</button>
     @endif
 </div>
 
@@ -78,14 +47,14 @@
     <div class="row">
         @foreach($changeRequests as $request)
             <div class="col-12">
-                <div class="card request-card shadow-sm">
-                    <div class="card-body p-4">
+                <div class="card-clean mb-3">
+                    <div class="card-body">
                         <div class="row align-items-center">
                             <!-- Request Info -->
                             <div class="col-lg-7">
                                 <div class="d-flex align-items-start mb-3">
                                     <div class="flex-grow-1">
-                                        <h5 class="fw-bold text-primary mb-2">
+                                        <h6 class="fw-bold mb-1">
                                             @if($request->request_type === 'change_supervisor1')
                                                 Đổi GVHD chính
                                             @elseif($request->request_type === 'change_supervisor2')
@@ -93,12 +62,12 @@
                                             @else
                                                 Thêm GVHD phụ
                                             @endif
-                                        </h5>
+                                        </h6>
                                         <div class="text-muted small">
                                             <i class="bi bi-calendar me-1"></i>Ngày gửi: {{ $request->submitted_at->format('d/m/Y H:i') }}
                                         </div>
                                     </div>
-                                    <span class="status-badge status-{{ $request->status }}">
+                                    <span class="badge badge-simple {{ $request->status === 'pending' ? 'bg-warning' : ($request->status === 'approved' ? 'bg-success' : 'bg-danger') }}">
                                         @if($request->status === 'pending')
                                             <i class="bi bi-clock me-1"></i>Chờ xử lý
                                         @elseif($request->status === 'approved')
@@ -160,8 +129,7 @@
                                 @endif
                                 
                                 <div class="d-flex gap-2 justify-content-end">
-                                    <a href="{{ route('student.change-requests.show', $request->id) }}" 
-                                       class="btn btn-outline-primary btn-sm">
+                                    <a href="{{ route('student.change-requests.show', $request->id) }}" class="btn btn-secondary-clean btn-sm">
                                         <i class="bi bi-eye me-1"></i>Chi tiết
                                     </a>
                                     
@@ -170,7 +138,7 @@
                                               style="display: inline-block;">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            <button type="submit" class="btn btn-danger-clean btn-sm"
                                                     onclick="return confirm('Bạn có chắc muốn hủy yêu cầu này?')">
                                                 <i class="bi bi-trash me-1"></i>Hủy yêu cầu
                                             </button>
@@ -186,14 +154,14 @@
     </div>
 @else
     <!-- Empty State -->
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+    <div class="card-clean">
         <div class="card-body text-center py-5">
-            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+            <i class="bi bi-inbox text-muted icon-3rem"></i>
             <h4 class="mt-3 text-muted">Chưa có yêu cầu nào</h4>
             <p class="text-muted mb-4">Bạn chưa từng gửi yêu cầu đổi giảng viên hướng dẫn</p>
             
             @if($user->projects && $user->projects->supervisor_id1)
-                <a href="{{ route('student.change-requests.create') }}" class="btn btn-primary">
+                <a href="{{ route('student.change-requests.create') }}" class="btn btn-primary-clean">
                     <i class="bi bi-plus-circle me-2"></i>Tạo yêu cầu đổi GVHD
                 </a>
             @else
@@ -207,12 +175,8 @@
 @endif
 
 <!-- Help Section -->
-<div class="card border-0 shadow-sm mt-4" style="border-radius: 15px;">
-    <div class="card-header bg-info bg-opacity-10">
-        <h6 class="text-info mb-0">
-            <i class="bi bi-question-circle me-2"></i>Hướng dẫn
-        </h6>
-    </div>
+<div class="card-clean mt-3">
+    <div class="card-header-clean"><div class="section-title"><i class="bi bi-question-circle me-2"></i>Hướng dẫn</div></div>
     <div class="card-body">
         <ul class="mb-0">
             <li><strong>Thời điểm gửi yêu cầu:</strong> Chỉ được gửi trong giai đoạn milestone "Chọn GVHD"</li>

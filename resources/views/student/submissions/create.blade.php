@@ -5,11 +5,15 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-file-earmark-arrow-up me-3"></i>NỘP BÀI MỚI
-    </h1>
-    <p class="lead text-muted">Nộp bài cho milestone: <strong>{{ $milestone->name }}</strong></p>
+<div class="page-header">
+    <h1><i class="bi bi-file-earmark-arrow-up me-2"></i>Nộp bài mới</h1>
+    <p class="text-muted mb-0">Milestone: <strong>{{ $milestone->name }}</strong></p>
+    <div class="page-actions">
+        <a href="{{ route('student.submissions.index') }}" class="btn btn-secondary-clean">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+        </a>
+    </div>
+    <hr>
 </div>
 
 @if(session('success'))
@@ -33,16 +37,14 @@
 @endif
 
 <!-- Milestone Info -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-flag me-2"></i>Thông tin Milestone
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <i class="bi bi-flag me-2"></i>Thông tin Milestone
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <div class="row">
             <div class="col-md-8">
-                <h6 class="fw-bold text-primary mb-2">{{ $milestone->name }}</h6>
+                <h6 class="mb-2">{{ $milestone->name }}</h6>
                 <p class="text-muted mb-3">{{ $milestone->description }}</p>
                 
                 <div class="row g-3">
@@ -57,8 +59,8 @@
                 </div>
             </div>
             <div class="col-md-4 text-center">
-                <div class="bg-primary bg-opacity-10 rounded-3 p-3">
-                    <i class="bi bi-clock text-primary" style="font-size: 2rem;"></i>
+                <div class="p-3 bg-light rounded-3">
+                    <div class="icon-2rem text-primary"><i class="bi bi-clock"></i></div>
                     <div class="mt-2">
                         @php
                             $deadline = \Carbon\Carbon::parse($milestone->end_date);
@@ -99,13 +101,11 @@
 @endif
 
 <!-- Submission Form -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-file-earmark-text me-2"></i>Form nộp bài
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <i class="bi bi-file-earmark-text me-2"></i>Form nộp bài
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <form action="{{ route('student.submissions.store', $milestone->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             
@@ -179,13 +179,13 @@
             <!-- Submit Actions -->
             <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
                 <div>
-                    <a href="{{ route('student.submissions.index') }}" class="btn btn-secondary">
-                        <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
+                    <a href="{{ route('student.submissions.index') }}" class="btn btn-secondary-clean">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
                     </a>
                 </div>
                 <div>
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="bi bi-cloud-upload me-2"></i>Nộp bài
+                    <button type="submit" class="btn btn-primary-clean">
+                        <i class="bi bi-cloud-upload me-1"></i> Nộp bài
                     </button>
                 </div>
             </div>
@@ -194,11 +194,9 @@
 </div>
 
 <!-- Help Section -->
-<div class="card border-0 shadow-sm mt-4" style="border-radius: 15px;">
-    <div class="card-header bg-info bg-opacity-10 border-info">
-        <h6 class="text-info mb-0">
-            <i class="bi bi-question-circle me-2"></i>Hướng dẫn nộp bài
-        </h6>
+<div class="card-clean mt-4">
+    <div class="card-header-clean">
+        <i class="bi bi-question-circle me-2"></i>Hướng dẫn nộp bài
     </div>
     <div class="card-body">
         <div class="row">

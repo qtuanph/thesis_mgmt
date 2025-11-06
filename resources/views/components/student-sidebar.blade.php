@@ -31,27 +31,12 @@
             </a>
         </div>
 
-        <!-- Project submenu -->
+        <!-- Project single link (no submenu) -->
         <div class="app-nav-item">
-            <div class="app-nav-link cursor-pointer" onclick="toggleStudentSubmenu('studentProjectSubmenu')">
+            <a href="{{ route('student.submissions.index') }}" class="app-nav-link @yield('nav-submissions', '')">
                 <i class="bi bi-file-earmark-text"></i>
                 <span>Quản lý Đồ án</span>
-                <i class="bi bi-chevron-right ms-auto app-nav-toggle" id="studentProjectToggle"></i>
-            </div>
-            <div class="app-nav-submenu" id="studentProjectSubmenu">
-                <a href="{{ route('student.submissions.index', ['type' => 'proposal']) }}" class="app-nav-link @yield('nav-proposals', '')">
-                    <i class="bi bi-file-earmark-word"></i>
-                    <span>Nộp Đề cương</span>
-                </a>
-                <a href="{{ route('student.submissions.index', ['type' => 'progress']) }}" class="app-nav-link @yield('nav-progress', '')">
-                    <i class="bi bi-graph-up"></i>
-                    <span>Nộp Báo cáo Tiến độ</span>
-                </a>
-                <a href="{{ route('student.submissions.index', ['type' => 'final']) }}" class="app-nav-link @yield('nav-final', '')">
-                    <i class="bi bi-file-earmark-arrow-up"></i>
-                    <span>Nộp Đồ án</span>
-                </a>
-            </div>
+            </a>
         </div>
 
         <div class="app-nav-item">

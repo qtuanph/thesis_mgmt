@@ -5,17 +5,16 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-person-plus me-3"></i>THÊM GIẢNG VIÊN HƯỚNG DẪN PHỤ
-    </h1>
-    <p class="lead text-muted">Chọn giảng viên hướng dẫn thứ 2 cho dự án của bạn</p>
+<div class="page-header">
+    <h1><i class="bi bi-person-plus me-2"></i>Thêm giảng viên hướng dẫn phụ</h1>
+    <p class="text-muted mb-0">Chọn giảng viên hướng dẫn thứ 2 cho dự án của bạn</p>
+    <hr>
 </div>
 
 <!-- Back Button -->
 <div class="mb-4">
-    <a href="{{ route('student.supervisors.index') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    <a href="{{ route('student.supervisors.index') }}" class="btn btn-secondary-clean">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
     </a>
 </div>
 
@@ -41,11 +40,9 @@
 @endif
 
 <!-- Current Project Info -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header bg-primary text-white" style="border-radius: 15px 15px 0 0;">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án hiện tại
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án hiện tại
     </div>
     <div class="card-body">
         <div class="row">
@@ -62,11 +59,9 @@
 </div>
 
 <!-- Add Supervisor 2 Form -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header bg-success text-white" style="border-radius: 15px 15px 0 0;">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-person-plus me-2"></i>Chọn giảng viên hướng dẫn phụ
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <i class="bi bi-person-plus me-2"></i>Chọn giảng viên hướng dẫn phụ
     </div>
     <div class="card-body">
         <form action="{{ route('student.supervisors.add-supervisor2.submit') }}" method="POST" id="addSupervisor2Form">
@@ -102,7 +97,7 @@
                     <label class="form-label fw-semibold">Thông tin preview</label>
                     <div id="lecturerPreview" class="border rounded p-3 bg-light" style="min-height: 120px;">
                         <div class="text-muted text-center">
-                            <i class="bi bi-person" style="font-size: 2rem;"></i>
+                            <i class="bi bi-person icon-3rem"></i>
                             <p class="mt-2 mb-0">Chọn giảng viên để xem thông tin</p>
                         </div>
                     </div>
@@ -121,11 +116,11 @@
             </div>
 
             <div class="text-end">
-                <a href="{{ route('student.supervisors.index') }}" class="btn btn-secondary me-2">
-                    <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                <a href="{{ route('student.supervisors.index') }}" class="btn btn-secondary-clean me-2">
+                    <i class="bi bi-x-circle me-1"></i> Hủy bỏ
                 </a>
-                <button type="submit" class="btn btn-success" id="submitBtn">
-                    <i class="bi bi-person-plus me-1"></i>Thêm GVHD 2
+                <button type="submit" class="btn btn-primary-clean" id="submitBtn">
+                    <i class="bi bi-person-plus me-1"></i> Thêm GVHD 2
                 </button>
             </div>
         </form>
@@ -141,7 +136,7 @@ document.getElementById('supervisor_id2').addEventListener('change', function() 
     if (!lecturerId) {
         preview.innerHTML = `
             <div class="text-muted text-center">
-                <i class="bi bi-person" style="font-size: 2rem;"></i>
+                <i class="bi bi-person icon-3rem"></i>
                 <p class="mt-2 mb-0">Chọn giảng viên để xem thông tin</p>
             </div>
         `;
@@ -156,11 +151,8 @@ document.getElementById('supervisor_id2').addEventListener('change', function() 
     
     preview.innerHTML = `
         <div class="text-center">
-            <div class="bg-success rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                 style="width: 40px; height: 40px;">
-                <i class="bi bi-person-fill text-white"></i>
-            </div>
-            <h6 class="fw-bold text-success">${lecturerName}</h6>
+            <i class="bi bi-person-fill text-success icon-3rem d-block mb-2"></i>
+            <h6 class="mb-1">${lecturerName}</h6>
             <p class="text-muted small mb-1">${lecturerDept}</p>
             <p class="text-muted small mb-0">${lecturerEmail}</p>
         </div>

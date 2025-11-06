@@ -5,35 +5,35 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <!-- FIX: TITLE KHÔNG BỊ LỖI FONT -->
-    <h1 class="display-6 fw-bold" style="color: #003087; font-family: inherit;">
-        <i class="bi bi-folder-open me-3"></i>Đồ án của tôi
-    </h1>
-    <p class="lead text-muted">Theo dõi chi tiết tiến độ và thông tin đồ án tốt nghiệp</p>
+<div class="page-header">
+    <h1><i class="bi bi-folder-open me-2"></i>Đồ án của tôi</h1>
+    <p class="text-muted mb-0">Theo dõi chi tiết tiến độ và thông tin đồ án tốt nghiệp</p>
+    <div class="page-actions">
+        <a href="{{ route('student.submissions.index') }}" class="btn btn-primary-clean">
+            <i class="bi bi-upload me-1"></i> Quản lý nộp bài
+        </a>
+        @if($project->status === 'draft')
+            <a href="{{ route('student.project.edit') }}" class="btn btn-secondary-clean">
+                <i class="bi bi-pencil me-1"></i> Chỉnh sửa thông tin
+            </a>
+        @endif
+    </div>
+    <hr>
 </div>
 
 <!-- Project Header -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <div class="row align-items-center">
-            <div class="col">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-info-circle me-2"></i>{{ $project->title }}
-                </h5>
-                <small class="text-white opacity-75">Mã dự án: {{ $project->code }}</small>
-            </div>
-            <div class="col-auto">
-                <span class="badge bg-white text-dark fs-6">
-                    {{ $project->status_display }}
-                </span>
-            </div>
+<div class="card-clean mb-4">
+    <div class="card-header-clean d-flex justify-content-between align-items-center">
+        <div>
+            <i class="bi bi-info-circle me-2"></i>{{ $project->title }}
+            <div class="small text-muted">Mã dự án: {{ $project->code }}</div>
         </div>
+        <span class="badge badge-simple bg-primary">{{ $project->status_display }}</span>
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <div class="row g-4">
             <div class="col-md-8">
-                <h6 class="fw-bold text-primary mb-3">Thông tin chi tiết</h6>
+                <h6 class="mb-3">Thông tin chi tiết</h6>
                 <div class="mb-3">
                     <strong>Mô tả đề tài:</strong>
                     <p class="text-muted mt-2">{{ $project->description }}</p>
@@ -60,31 +60,19 @@
             <div class="col-md-4">
                 @if($project->final_grade !== null)
                     <div class="text-center p-3 bg-light rounded-3">
-                        <div class="display-4 fw-bold text-{{ $project->grade_color }} mb-2">
-                            {{ $project->grade_letter }}
-                        </div>
-                        <div class="h5 mb-2">{{ number_format($project->final_grade, 2) }}/10</div>
+                        <div class="h1 fw-bold text-{{ $project->grade_color }} mb-2">{{ $project->grade_letter }}</div>
+                        <div class="small text-muted mb-2">{{ number_format($project->final_grade, 2) }}/10</div>
                         <div class="small text-muted mb-3">{{ $project->grade_description }}</div>
-                        
                         @if($project->isPassingGrade())
-                            <div class="badge bg-success">
-                                <i class="bi bi-check-circle me-1"></i>ĐẠT
-                            </div>
+                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Đạt</span>
                         @else
-                            <div class="badge bg-danger">
-                                <i class="bi bi-x-circle me-1"></i>KHÔNG ĐẠT
-                            </div>
+                            <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Không đạt</span>
                         @endif
                     </div>
                 @else
-                    <div class="text-center p-3 bg-primary bg-opacity-10 rounded-3">
-                        <div class="display-4 text-primary mb-2">
-                            <i class="bi bi-hourglass-split"></i>
-                        </div>
-                        <div class="h6 text-primary">Đang thực hiện</div>
-                        <div class="small text-muted">
-                            Tiến độ: {{ $projectStats['completion_rate'] }}%
-                        </div>
+                    <div class="text-center p-3 bg-light rounded-3">
+                        <div class="h1 text-primary mb-2"><i class="bi bi-hourglass-split"></i></div>
+                        <div class="small text-muted">Đang thực hiện • Tiến độ: {{ $projectStats['completion_rate'] }}%</div>
                     </div>
                 @endif
             </div>
@@ -94,67 +82,44 @@
 
 <!-- Statistics -->
 <div class="row g-4 mb-4">
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-primary mb-2">
-                    <i class="bi bi-percent"></i>
-                </div>
-                <h3 class="fw-bold">{{ $projectStats['completion_rate'] }}%</h3>
-                <p class="text-muted mb-0">Tiến độ hoàn thành</p>
-            </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card h-100 text-center">
+            <div class="icon-2rem text-primary mb-1"><i class="bi bi-percent"></i></div>
+            <div class="stat-value">{{ $projectStats['completion_rate'] }}%</div>
+            <div class="stat-label">Tiến độ hoàn thành</div>
         </div>
     </div>
-    
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-success mb-2">
-                    <i class="bi bi-file-check"></i>
-                </div>
-                <h3 class="fw-bold">{{ $projectStats['total_submissions'] }}</h3>
-                <p class="text-muted mb-0">Tổng bài nộp</p>
-            </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card h-100 text-center">
+            <div class="icon-2rem text-success mb-1"><i class="bi bi-file-check"></i></div>
+            <div class="stat-value">{{ $projectStats['total_submissions'] }}</div>
+            <div class="stat-label">Tổng bài nộp</div>
         </div>
     </div>
-    
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-warning mb-2">
-                    <i class="bi bi-star"></i>
-                </div>
-                <h3 class="fw-bold">
-                    {{ $projectStats['average_grade'] ? number_format($projectStats['average_grade'], 1) : 'N/A' }}
-                </h3>
-                <p class="text-muted mb-0">Điểm TB</p>
-            </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card h-100 text-center">
+            <div class="icon-2rem text-warning mb-1"><i class="bi bi-star"></i></div>
+            <div class="stat-value">{{ $projectStats['average_grade'] ? number_format($projectStats['average_grade'], 1) : 'N/A' }}</div>
+            <div class="stat-label">Điểm TB</div>
         </div>
     </div>
-    
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
-            <div class="card-body text-center">
-                <div class="display-4 text-danger mb-2">
-                    <i class="bi bi-exclamation-triangle"></i>
-                </div>
-                <h3 class="fw-bold">{{ $projectStats['missing_submissions']->count() }}</h3>
-                <p class="text-muted mb-0">Bài chưa nộp</p>
-            </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card h-100 text-center">
+            <div class="icon-2rem text-danger mb-1"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="stat-value">{{ $projectStats['missing_submissions']->count() }}</div>
+            <div class="stat-label">Bài chưa nộp</div>
         </div>
     </div>
 </div>
 
 <!-- Milestones & Submissions -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-flag me-2"></i>Timeline và Bài nộp
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <i class="bi bi-flag me-2"></i>Timeline và Bài nộp
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table-clean mb-0">
                 <thead class="table-light">
                     <tr>
                         <th>Milestone</th>
@@ -230,11 +195,11 @@
                                 @if($submission)
                                     <div class="btn-group btn-group-sm">
                                         <a href="{{ Storage::url($submission->file_path) }}" 
-                                           class="btn btn-outline-primary" target="_blank" title="Tải file">
+                                           class="btn btn-secondary-clean" target="_blank" title="Tải file">
                                             <i class="bi bi-download"></i>
                                         </a>
                                         @if($submission->feedback)
-                                            <button class="btn btn-outline-info" 
+                                            <button class="btn btn-primary-clean" 
                                                     onclick="showFeedback('{{ $submission->feedback }}', {{ $submission->grade }})"
                                                     title="Xem phản hồi">
                                                 <i class="bi bi-chat-text"></i>
@@ -252,7 +217,7 @@
                                             $submitRoute = route('student.submissions.index', ['type' => 'final']);
                                         }
                                     @endphp
-                                    <a href="{{ $submitRoute }}" class="btn btn-sm btn-success">
+                                    <a href="{{ $submitRoute }}" class="btn btn-sm btn-primary-clean">
                                         <i class="bi bi-upload"></i> Nộp bài
                                     </a>
                                 @else
@@ -282,7 +247,7 @@
                 <div id="feedbackContent"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Đóng</button>
             </div>
         </div>
     </div>

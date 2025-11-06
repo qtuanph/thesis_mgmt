@@ -45,6 +45,10 @@
 .badge.bg-primary,.badge.bg-success,.badge.bg-danger,.badge.bg-info,.badge.bg-dark{color:#fff!important}
 .badge.bg-warning,.badge.bg-secondary,.badge.bg-light{color:#111!important}
 
+/* Ensure readable contrast when using our neutral badge-simple with contextual backgrounds */
+.badge-simple.bg-primary,.badge-simple.bg-success,.badge-simple.bg-danger,.badge-simple.bg-info,.badge-simple.bg-dark{color:#fff!important;border-color:transparent!important}
+.badge-simple.bg-warning,.badge-simple.bg-secondary,.badge-simple.bg-light{color:#111!important}
+
 /* Brand helpers (soft background and text) */
 .bg-brand-soft{background:var(--role-light)!important}
 .text-brand{color:var(--brand)!important}

@@ -1,52 +1,45 @@
 {{-- filepath: d:\Dev\MyProject\GraduationProject\thesis_mgmt\resources\views\components\guest-navbar.blade.php --}}
-<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #003087;">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container-fluid">
         <a class="navbar-brand" href="{{ route('home') }}">
-            &ensp;&ensp;<img src="{{ asset('img/logo.png') }}" alt="CSE Logo" class="me-2" style="height: 30px;">
-            <span class="d-none d-md-inline"></span>
+            <img src="{{ asset('img/logo.png') }}" alt="CSE Logo" style="height: 32px;">
         </a>
+        
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
+        
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link text-white {{ request()->routeIs('home') ? 'active' : '' }}" 
+                    <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" 
                        href="{{ route('home') }}">
-                        <i class="bi bi-house-door me-1"></i>Trang Chủ
+                        Trang Chủ
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white {{ request()->routeIs('guest.library') || request()->routeIs('guest.project.*') ? 'active' : '' }}" 
+                    <a class="nav-link {{ request()->routeIs('guest.library') || request()->routeIs('guest.project.*') ? 'active' : '' }}" 
                        href="{{ route('guest.library') }}">
-                        <i class="bi bi-book me-1"></i>Thư viện Đồ án
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white {{ request()->routeIs('guest.contact') ? 'active' : '' }}" 
-                       href="{{ route('guest.contact') }}">
-                        <i class="bi bi-envelope me-1"></i>Liên Hệ
+                        Thư viện Đồ án
                     </a>
                 </li>
             </ul>
-            <div class="d-flex gap-2">
+            
+            <div class="d-flex gap-2 align-items-center">
                 @auth
-                    {{-- Nếu đã đăng nhập - hiển thị thông tin user và link dashboard --}}
                     <span class="navbar-text text-white me-2 d-none d-md-inline">
-                        <i class="bi bi-person-circle me-1"></i>
                         {{ Auth::user()->display_name ?? Auth::user()->username }}
                     </span>
-                    <a href="{{ route('dashboard') }}" class="btn btn-light btn-sm">
-                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                    <a href="{{ route('dashboard') }}" class="btn btn-light btn-sm px-3">
+                        Dashboard
                     </a>
-                    <a href="{{ route('auth.logout') }}" class="btn btn-outline-light btn-sm">
-                        <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                    <a href="{{ route('auth.logout') }}" class="btn btn-outline-light btn-sm px-3">
+                        Đăng xuất
                     </a>
                 @else
-                    {{-- Nếu chưa đăng nhập - hiển thị nút đăng nhập --}}
-                    <a href="{{ route('auth.login') }}" class="btn btn-light btn-sm">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                    <a href="{{ route('auth.login') }}" class="btn btn-outline-light btn-sm px-4">
+                        Đăng nhập
                     </a>
                 @endauth
             </div>
@@ -55,80 +48,54 @@
 </nav>
 
 <style>
-    /* Navbar styles để đồng bộ với Bootstrap và giữ responsive */
-    .navbar {
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    /* Navbar màu xanh đẹp với shadow nhẹ */
+    .navbar.bg-primary {
+        background-color: #003087 !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
     }
-
-    .navbar-toggler {
-        border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .navbar-toggler:focus {
-        box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
-    }
-
-    .navbar-brand {
-        font-weight: 600;
-        transition: opacity 0.3s ease;
-    }
-
-    .navbar-brand:hover {
-        opacity: 0.8;
-    }
-
+    
+    /* Nav links clean */
     .navbar-nav .nav-link {
-        transition: all 0.3s ease;
-        border-radius: 6px;
-        margin: 0 0.25rem;
+        color: rgba(255,255,255,0.9);
+        padding: 0.5rem 1rem;
+        font-weight: 500;
     }
-
+    
     .navbar-nav .nav-link:hover {
-        background: rgba(255,255,255,0.1);
+        color: #fff;
     }
-
+    
     .navbar-nav .nav-link.active {
-        background: rgba(255,255,255,0.2);
+        color: #fff;
         font-weight: 600;
     }
-
-    .btn-light {
-        border: none;
-        font-weight: 500;
-        transition: all 0.3s ease;
-    }
-
-    .btn-light:hover {
-        background: #f8f9fa;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    }
-
+    
+    /* Buttons đẹp hơn */
     .btn-outline-light {
+        border-width: 2px;
         font-weight: 500;
-        transition: all 0.3s ease;
+        transition: all 0.2s;
     }
-
+    
     .btn-outline-light:hover {
-        background: rgba(255,255,255,0.1);
-        transform: translateY(-1px);
+        background-color: #fff;
+        color: #003087;
     }
-
+    
+    .btn-light {
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-light:hover {
+        background-color: #f8f9fa;
+    }
+    
     /* Mobile responsive */
     @media (max-width: 991px) {
-        .navbar-nav {
-            margin-top: 1rem;
-        }
-        
-        .navbar-nav .nav-link {
-            padding: 0.75rem 1rem;
-            margin: 0.25rem 0;
-        }
-        
         .d-flex.gap-2 {
             margin-top: 1rem;
             flex-direction: column;
-            width: 100%;
         }
         
         .d-flex.gap-2 .btn {

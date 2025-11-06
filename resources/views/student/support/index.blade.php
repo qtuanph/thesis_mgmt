@@ -5,12 +5,12 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-question-circle-fill me-3"></i>YÊU CẦU HỖ TRỢ
+<div class="page-header">
+    <h1>
+        <i class="bi bi-question-circle-fill me-2 text-brand"></i>Yêu cầu hỗ trợ
     </h1>
-    <p class="lead text-muted">Gửi yêu cầu hỗ trợ và theo dõi trạng thái xử lý</p>
-</div>
+    <div class="breadcrumb-text">Gửi yêu cầu hỗ trợ và theo dõi trạng thái xử lý</div>
+ </div>
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -22,28 +22,28 @@
 <!-- Statistics -->
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center">
-            <div class="card-body">
-                <i class="bi bi-inbox-fill text-primary fs-1"></i>
-                <h4 class="mt-2">{{ $stats['total'] }}</h4>
+        <div class="stat-card text-center h-100">
+            <div class="card-body p-3">
+                <i class="bi bi-inbox-fill text-primary icon-2rem"></i>
+                <h5 class="mt-2 fw-semibold">{{ $stats['total'] }}</h5>
                 <small class="text-muted">Tổng yêu cầu</small>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center">
-            <div class="card-body">
-                <i class="bi bi-clock-fill text-warning fs-1"></i>
-                <h4 class="mt-2">{{ $stats['pending'] }}</h4>
+        <div class="stat-card text-center h-100">
+            <div class="card-body p-3">
+                <i class="bi bi-clock-fill text-warning icon-2rem"></i>
+                <h5 class="mt-2 fw-semibold">{{ $stats['pending'] }}</h5>
                 <small class="text-muted">Đang chờ</small>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center">
-            <div class="card-body">
-                <i class="bi bi-check-circle-fill text-success fs-1"></i>
-                <h4 class="mt-2">{{ $stats['resolved'] }}</h4>
+        <div class="stat-card text-center h-100">
+            <div class="card-body p-3">
+                <i class="bi bi-check-circle-fill text-success icon-2rem"></i>
+                <h5 class="mt-2 fw-semibold">{{ $stats['resolved'] }}</h5>
                 <small class="text-muted">Đã giải quyết</small>
             </div>
         </div>
@@ -51,20 +51,20 @@
 </div>
 
 <!-- Actions -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h5>Danh sách yêu cầu của bạn</h5>
-    <a href="{{ route('student.support.create') }}" class="btn btn-primary">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="section-title">Danh sách yêu cầu của bạn</div>
+    <a href="{{ route('student.support.create') }}" class="btn btn-primary-clean">
         <i class="bi bi-plus-circle me-1"></i>Gửi yêu cầu mới
     </a>
 </div>
 
 <!-- Support Requests List -->
-<div class="card border-0 shadow-sm">
-    <div class="card-body">
+<div class="card-clean">
+    <div class="card-body p-0">
         @if($supportRequests->count() > 0)
             <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
+                <table class="table table-hover table-clean mb-0">
+                    <thead class="table-light">
                         <tr>
                             <th>Tiêu đề</th>
                             <th>Độ ưu tiên</th>
@@ -97,7 +97,7 @@
                                 <td>{{ $support->created_at->format('d/m/Y H:i') }}</td>
                                 <td>
                                     <a href="{{ route('student.support.show', $support->id) }}" 
-                                       class="btn btn-sm btn-outline-primary">
+                                       class="btn btn-sm btn-secondary-clean">
                                         <i class="bi bi-eye"></i> Xem
                                     </a>
                                 </td>
@@ -106,14 +106,13 @@
                     </tbody>
                 </table>
             </div>
-            
-            {{ $supportRequests->links() }}
+            <div class="p-3">{{ $supportRequests->links() }}</div>
         @else
             <div class="text-center py-5">
-                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                <i class="bi bi-inbox text-muted icon-3rem"></i>
                 <h5 class="mt-3 text-muted">Chưa có yêu cầu hỗ trợ nào</h5>
                 <p class="text-muted">Gửi yêu cầu hỗ trợ đầu tiên của bạn</p>
-                <a href="{{ route('student.support.create') }}" class="btn btn-primary">
+                <a href="{{ route('student.support.create') }}" class="btn btn-primary-clean">
                     <i class="bi bi-plus-circle me-1"></i>Gửi yêu cầu mới
                 </a>
             </div>

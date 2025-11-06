@@ -83,12 +83,12 @@
             </div>
             <div class="col-md-6">
                 <h5 class="fw-bold">Liên hệ</h5>
-                <p>Địa chỉ: Số 1 Võ Văn Ngân, TP. Thủ Đức, TP. HCM<br>Email: dhspkt@ute.udn.vn<br>Điện thoại: (028) 3822257</p>
+                <p>Địa chỉ: Số 175 Tây Sơn, Phường Kim Liên, Hà Nội<br>Email: vpkcntt@tlu.edu.vn<br>Điện thoại: 077 626 5918</p>
             </div>
         </div>
         <hr style="border-color: rgba(255,255,255,0.2);">
         <div class="text-center mt-3">
-            <small>© 2025 Hệ thống Quản lý Đồ án Tốt nghiệp - UTE</small>
+            <small>© 2025 Hệ thống Quản lý Đồ án Tốt nghiệp - TLU</small>
         </div>
     </div>
 </footer>

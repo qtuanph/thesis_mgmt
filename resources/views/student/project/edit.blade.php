@@ -5,11 +5,15 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-pencil-square me-3"></i>CHỈNH SỬA THÔNG TIN ĐỒ ÁN
-    </h1>
-    <p class="lead text-muted">Cập nhật thông tin đề tài và mô tả đồ án của bạn</p>
+<div class="page-header">
+    <h1><i class="bi bi-pencil-square me-2"></i>Chỉnh sửa thông tin đồ án</h1>
+    <p class="text-muted mb-0">Cập nhật tên đề tài, mô tả và cài đặt công khai</p>
+    <div class="page-actions">
+        <a href="{{ route('student.project') }}" class="btn btn-secondary-clean">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại xem đồ án
+        </a>
+    </div>
+    <hr>
 </div>
 
 @if(session('success'))
@@ -32,32 +36,23 @@
     </div>
 @endif
 
-<!-- Back Button -->
-<div class="mb-4">
-    <a href="{{ route('student.project') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-2"></i>Quay lại xem đồ án
-    </a>
-</div>
-
 <!-- Edit Form -->
-<div class="card border-0 shadow-sm" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-file-earmark-text me-2"></i>Chỉnh sửa thông tin đồ án
-        </h5>
+<div class="card-clean">
+    <div class="card-header-clean">
+        <i class="bi bi-file-earmark-text me-2"></i>Chỉnh sửa thông tin đồ án
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <!-- Project Info Display -->
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="form-label fw-semibold text-muted small">MÃ DỰ ÁN</label>
-                <div class="p-2 bg-light rounded border">
+                <div class="p-2 bg-light rounded">
                     <code class="text-primary">{{ $project->code }}</code>
                 </div>
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-semibold text-muted small">TRẠNG THÁI</label>
-                <div class="p-2 bg-light rounded border">
+                <div class="p-2 bg-light rounded">
                     <span class="badge bg-warning">{{ ucfirst($project->status) }}</span>
                     <small class="text-muted ms-2">Chỉ có thể chỉnh sửa khi ở trạng thái Draft</small>
                 </div>
@@ -170,8 +165,8 @@
                     </a>
                 </div>
                 <div>
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="bi bi-floppy me-2"></i>Lưu thay đổi
+                    <button type="submit" class="btn btn-primary-clean">
+                        <i class="bi bi-floppy me-2"></i> Lưu thay đổi
                     </button>
                 </div>
             </div>
@@ -180,11 +175,9 @@
 </div>
 
 <!-- Help Section -->
-<div class="card border-0 shadow-sm mt-4" style="border-radius: 15px;">
-    <div class="card-header bg-warning bg-opacity-10 border-warning">
-        <h6 class="text-warning mb-0">
-            <i class="bi bi-lightbulb me-2"></i>Lưu ý quan trọng
-        </h6>
+<div class="card-clean mt-4">
+    <div class="card-header-clean">
+        <i class="bi bi-lightbulb me-2"></i>Lưu ý quan trọng
     </div>
     <div class="card-body">
         <ul class="mb-0">

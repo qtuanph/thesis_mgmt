@@ -5,82 +5,12 @@
 
 @section('dashboard-content')
 
-<style>
-    .support-form-card {
-        border-radius: 20px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        overflow: hidden;
-    }
-
-    .form-header {
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        color: white;
-        padding: 2rem;
-    }
-
-    .form-control:focus {
-        border-color: #003087;
-        box-shadow: 0 0 0 0.2rem rgba(0, 48, 135, 0.15);
-    }
-
-    .btn-submit {
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        border: none;
-        padding: 12px 30px;
-        font-weight: 600;
-        border-radius: 10px;
-        transition: all 0.3s ease;
-    }
-
-    .btn-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0, 48, 135, 0.3);
-    }
-
-    .target-type-card {
-        border: 2px solid #e9ecef;
-        border-radius: 15px;
-        padding: 20px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-align: center;
-    }
-
-    .target-type-card:hover {
-        border-color: #003087;
-        background: #f8f9ff;
-        transform: translateY(-5px);
-    }
-
-    .target-type-card.selected {
-        border-color: #003087;
-        background: #e6f0ff;
-    }
-
-    .target-type-card input[type="radio"] {
-        display: none;
-    }
-
-    .target-type-icon {
-        width: 60px;
-        height: 60px;
-        margin: 0 auto 15px;
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 24px;
-    }
-</style>
-
-<div class="text-center mb-4">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-plus-circle-fill me-3"></i>TẠO YÊU CẦU HỖ TRỢ MỚI
+<div class="page-header">
+    <h1>
+        <i class="bi bi-plus-circle-fill me-2 text-brand"></i>Tạo yêu cầu hỗ trợ mới
     </h1>
-    <p class="lead text-muted">Gửi yêu cầu hỗ trợ đến giảng viên hoặc quản trị viên</p>
-</div>
+    <div class="breadcrumb-text">Gửi yêu cầu hỗ trợ đến giảng viên hoặc quản trị viên</div>
+ </div>
 
 @if($errors->any())
     <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
@@ -94,15 +24,13 @@
     </div>
 @endif
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card support-form-card border-0">
-            <div class="form-header">
-                <h4 class="mb-2"><i class="bi bi-headset me-2"></i>Tạo yêu cầu hỗ trợ</h4>
-                <p class="mb-0 opacity-90">Điền thông tin chi tiết để nhận được hỗ trợ nhanh nhất</p>
+<div class="row">
+    <div class="col">
+        <div class="card-clean">
+            <div class="card-header-clean d-flex align-items-center justify-content-between">
+                <div class="section-title"><i class="bi bi-headset me-2"></i>Tạo yêu cầu hỗ trợ</div>
             </div>
-            
-            <div class="card-body p-4">
+            <div class="card-body">
                 <form action="{{ route('student.support.store') }}" method="POST">
                     @csrf
 
@@ -111,12 +39,10 @@
                         <label class="form-label fw-semibold">Gửi yêu cầu đến</label>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <div class="target-type-card" onclick="selectTargetType('admin')">
+                                <div class="role-card" onclick="selectTargetType('admin')">
                                     <input type="radio" name="target_type" value="admin" 
                                            id="target_admin" {{ old('target_type') === 'admin' ? 'checked' : '' }}>
-                                    <div class="target-type-icon">
-                                        <i class="bi bi-shield-check"></i>
-                                    </div>
+                                    <i class="bi bi-shield-check role-icon"></i>
                                     <h6 class="fw-bold mb-2">Quản trị viên</h6>
                                     <p class="text-muted small mb-0">
                                         Vấn đề về hệ thống, tài khoản, lỗi kỹ thuật
@@ -125,12 +51,10 @@
                             </div>
                             
                             <div class="col-md-6">
-                                <div class="target-type-card" onclick="selectTargetType('lecturer')">
+                                <div class="role-card" onclick="selectTargetType('lecturer')">
                                     <input type="radio" name="target_type" value="lecturer" 
                                            id="target_lecturer" {{ old('target_type') === 'lecturer' ? 'checked' : '' }}>
-                                    <div class="target-type-icon">
-                                        <i class="bi bi-person-video2"></i>
-                                    </div>
+                                    <i class="bi bi-person-video2 role-icon"></i>
                                     <h6 class="fw-bold mb-2">Giảng viên</h6>
                                     <p class="text-muted small mb-0">
                                         Hướng dẫn đồ án, học tập, tư vấn chuyên môn
@@ -257,15 +181,15 @@
 
                     <!-- Action Buttons -->
                     <div class="d-flex justify-content-between">
-                        <a href="{{ route('student.support.index') }}" class="btn btn-outline-secondary">
+                        <a href="{{ route('student.support.index') }}" class="btn btn-secondary-clean">
                             <i class="bi bi-arrow-left me-1"></i>Quay lại
                         </a>
                         
                         <div class="d-flex gap-2">
-                            <button type="reset" class="btn btn-outline-primary">
+                            <button type="reset" class="btn btn-secondary-clean">
                                 <i class="bi bi-arrow-clockwise me-1"></i>Làm lại
                             </button>
-                            <button type="submit" class="btn btn-submit text-white">
+                            <button type="submit" class="btn btn-primary-clean">
                                 <i class="bi bi-send-fill me-1"></i>Gửi yêu cầu hỗ trợ
                             </button>
                         </div>
@@ -279,26 +203,29 @@
 <script>
 function selectTargetType(type) {
     // Clear all selections
-    document.querySelectorAll('.target-type-card').forEach(card => {
+    document.querySelectorAll('.role-card').forEach(card => {
         card.classList.remove('selected');
     });
     
     // Mark selected
-    const selectedCard = document.querySelector(`input[value="${type}"]`).closest('.target-type-card');
-    selectedCard.classList.add('selected');
+    const selectedCard = document.querySelector(`input[value="${type}"]`).closest('.role-card');
+    if (selectedCard) selectedCard.classList.add('selected');
     
     // Check radio button
-    document.getElementById(`target_${type}`).checked = true;
+    const radio = document.getElementById(`target_${type}`);
+    if (radio) radio.checked = true;
     
     // Show/hide lecturer selection
     const lecturerSelection = document.getElementById('lecturerSelection');
-    if (type === 'lecturer') {
-        lecturerSelection.style.display = 'block';
-        document.getElementById('target_id').required = true;
-    } else {
-        lecturerSelection.style.display = 'none';
-        document.getElementById('target_id').required = false;
-        document.getElementById('target_id').value = '';
+    if (lecturerSelection) {
+        if (type === 'lecturer') {
+            lecturerSelection.style.display = 'block';
+            document.getElementById('target_id').required = true;
+        } else {
+            lecturerSelection.style.display = 'none';
+            document.getElementById('target_id').required = false;
+            document.getElementById('target_id').value = '';
+        }
     }
 }
 

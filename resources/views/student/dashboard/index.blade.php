@@ -6,298 +6,55 @@
 
 @section('dashboard-content')
 
-<style>
-    .page-title {
-        text-align: center;
-        margin-bottom: 40px;
-    }
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-speedometer2 me-2"></i>Trang chủ</h1>
+        <div class="breadcrumb-text">Theo dõi tiến độ và các mốc quan trọng của đồ án</div>
+    </div>
+</div>
 
-    .page-title h1 {
-        color: var(--primary-blue);
-        font-weight: bold;
-        font-size: 2.2rem;
-        margin-bottom: 10px;
-    }
-
-    .page-subtitle {
-        color: #6c757d;
-        font-size: 16px;
-    }
-
-    /* Timeline Container */
-    .timeline-container {
-        max-width: 1000px;
-        margin: 0 auto;
-        position: relative;
-    }
-
-    /* Timeline */
-    .timeline {
-        position: relative;
-        padding: 20px 0;
-    }
-
-    .timeline::before {
-        content: '';
-        position: absolute;
-        left: 50%;
-        top: 0;
-        bottom: 0;
-        width: 3px;
-        background: #dee2e6;
-        transform: translateX(-50%);
-    }
-
-    .timeline-item {
-        position: relative;
-        margin-bottom: 40px;
-        width: 100%;
-    }
-
-    .timeline-item:nth-child(odd) .timeline-content {
-        margin-right: 55%;
-        text-align: right;
-    }
-
-    .timeline-item:nth-child(even) .timeline-content {
-        margin-left: 55%;
-        text-align: left;
-    }
-
-    .timeline-content {
-        background: white;
-        padding: 25px;
-        border-radius: 15px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-        position: relative;
-        transition: all 0.3s ease;
-        border-left: 4px solid transparent;
-    }
-
-    .timeline-content:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    }
-
-    .timeline-icon {
-        position: absolute;
-        left: 50%;
-        top: 30px;
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transform: translateX(-50%);
-        font-size: 20px;
-        color: white;
-        z-index: 2;
-    }
-
-    .timeline-icon.completed {
-        background: #28a745;
-    }
-
-    .timeline-icon.current {
-        background: #007bff;
-        animation: pulse 2s infinite;
-    }
-
-    .timeline-icon.pending {
-        background: #6c757d;
-    }
-
-    /* Accent border by status */
-    .timeline-content.completed { border-left-color: #28a745; }
-    .timeline-content.current { border-left-color: #007bff; }
-    .timeline-content.pending { border-left-color: #6c757d; }
-
-    @keyframes pulse {
-        0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
-        70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
-    }
-
-    .timeline-date {
-        display: inline-block;
-        background: var(--primary-blue);
-        color: white;
-        padding: 5px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        margin-bottom: 10px;
-    }
-
-    .timeline-title {
-        font-size: 18px;
-        font-weight: bold;
-        color: var(--primary-blue);
-        margin-bottom: 8px;
-    }
-
-    .timeline-description {
-        color: #6c757d;
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .status-badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 15px;
-        font-size: 11px;
-        font-weight: 600;
-        margin-top: 8px;
-    }
-
-    .status-completed {
-        background: #d4edda;
-        color: #155724;
-    }
-
-    .status-current {
-        background: #cce7ff;
-        color: #004085;
-    }
-
-    .status-pending {
-        background: #f8f9fa;
-        color: #6c757d;
-    }
-
-    /* FIX: THÊM STYLES CHO ĐIỂM SỐ */
-    .grade-row {
-        font-weight: 600;
-        border-top: 1px solid rgba(0,0,0,0.1);
-        padding-top: 0.5rem;
-        margin-top: 0.5rem;
-    }
-    
-    .grade-display {
-        font-size: 1.1rem;
-        font-weight: 700;
-        padding: 0.25rem 0.5rem;
-        border-radius: 6px;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
-    }
-    
-    .grade-display.grade-success {
-        background: #d4edda;
-        color: #155724;
-    }
-    
-    .grade-display.grade-info {
-        background: #cce7ff;
-        color: #004085;
-    }
-    
-    .grade-display.grade-primary {
-        background: #cce0ff;
-        color: #003087;
-    }
-    
-    .grade-display.grade-warning {
-        background: #fff3cd;
-        color: #856404;
-    }
-    
-    .grade-display.grade-danger {
-        background: #f8d7da;
-        color: #721c24;
-    }
-    
-    .grade-display.grade-secondary {
-        background: #e2e3e5;
-        color: #383d41;
-    }
-    
-    .grade-letter {
-        font-size: 0.8rem;
-        opacity: 0.8;
-    }
-    
-    .grade-description {
-        font-size: 0.875rem;
-        color: #6c757d;
-        font-style: italic;
-        margin-top: 0.25rem;
-    }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-        .timeline::before {
-            left: 30px;
-        }
-
-        .timeline-item:nth-child(odd) .timeline-content,
-        .timeline-item:nth-child(even) .timeline-content {
-            margin-left: 80px;
-            margin-right: 0;
-            text-align: left;
-        }
-
-        .timeline-icon {
-            left: 30px;
-            transform: translateX(-50%);
-        }
-
-        .page-title h1 {
-            font-size: 1.8rem;
-        }
-    }
-</style>
-
-<div class="page-title">
-    <h1>LỘ TRÌNH ĐỒ ÁN TỐT NGHIỆP</h1>
-    <p class="page-subtitle">Theo dõi tiến độ và các mốc quan trọng trong quá trình thực hiện đồ án của bạn</p>
-    
-    <!-- User stats info -->
-    <div class="row g-3 mt-3 mb-4">
-        <div class="col-md-3">
-            <div class="bg-white rounded-3 p-3 shadow-sm">
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-diagram-3 text-primary fs-4 me-3"></i>
-                    <div>
-                        <div class="fw-bold">{{ $stats['current_project'] }}</div>
-                        <small class="text-muted">Dự án hiện tại</small>
-                    </div>
+<!-- User stats info -->
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card-clean h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-diagram-3 fs-3 text-primary"></i>
+                <div>
+                    <div class="fw-bold">{{ $stats['current_project'] }}</div>
+                    <div class="text-muted small">Dự án hiện tại</div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="bg-white rounded-3 p-3 shadow-sm">
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-percent text-success fs-4 me-3"></i>
-                    <div>
-                        <div class="fw-bold">{{ $stats['project_progress'] }}%</div>
-                        <small class="text-muted">Tiến độ</small>
-                    </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card-clean h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-percent fs-3 text-success"></i>
+                <div>
+                    <div class="fw-bold">{{ $stats['project_progress'] }}%</div>
+                    <div class="text-muted small">Tiến độ</div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="bg-white rounded-3 p-3 shadow-sm">
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-file-text text-warning fs-4 me-3"></i>
-                    <div>
-                        <div class="fw-bold">{{ $stats['completed_submissions'] }}</div>
-                        <small class="text-muted">Bài đã nộp</small>
-                    </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card-clean h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-file-text fs-3 text-warning"></i>
+                <div>
+                    <div class="fw-bold">{{ $stats['completed_submissions'] }}</div>
+                    <div class="text-muted small">Bài đã nộp</div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="bg-white rounded-3 p-3 shadow-sm">
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-bell text-info fs-4 me-3"></i>
-                    <div>
-                        <div class="fw-bold">{{ $stats['unread_notifications'] }}</div>
-                        <small class="text-muted">Thông báo mới</small>
-                    </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card-clean h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-bell fs-3 text-info"></i>
+                <div>
+                    <div class="fw-bold">{{ $stats['unread_notifications'] }}</div>
+                    <div class="text-muted small">Thông báo mới</div>
                 </div>
             </div>
         </div>
@@ -318,19 +75,15 @@
     <div class="alert alert-warning mb-4">
         <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Chưa có dự án</h6>
         <p class="mb-3">Bạn chưa đăng ký đợt đồ án nào. Hãy xem thông tin các đợt bên dưới và đăng ký.</p>
-        <a href="{{ route('student.register.index') }}" class="btn btn-warning">
+        <a href="{{ route('student.register.index') }}" class="btn btn-primary-clean">
             <i class="bi bi-pen me-1"></i>Đăng ký đợt đồ án ngay
         </a>
     </div>
 
     <!-- HIỂN THỊ THÔNG TIN TẤT CẢ ĐỢT ĐỒ ÁN -->
     @if($availableBatches->count() > 0)
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-            <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-                <h5 class="card-title text-white mb-0">
-                    <i class="bi bi-calendar-event me-2"></i>Các đợt đồ án khả dụng
-                </h5>
-            </div>
+        <div class="card-clean mb-3">
+            <div class="card-header-clean"><div class="section-title"><i class="bi bi-calendar-event me-2"></i>Các đợt đồ án khả dụng</div></div>
             <div class="card-body p-0">
                 @foreach($availableBatches as $batch)
                     @php
@@ -344,7 +97,7 @@
                         $canRegister = $registerMilestone && $today->lte(\Carbon\Carbon::parse($registerMilestone->end_date));
                     @endphp
                     
-                    <div class="border-bottom p-4 {{ $isCurrentBatch ? 'bg-light' : '' }}">
+                    <div class="border-bottom p-3 {{ $isCurrentBatch ? 'bg-light' : '' }}">
                         <div class="row">
                             <div class="col-md-8">
                                 <h6 class="fw-bold {{ $isCurrentBatch ? 'text-primary' : '' }}">
@@ -391,14 +144,14 @@
                             </div>
                             <div class="col-md-4 text-end">
                                 @if($canRegister)
-                                    <span class="badge bg-success mb-2">Đang mở đăng ký</span><br>
-                                    <a href="{{ route('student.register.index') }}" class="btn btn-outline-primary btn-sm">
+                                    <span class="badge badge-simple bg-success mb-2">Đang mở đăng ký</span><br>
+                                    <a href="{{ route('student.register.index') }}" class="btn btn-primary-clean btn-sm">
                                         <i class="bi bi-pen me-1"></i>Đăng ký ngay
                                     </a>
                                 @elseif($isUpcoming)
-                                    <span class="badge bg-secondary mb-2">Chưa mở đăng ký</span>
+                                    <span class="badge badge-simple bg-secondary mb-2">Chưa mở đăng ký</span>
                                 @else
-                                    <span class="badge bg-danger mb-2">Hết hạn đăng ký</span>
+                                    <span class="badge badge-simple bg-danger mb-2">Hết hạn đăng ký</span>
                                 @endif
                             </div>
                         </div>
@@ -416,8 +169,19 @@
 
 <!-- TIMELINE CHỈ HIỂN THỊ KHI ĐÃ CÓ PROJECT -->
 @if($user->projects && $milestones->count() > 0)
-<div class="timeline-container">
-    <div class="timeline">
+<div class="card-clean">
+    <div class="card-header-clean"><div class="section-title"><i class="bi bi-flag me-2"></i>Lộ trình đồ án của bạn</div></div>
+    <div class="card-body">
+        <style>
+            /* Minimal Bootstrap-friendly vertical timeline */
+            .timeline { position: relative; }
+            .timeline:before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--bs-border-color); }
+            .timeline-item { position: relative; padding-left: 2.5rem; margin-bottom: 1rem; }
+            .timeline-dot { position: absolute; left: 6px; top: .65rem; width: 16px; height: 16px; border-radius: 50%; background: var(--bs-body-bg); border: 2px solid var(--bs-secondary); }
+            .timeline-item.current .timeline-dot { border-color: var(--bs-primary); background-color: var(--bs-primary); }
+            .timeline-item.completed .timeline-dot { border-color: var(--bs-success); }
+            .timeline-item.pending .timeline-dot { border-color: var(--bs-secondary); }
+        </style>
         @php
             $today = \Carbon\Carbon::today();
             $timelineIcons = [
@@ -430,6 +194,7 @@
             ];
         @endphp
         
+        <div class="timeline">
         @foreach($milestones as $index => $milestone)
             @php
                 $startDate = \Carbon\Carbon::parse($milestone->start_date);
@@ -438,100 +203,96 @@
                 // Xác định trạng thái dựa trên ngày hiện tại (DATE-only)
                 if ($today->gt($endDate)) {
                     $status = 'completed';
-                    $statusClass = 'status-completed';
+                    $statusClass = 'completed';
                     $statusText = 'Đã xong';
                 } elseif ($today->gte($startDate) && $today->lte($endDate)) {
                     $status = 'current';
-                    $statusClass = 'status-current';
+                    $statusClass = 'current';
                     $statusText = 'Đang diễn ra';
                 } else {
                     $status = 'pending';
-                    $statusClass = 'status-pending';
+                    $statusClass = 'pending';
                     $statusText = 'Chưa bắt đầu';
                 }
                 
                 // Icon cho milestone với fallback
                 $icon = $timelineIcons[$milestone->name] ?? 'bi-circle';
+
+                // Tính toán tiến độ theo thời gian (elapsed-based) cho mỗi mốc
+                $totalDays = max(1, $startDate->diffInDays($endDate) + 1);
+                if ($status === 'completed') {
+                    $elapsedDays = $totalDays;
+                    $percent = 100;
+                } elseif ($status === 'current') {
+                    $elapsedDays = $startDate->diffInDays($today) + 1; // tính cả ngày hiện tại
+                    $percent = min(100, round(100 * $elapsedDays / $totalDays));
+                } else {
+                    $elapsedDays = 0;
+                    $percent = 0;
+                }
+
+                // Kiểm tra đã nộp bài cho mốc này chưa (áp dụng cho các mốc có chữ "Nộp")
+                $alreadySubmitted = $user->projects && $user->projects->hasSubmissionFor($milestone->name);
             @endphp
-            
-            <div class="timeline-item">
-                <div class="timeline-icon {{ $status }}">
-                    <i class="{{ $icon }}"></i>
-                </div>
-                <div class="timeline-content {{ $status }}">
-                    <div class="timeline-date">
-                        {{ $startDate->format('d/m') }} - {{ $endDate->format('d/m') }}
-                    </div>
-                    <h4 class="timeline-title">{{ $milestone->name }}</h4>
-                    <p class="timeline-description">
-                        {{ $milestone->description ?? 'Mô tả sẽ được cập nhật' }}
-                    </p>
-                    
-                    <div class="mt-3">
-                        <div class="text-muted small">
-                            <i class="bi bi-calendar me-1"></i> 
-                            Từ {{ $startDate->format('d/m/Y') }} đến {{ $endDate->format('d/m/Y') }}<br>
-                            
-                            @if($status === 'completed')
-                                <i class="bi bi-check-circle-fill text-success me-1"></i>
-                                Đã xong vào {{ $endDate->format('d/m/Y') }}
-                            @elseif($status === 'current')
-                                @php
-                                    $daysLeft = $today->diffInDays($endDate, false);
-                                @endphp
-                                <i class="bi bi-clock text-warning me-1"></i>
-                                Còn {{ max(0, $daysLeft) }} ngày (đến {{ $endDate->format('d/m/Y') }})
-                            @else
-                                @php
-                                    // days until start should never be negative
-                                    $daysToStart = $today->diffInDays($startDate, false);
-                                @endphp
-                                <i class="bi bi-hourglass text-muted me-1"></i>
-                                Bắt đầu sau {{ max(0, $daysToStart) }} ngày
-                            @endif
+            <div class="timeline-item {{ $statusClass }}">
+                <div class="timeline-dot"></div>
+                <div class="bg-white rounded border p-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="{{ $icon }} text-muted"></i>
+                            <div class="fw-semibold">{{ $milestone->name }}</div>
                         </div>
-                        
-                        @if($milestone->name === 'Phân công Giảng viên hướng dẫn' && $user->projects && ($user->projects->supervisor1 || $user->projects->supervisor2))
-                            <div class="mt-2 text-muted small">
-                                @if($user->projects->supervisor1)
-                                    <i class="bi bi-person me-1"></i> GVHD 1: {{ $user->projects->supervisor1->display_name ?? $user->projects->supervisor1->username }}<br>
-                                @endif
-                                @if($user->projects->supervisor2)
-                                    <i class="bi bi-person me-1"></i> GVHD 2: {{ $user->projects->supervisor2->display_name ?? $user->projects->supervisor2->username }}<br>
-                                @endif
-                                <i class="bi bi-bookmark me-1"></i> Đề tài: {{ $user->projects->title }}
-                            </div>
-                        @endif
-                        
-                        @if($milestone->name === 'Nộp đồ án cuối cùng')
-                            <div class="progress mt-2" style="height: 6px;">
-                                <div class="progress-bar" role="progressbar" 
-                                     style="width: {{ $stats['project_progress'] }}%; background: #007bff;" 
-                                     aria-valuenow="{{ $stats['project_progress'] }}" 
-                                     aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                            <div class="text-muted small mt-1">
-                                <i class="bi bi-graph-up me-1"></i> Tiến độ tổng thể: {{ $stats['project_progress'] }}%
-                            </div>
+                        <span class="badge badge-simple {{ $status === 'completed' ? 'bg-success' : ($status === 'current' ? 'bg-primary' : 'bg-secondary') }}">{{ $statusText }}</span>
+                    </div>
+                    <div class="text-muted small mt-1"><i class="bi bi-calendar me-1"></i>{{ $startDate->format('d/m/Y') }} - {{ $endDate->format('d/m/Y') }}</div>
+                    <div class="text-muted mt-2">{{ $milestone->description ?? 'Mô tả sẽ được cập nhật' }}</div>
+
+                    <div class="mt-2 text-muted small">
+                        @if($status === 'completed')
+                            <i class="bi bi-check-circle-fill text-success me-1"></i> Đã xong vào {{ $endDate->format('d/m/Y') }}
+                        @elseif($status === 'current')
+                            @php $daysLeft = $today->diffInDays($endDate, false); @endphp
+                            <i class="bi bi-clock text-warning me-1"></i> Còn {{ max(0, $daysLeft) }} ngày (đến {{ $endDate->format('d/m/Y') }})
+                        @else
+                            @php $daysToStart = $today->diffInDays($startDate, false); @endphp
+                            <i class="bi bi-hourglass text-muted me-1"></i> Bắt đầu sau {{ max(0, $daysToStart) }} ngày
                         @endif
                     </div>
+
+                    <!-- Progress theo thời gian cho từng mốc -->
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar {{ $status === 'completed' ? 'bg-success' : ($status === 'current' ? 'bg-primary' : 'bg-secondary') }}" role="progressbar" style="width: {{ $percent }}%" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="text-muted small mt-1"><i class="bi bi-hourglass-split me-1"></i> Thời gian đã trôi qua: {{ $percent }}%</div>
+
+                    @if($milestone->name === 'Phân công Giảng viên hướng dẫn' && $user->projects && ($user->projects->supervisor1 || $user->projects->supervisor2))
+                        <div class="mt-2 text-muted small">
+                            @if($user->projects->supervisor1)
+                                <i class="bi bi-person me-1"></i> GVHD 1: {{ $user->projects->supervisor1->display_name ?? $user->projects->supervisor1->username }}<br>
+                            @endif
+                            @if($user->projects->supervisor2)
+                                <i class="bi bi-person me-1"></i> GVHD 2: {{ $user->projects->supervisor2->display_name ?? $user->projects->supervisor2->username }}<br>
+                            @endif
+                            <i class="bi bi-bookmark me-1"></i> Đề tài: {{ $user->projects->title }}
+                        </div>
+                    @endif
+
                     
-                    <span class="status-badge {{ $statusClass }}">{{ $statusText }}</span>
-                    
-                    @if($status === 'current' && $milestone->name !== 'Phân công Giảng viên hướng dẫn' && $milestone->name !== 'Chọn đợt làm đồ án')
+                    @if($alreadySubmitted)
+                        <div class="mt-2">
+                            <span class="badge badge-simple bg-success"><i class="bi bi-check2-circle me-1"></i>Đã nộp</span>
+                        </div>
+                    @endif
+
+                    @if($status === 'current' && !$alreadySubmitted && $milestone->name !== 'Phân công Giảng viên hướng dẫn' && $milestone->name !== 'Chọn đợt làm đồ án')
                         <div class="mt-2">
                             @php
                                 // Xác định link nộp bài dựa trên loại milestone
                                 $submissionRoute = '#';
-                                if (stripos($milestone->name, 'đề cương') !== false) {
-                                    $submissionRoute = route('student.submissions.index', ['type' => 'proposal']);
-                                } elseif (stripos($milestone->name, 'báo cáo tiến độ') !== false) {
-                                    $submissionRoute = route('student.submissions.index', ['type' => 'progress']);
-                                } elseif (stripos($milestone->name, 'đồ án cuối cùng') !== false) {
-                                    $submissionRoute = route('student.submissions.index', ['type' => 'final']);
-                                }
+                                // Điều hướng về trang Quản lý Đồ án hợp nhất
+                                $submissionRoute = route('student.submissions.index');
                             @endphp
-                            <a href="{{ $submissionRoute }}" class="btn btn-sm btn-outline-primary">
+                            <a href="{{ $submissionRoute }}" class="btn btn-sm btn-secondary-clean">
                                 <i class="bi bi-upload me-1"></i>Nộp bài
                             </a>
                         </div>
@@ -539,15 +300,15 @@
                 </div>
             </div>
         @endforeach
+        </div>
     </div>
 </div>
 @endif
 
 @endsection
 
-@section('show-fab', 'true')
-@section('fab-title', 'Thông báo mới ({{ $stats["unread_notifications"] }})')
-@section('fab-icon', 'bi bi-bell')
+@section('show-fab')
+@endsection
 
 @section('dashboard-scripts')
 // Smooth scrolling for timeline items
@@ -571,29 +332,15 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// FAB click handler với real data
-const fabEl = document.querySelector('.app-fab');
-if (fabEl) {
-document.querySelector('.app-fab').addEventListener('click', function() {
-    const notificationCount = {{ $stats['unread_notifications'] }};
-    if (notificationCount > 0) {
-        window.location.href = '{{ route("student.notifications.index") }}';
-    } else {
-        alert('Bạn không có thông báo mới!');
-    }
-});
-}
+// (FAB disabled on this page)
 
 // Auto scroll to current milestone
 document.addEventListener('DOMContentLoaded', function() {
-    const currentMilestone = document.querySelector('.timeline-icon.current');
+    const currentMilestone = document.querySelector('.timeline-item.current');
     if (currentMilestone) {
         setTimeout(() => {
-            currentMilestone.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'center' 
-            });
-        }, 1000);
+            currentMilestone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 600);
     }
 });
 @endsection

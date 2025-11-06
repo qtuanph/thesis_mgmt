@@ -5,11 +5,10 @@
 
 @section('dashboard-content')
 
-<div class="text-center mb-5">
-    <h1 class="display-6 fw-bold" style="color: #003087;">
-        <i class="bi bi-person-video2 me-3"></i>GIẢNG VIÊN HƯỚNG DẪN
-    </h1>
-    <p class="lead text-muted">Thông tin liên hệ và quản lý giảng viên hướng dẫn</p>
+<div class="page-header">
+    <h1><i class="bi bi-person-video2 me-2"></i>Giảng viên hướng dẫn</h1>
+    <p class="text-muted mb-0">Thông tin liên hệ và quản lý giảng viên hướng dẫn</p>
+    <hr>
 </div>
 
 @if(session('success'))
@@ -34,11 +33,9 @@
 @endif
 
 <!-- Project Info -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-    <div class="card-header" style="background: linear-gradient(135deg, #003087 0%, #0047b3 100%); border-radius: 15px 15px 0 0;">
-        <h5 class="card-title text-white mb-0">
-            <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án
-        </h5>
+<div class="card-clean mb-4">
+    <div class="card-header-clean">
+        <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án
     </div>
     <div class="card-body">
         <div class="row">
@@ -55,14 +52,14 @@
             <div class="col-md-4 text-end">
                 <div class="d-grid gap-2">
                     @if($canRequestChange && !$existingRequest)
-                        <a href="{{ route('student.supervisors.change-request') }}" class="btn btn-warning btn-sm">
-                            <i class="bi bi-arrow-left-right me-1"></i>Yêu cầu thay đổi GVHD
+                        <a href="{{ route('student.supervisors.change-request') }}" class="btn btn-secondary-clean btn-sm">
+                            <i class="bi bi-arrow-left-right me-1"></i> Yêu cầu thay đổi GVHD
                         </a>
                     @endif
                     
                     @if($canAddSupervisor2 && !$project->supervisor2)
-                        <a href="{{ route('student.supervisors.add-supervisor2') }}" class="btn btn-success btn-sm">
-                            <i class="bi bi-person-plus me-1"></i>Thêm GVHD 2
+                        <a href="{{ route('student.supervisors.add-supervisor2') }}" class="btn btn-primary-clean btn-sm">
+                            <i class="bi bi-person-plus me-1"></i> Thêm GVHD 2
                         </a>
                     @endif
                     
@@ -81,22 +78,17 @@
 
 <!-- Supervisor 1 -->
 @if($project->supervisor1)
-    <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-        <div class="card-header bg-primary text-white" style="border-radius: 15px 15px 0 0;">
-            <h5 class="card-title mb-0">
-                <i class="bi bi-person-check me-2"></i>Giảng viên hướng dẫn chính
-            </h5>
+    <div class="card-clean mb-4">
+        <div class="card-header-clean">
+            <i class="bi bi-person-check me-2"></i>Giảng viên hướng dẫn chính
         </div>
         <div class="card-body">
             <div class="row align-items-center">
                 <div class="col-md-2 text-center">
-                    <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center" 
-                         style="width: 80px; height: 80px;">
-                        <i class="bi bi-person-fill text-white fs-2"></i>
-                    </div>
+                    <i class="bi bi-person-fill text-primary icon-3rem"></i>
                 </div>
                 <div class="col-md-7">
-                    <h4 class="fw-bold text-primary mb-2">{{ $project->supervisor1->display_name ?? $project->supervisor1->username }}</h4>
+                    <h5 class="mb-2">{{ $project->supervisor1->display_name ?? $project->supervisor1->username }}</h5>
                     <p class="text-muted mb-2">
                         <i class="bi bi-building me-2"></i>{{ $project->supervisor1->department ?? 'Khoa Công nghệ thông tin' }}
                     </p>
@@ -124,13 +116,13 @@
                 <div class="col-md-3 text-end">
                     <div class="d-grid gap-2">
                         @if($project->supervisor1->email)
-                            <a href="mailto:{{ $project->supervisor1->email }}" class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-envelope me-1"></i>Gửi email
+                            <a href="mailto:{{ $project->supervisor1->email }}" class="btn btn-secondary-clean btn-sm">
+                                <i class="bi bi-envelope me-1"></i> Gửi email
                             </a>
                         @endif
                         @if($project->supervisor1->phone)
-                            <a href="tel:{{ $project->supervisor1->phone }}" class="btn btn-outline-success btn-sm">
-                                <i class="bi bi-telephone me-1"></i>Gọi điện
+                            <a href="tel:{{ $project->supervisor1->phone }}" class="btn btn-secondary-clean btn-sm">
+                                <i class="bi bi-telephone me-1"></i> Gọi điện
                             </a>
                         @endif
                     </div>
@@ -142,22 +134,17 @@
 
 <!-- Supervisor 2 -->
 @if($project->supervisor2)
-    <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
-        <div class="card-header bg-success text-white" style="border-radius: 15px 15px 0 0;">
-            <h5 class="card-title mb-0">
-                <i class="bi bi-person-plus me-2"></i>Giảng viên hướng dẫn phụ
-            </h5>
+    <div class="card-clean mb-4">
+        <div class="card-header-clean">
+            <i class="bi bi-person-plus me-2"></i>Giảng viên hướng dẫn phụ
         </div>
         <div class="card-body">
             <div class="row align-items-center">
                 <div class="col-md-2 text-center">
-                    <div class="bg-success rounded-circle d-inline-flex align-items-center justify-content-center" 
-                         style="width: 80px; height: 80px;">
-                        <i class="bi bi-person-fill text-white fs-2"></i>
-                    </div>
+                    <i class="bi bi-person-fill text-success icon-3rem"></i>
                 </div>
                 <div class="col-md-7">
-                    <h4 class="fw-bold text-success mb-2">{{ $project->supervisor2->display_name ?? $project->supervisor2->username }}</h4>
+                    <h5 class="mb-2">{{ $project->supervisor2->display_name ?? $project->supervisor2->username }}</h5>
                     <p class="text-muted mb-2">
                         <i class="bi bi-building me-2"></i>{{ $project->supervisor2->department ?? 'Khoa Công nghệ thông tin' }}
                     </p>
@@ -185,13 +172,13 @@
                 <div class="col-md-3 text-end">
                     <div class="d-grid gap-2">
                         @if($project->supervisor2->email)
-                            <a href="mailto:{{ $project->supervisor2->email }}" class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-envelope me-1"></i>Gửi email
+                            <a href="mailto:{{ $project->supervisor2->email }}" class="btn btn-secondary-clean btn-sm">
+                                <i class="bi bi-envelope me-1"></i> Gửi email
                             </a>
                         @endif
                         @if($project->supervisor2->phone)
-                            <a href="tel:{{ $project->supervisor2->phone }}" class="btn btn-outline-success btn-sm">
-                                <i class="bi bi-telephone me-1"></i>Gọi điện
+                            <a href="tel:{{ $project->supervisor2->phone }}" class="btn btn-secondary-clean btn-sm">
+                                <i class="bi bi-telephone me-1"></i> Gọi điện
                             </a>
                         @endif
                     </div>
@@ -202,13 +189,13 @@
 @else
     <!-- NO SUPERVISOR 2 - SHOW ADD OPTION -->
     @if($canAddSupervisor2)
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px; border: 2px dashed #28a745;">
+        <div class="card-clean mb-4">
             <div class="card-body text-center py-5">
-                <i class="bi bi-person-plus text-success" style="font-size: 3rem;"></i>
-                <h5 class="mt-3 text-success">Chưa có GVHD 2</h5>
+                <i class="bi bi-person-plus text-success icon-3rem"></i>
+                <h5 class="mt-3">Chưa có GVHD 2</h5>
                 <p class="text-muted mb-3">Bạn có thể thêm giảng viên hướng dẫn phụ cho dự án của mình</p>
-                <a href="{{ route('student.supervisors.add-supervisor2') }}" class="btn btn-success">
-                    <i class="bi bi-person-plus me-1"></i>Thêm GVHD 2 ngay
+                <a href="{{ route('student.supervisors.add-supervisor2') }}" class="btn btn-primary-clean">
+                    <i class="bi bi-person-plus me-1"></i> Thêm GVHD 2 ngay
                 </a>
                 <div class="mt-3">
                     <small class="text-muted">
@@ -223,11 +210,10 @@
 
 <!-- Change Request Status -->
 @if($existingRequest)
-    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-        <div class="card-header bg-warning text-dark" style="border-radius: 15px 15px 0 0;">
-            <h5 class="card-title mb-0">
-                <i class="bi bi-hourglass-split me-2"></i>Yêu cầu thay đổi GVHD đang chờ xử lý
-            </h5>
+    <div class="card-clean">
+        <div class="card-header-clean d-flex align-items-center justify-content-between">
+            <div><i class="bi bi-hourglass-split me-2"></i>Yêu cầu thay đổi GVHD đang chờ xử lý</div>
+            <span class="badge bg-warning text-dark">{{ ucfirst($existingRequest->status) }}</span>
         </div>
         <div class="card-body">
             <div class="row">
@@ -237,20 +223,16 @@
                     <p class="mb-2"><strong>Lý do:</strong></p>
                     <p class="text-muted">{{ $existingRequest->reason }}</p>
                 </div>
-                <div class="col-md-4 text-end">
-                    <span class="badge bg-warning fs-6">{{ ucfirst($existingRequest->status) }}</span>
-                </div>
+                <div class="col-md-4 text-end"></div>
             </div>
         </div>
     </div>
 @endif
 
 <!-- Guidelines -->
-<div class="card border-0 shadow-sm mt-4" style="border-radius: 15px;">
-    <div class="card-header bg-light" style="border-radius: 15px 15px 0 0;">
-        <h6 class="card-title text-muted mb-0">
-            <i class="bi bi-info-circle me-2"></i>Hướng dẫn
-        </h6>
+<div class="card-clean mt-4">
+    <div class="card-header-clean">
+        <i class="bi bi-info-circle me-2"></i>Hướng dẫn
     </div>
     <div class="card-body">
         <div class="row g-3">
