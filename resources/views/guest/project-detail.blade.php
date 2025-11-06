@@ -5,42 +5,11 @@
 @section('content')
 
 <style>
-    body {
-        background: #f8f9fa;
-    }
-
-    .detail-header {
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        color: white;
-        padding: 2rem;
-        border-radius: 20px 20px 0 0;
-    }
-
-    .detail-card {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-        overflow: hidden;
-    }
-
-    .info-item {
-        background: #f8f9fa;
-        padding: 1rem;
-        border-radius: 10px;
-        margin-bottom: 1rem;
-        border-left: 4px solid #003087;
-    }
-
-    .related-card {
-        border: none;
-        border-radius: 12px;
-        transition: all 0.3s ease;
-    }
-
-    .related-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    }
+    .detail-card { background: #fff; border: 1px solid var(--bs-border-color); border-radius: 16px; overflow: hidden; }
+    .detail-header { background: #003087; color: #ffffff; padding: 1.75rem; }
+    .info-item { background: #f8fafc; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid var(--bs-border-color); }
+    .related-card { border: 1px solid var(--bs-border-color); border-radius: 12px; transition: transform .18s ease, box-shadow .18s ease; }
+    .related-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0,0,0,.06); }
 </style>
 
 <!-- Navbar - SỬ DỤNG COMPONENT CHUNG -->
@@ -49,7 +18,7 @@
 <div class="container my-5">
     <!-- Back Button -->
     <div class="mb-4">
-        <a href="{{ route('guest.library') }}" class="btn btn-outline-secondary">
+        <a href="{{ route('guest.library') }}" class="btn btn-secondary-clean">
             <i class="bi bi-arrow-left me-2"></i>Quay lại thư viện
         </a>
     </div>
@@ -78,10 +47,10 @@
                     </div>
                 </div>
                 <div class="col-lg-4 text-center">
-                    <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 15px;">
-                        <div class="display-4 fw-bold">{{ $project->final_grade }}</div>
-                        <div class="h6">/ 10 điểm</div>
-                        <div class="small">{{ $project->grade_description }}</div>
+                    <div class="p-3 bg-white rounded-3">
+                        <div class="display-6 fw-bold text-{{ $project->grade_color }}">{{ $project->final_grade }}</div>
+                        <div class="small">Điểm đồ án / 10</div>
+                        <div class="small text-muted">{{ $project->grade_description }}</div>
                     </div>
                 </div>
             </div>
@@ -139,7 +108,7 @@
                     </h5>
                     <p class="text-muted mb-3">Tài liệu đồ án hoàn chỉnh của sinh viên</p>
                     <a href="{{ route('guest.project.download', $project->id) }}" 
-                       class="btn btn-success btn-lg">
+                       class="btn btn-primary-clean btn-lg">
                         <i class="bi bi-cloud-download me-2"></i>Tải về đồ án
                     </a>
                 </div>

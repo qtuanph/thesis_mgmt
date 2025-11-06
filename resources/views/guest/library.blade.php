@@ -5,69 +5,13 @@
 @section('content')
 
 <style>
-    body {
-        background: linear-gradient(135deg, #cce0ff 0%, #e6f0ff 100%);
-        min-height: 100vh;
-    }
-
-    .navbar {
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-
-    .library-header {
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        color: white;
-        padding: 3rem 0;
-        margin-bottom: 2rem;
-    }
-
-    .project-card {
-        border: none;
-        border-radius: 15px;
-        transition: all 0.3s ease;
-        overflow: hidden;
-        height: 100%;
-        background: white;
-    }
-
-    .project-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 35px rgba(0,0,0,0.15);
-    }
-
-    .grade-badge {
-        position: absolute;
-        top: 15px;
-        right: 15px;
-        padding: 8px 12px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: 0.9rem;
-        background: white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    .filter-card {
-        background: white;
-        border: none;
-        border-radius: 15px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-
-    .stats-card {
-        background: linear-gradient(135deg, #003087 0%, #0047b3 100%);
-        color: white;
-        border-radius: 15px;
-        padding: 1.5rem;
-        text-align: center;
-    }
-
-    .footer {
-        background: #003087;
-        color: white;
-        padding: 2rem 0;
-        margin-top: 3rem;
-    }
+    .library-header { background: #003087; color: #ffffff; padding: 2.5rem 0; margin-bottom: 2rem; }
+    .project-card { border: 1px solid var(--bs-border-color); border-radius: 12px; transition: transform .18s ease, box-shadow .18s ease; height: 100%; }
+    .project-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,.08); }
+    .grade-badge { position: absolute; top: 12px; right: 12px; padding: 6px 10px; border-radius: 16px; background: #fff; border: 1px solid var(--bs-border-color); font-weight: 600; }
+    .filter-card { background: #fff; border: 1px solid var(--bs-border-color); border-radius: 12px; }
+    .stats-card { background: #f5f8ff; color: #0b1b33; border: 1px solid var(--bs-border-color); border-radius: 12px; padding: 1.25rem; text-align: center; }
+    .footer { background: #003087; color: #e9f2ff; padding: 2rem 0; margin-top: 3rem; }
 </style>
 
 <!-- Navbar - SỬ DỤNG COMPONENT CHUNG -->
@@ -76,10 +20,10 @@
 <!-- Header -->
 <div class="library-header">
     <div class="container text-center">
-        <h1 class="display-4 fw-bold mb-3">
-            <i class="bi bi-book me-3"></i>THƯ VIỆN ĐỒ ÁN CÔNG KHAI
+        <h1 class="display-6 fw-bold mb-2">
+            <i class="bi bi-book me-2"></i>Thư viện đồ án công khai
         </h1>
-        <p class="lead">Tham khảo các đồ án tốt nghiệp xuất sắc của sinh viên Khoa Công nghệ Thông tin</p>
+        <p class="mb-0">Tham khảo các đồ án xuất sắc đã được chấm điểm và công khai</p>
     </div>
 </div>
 
@@ -147,7 +91,7 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">
+                    <button type="submit" class="btn btn-primary-clean w-100">
                         <i class="bi bi-search"></i> Tìm kiếm
                     </button>
                 </div>
@@ -160,7 +104,7 @@
         <div class="row g-4">
             @foreach($projects as $project)
                 <div class="col-lg-4 col-md-6">
-                    <div class="card project-card shadow">
+                    <div class="card project-card">
                         <div class="card-body p-4 position-relative">
                             <!-- Grade Badge -->
                             <div class="grade-badge text-{{ $project->grade_color }}">
@@ -199,7 +143,7 @@
                             
                             <!-- Actions -->
                             <a href="{{ route('guest.project.detail', $project->id) }}" 
-                               class="btn btn-primary w-100">
+                               class="btn btn-secondary-clean w-100">
                                 <i class="bi bi-eye me-1"></i>Xem chi tiết
                             </a>
                         </div>
@@ -224,8 +168,8 @@
 <!-- Footer -->
 <div class="footer">
     <div class="container text-center">
-        <p class="mb-2"><strong>Khoa Công nghệ Thông tin - Trường Đại học ABC</strong></p>
-        <p class="small mb-0">Địa chỉ: 123 Đường ABC, Quận XYZ, TP.HCM | Email: cse@university.edu.vn | SĐT: 028-1234-5678</p>
+        <p class="mb-1"><strong>Thư viện đồ án công khai</strong></p>
+        <p class="small mb-0">Liên hệ: vpkcntt@tlu.edu.vn • 175 Tây Sơn, Đống Đa, Hà Nội</p>
     </div>
 </div>
 

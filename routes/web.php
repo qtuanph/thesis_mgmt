@@ -60,7 +60,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
 });
 
 // Dashboard route sau login
-Route::middleware(['auth'])->get('/dashboard', function () {
+Route::middleware(['auth', 'active'])->get('/dashboard', function () {
     $role = session('role') ?? null;
     return match ($role) {
         'student'  => redirect()->route('student.dashboard'),
@@ -71,7 +71,7 @@ Route::middleware(['auth'])->get('/dashboard', function () {
 })->name('dashboard');
 
 // Student Routes
-Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
+Route::middleware(['auth', 'active', 'role:student'])->prefix('student')->name('student.')->group(function () {
     // Dashboard & Profile
     Route::get('/dashboard', [StudentUserController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile', [StudentUserController::class, 'profile'])->name('profile');
@@ -172,7 +172,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
 });
 
 // Lecturer Routes
-Route::middleware(['auth', 'role:lecturer'])->prefix('lecturer')->name('lecturer.')->group(function () {
+Route::middleware(['auth', 'active', 'role:lecturer'])->prefix('lecturer')->name('lecturer.')->group(function () {
     Route::get('dashboard', [LecturerUserController::class, 'dashboard'])->name('dashboard');
     Route::get('students', [LecturerUserController::class, 'viewStudents'])->name('students');
     Route::get('profile', [LecturerUserController::class, 'profile'])->name('profile');
@@ -211,7 +211,7 @@ Route::middleware(['auth', 'role:lecturer'])->prefix('lecturer')->name('lecturer
 });
 
 // Admin Routes
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', [AdminUserController::class, 'dashboard'])->name('dashboard');
     Route::get('profile', [AdminUserController::class, 'profile'])->name('profile');
     Route::put('profile', [AdminUserController::class, 'updateProfile'])->name('profile.update');
