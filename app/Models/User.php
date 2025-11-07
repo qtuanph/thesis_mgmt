@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
 
 class User extends Authenticatable
 {
@@ -245,7 +244,7 @@ class User extends Authenticatable
      */
     public function cleanupUserFiles()
     {
-        Log::info("Starting cleanup for user: {$this->username} (ID: {$this->id})");
+    // logging removed: user cleanup started
 
         // 1. Xóa submissions files của student
         if ($this->projects) {
@@ -253,7 +252,7 @@ class User extends Authenticatable
             foreach ($submissions as $submission) {
                 $submission->deleteFile();
             }
-            Log::info("Deleted {$submissions->count()} submission files for student {$this->username}");
+            // logging removed: deleted student submission files
         }
 
         // 2. Xóa submissions files của students được giám sát (dual supervision)
@@ -266,7 +265,7 @@ class User extends Authenticatable
             }
         }
         if ($totalSupervisedSubmissions > 0) {
-            Log::info("Deleted {$totalSupervisedSubmissions} supervised submission files for lecturer {$this->username}");
+            // logging removed: deleted supervised submission files
         }
 
         // 3. Xóa thư mục user nếu có
@@ -288,7 +287,6 @@ class User extends Authenticatable
             foreach ($folders as $folder) {
                 if (strpos(basename($folder), $this->username) !== false) {
                     Storage::disk('public')->deleteDirectory($folder);
-                    Log::info("Deleted user folder: {$folder}");
                 }
             }
         }
@@ -300,9 +298,8 @@ class User extends Authenticatable
             
             foreach ($projectFolders as $batchFolder) {
                 $projectPath = $batchFolder . '/' . $projectCode;
-                if (Storage::disk('public')->exists($projectPath)) {
+                    if (Storage::disk('public')->exists($projectPath)) {
                     Storage::disk('public')->deleteDirectory($projectPath);
-                    Log::info("Deleted project folder: {$projectPath}");
                 }
             }
         }

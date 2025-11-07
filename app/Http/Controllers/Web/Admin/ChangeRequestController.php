@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\ChangeRequest;
 use App\Models\Notification;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+ 
 
 class ChangeRequestController extends Controller
 {
@@ -136,15 +136,12 @@ class ChangeRequestController extends Controller
             }
 
             DB::commit();
-            
-            Log::info("Admin approved change request {$id} - Updated {$field} to {$changeRequest->new_supervisor_id}");
 
             return redirect()->route('admin.change-requests.index')
                             ->with('success', 'Đã phê duyệt yêu cầu đổi GVHD và cập nhật dự án thành công!');
                             
         } catch (\Exception $e) {
             DB::rollback();
-            Log::error("Error approving change request {$id}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi phê duyệt: ' . $e->getMessage()]);
         }
     }
@@ -183,13 +180,12 @@ class ChangeRequestController extends Controller
                 'is_read' => false
             ]);
 
-            Log::info("Admin rejected change request {$id} for student {$changeRequest->student->username}");
+            
 
             return redirect()->route('admin.change-requests.index')
                             ->with('success', 'Đã từ chối yêu cầu đổi GVHD.');
                             
         } catch (\Exception $e) {
-            Log::error("Error rejecting change request {$id}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi từ chối: ' . $e->getMessage()]);
         }
     }
@@ -223,7 +219,7 @@ class ChangeRequestController extends Controller
         }
 
         if ($approvedCount > 0) {
-            Log::info("Bulk approved {$approvedCount} change requests");
+            // bulk approve completed
         }
 
         if (empty($errors)) {
@@ -249,13 +245,11 @@ class ChangeRequestController extends Controller
                                    
             $changeRequest->delete();
             
-            Log::info("Admin deleted change request {$id} from student {$studentName}");
             
             return redirect()->route('admin.change-requests.index')
                             ->with('success', 'Đã xóa yêu cầu đổi GVHD thành công.');
                             
         } catch (\Exception $e) {
-            Log::error("Error deleting change request {$id}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi xóa: ' . $e->getMessage()]);
         }
     }

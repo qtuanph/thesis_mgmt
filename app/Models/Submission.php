@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 class Submission extends Model
 {
@@ -64,17 +63,16 @@ class Submission extends Model
         }
 
         try {
-            if (Storage::disk('public')->exists($this->file_path)) {
+                if (Storage::disk('public')->exists($this->file_path)) {
                 $deleted = Storage::disk('public')->delete($this->file_path);
                 if ($deleted) {
-                    Log::info("Deleted submission file: {$this->file_path}");
                     $this->clearFileCache();
                 }
                 return $deleted;
             }
             return true;
         } catch (\Exception $e) {
-            Log::error("Failed to delete submission file: {$e->getMessage()}");
+            // logging removed: failed to delete submission file
             return false;
         }
     }
@@ -122,7 +120,7 @@ class Submission extends Model
                 }
                 return '0.00';
             } catch (\Exception $e) {
-                Log::warning("Cannot get file size for submission {$this->id}: {$e->getMessage()}");
+                // logging removed: cannot get file size for submission
                 return '0.00';
             }
         });
@@ -189,7 +187,7 @@ class Submission extends Model
         try {
             $this->project?->updateStatusBasedOnSubmissions();
         } catch (\Exception $e) {
-            Log::error("Failed to update project status for submission {$this->id}: {$e->getMessage()}");
+            // logging removed: failed to update project status
         }
     }
 

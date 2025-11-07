@@ -26,6 +26,7 @@ Bảng này dùng thống nhất trong toàn bộ tài liệu. Nếu phát sinh 
 | HA | High Availability | Khả dụng cao, giảm gián đoạn dịch vụ. |
 | DB | Database | Cơ sở dữ liệu. |
 | ERD | Entity–Relationship Diagram | Sơ đồ thực thể–quan hệ mô tả cấu trúc dữ liệu. |
+| UML | Unified Modeling Language | Ngôn ngữ mô hình hoá (sơ đồ lớp, use case, trình tự, v.v.). |
 | UI | User Interface | Giao diện người dùng. |
 | UX | User Experience | Trải nghiệm người dùng. |
 | MVC | Model–View–Controller | Mô hình kiến trúc ứng dụng web. |

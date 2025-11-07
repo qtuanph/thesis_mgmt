@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
@@ -230,13 +229,13 @@ class UserManagementController extends Controller
                 ]);
             }
 
-            Log::info("Admin created new user: {$user->username} with role: {$request->role}");
+            
 
             return redirect()->route('admin.users.index')
                             ->with('success', "Tạo người dùng thành công! Tài khoản: {$user->username}, Email: {$user->email}, Vai trò: " . ucfirst($request->role));
             
         } catch (\Exception $e) {
-            Log::error("Error creating user: " . $e->getMessage());
+            
             return back()->withErrors(['error' => 'Lỗi tạo người dùng: ' . $e->getMessage()])->withInput();
         }
     }
@@ -371,16 +370,13 @@ class UserManagementController extends Controller
                 }
             }
 
-            Log::info("Admin updated user {$user->username}", [
-                'updated_fields' => array_keys($updateData),
-                'role_changed' => !$currentRole || $currentRole->name !== $request->role
-            ]);
+            
 
             return redirect()->route('admin.users.show', $user->id)
                             ->with('success', 'Cập nhật thông tin người dùng thành công!');
             
         } catch (\Exception $e) {
-            Log::error("Error updating user {$user->username}: " . $e->getMessage());
+            
             return back()->withErrors(['error' => 'Lỗi cập nhật: ' . $e->getMessage()])->withInput();
         }
     }
@@ -448,18 +444,14 @@ class UserManagementController extends Controller
         }
         
         try {
-            Log::info("Admin deleting user: {$username} (ID: {$id})");
-            
             // User model will automatically cleanup files via boot method
             $user->delete();
-            
-            Log::info("Successfully deleted user: {$username}");
             
             return redirect()->route('admin.users.index')
                             ->with('success', "Xóa người dùng {$username} thành công!");
                             
         } catch (\Exception $e) {
-            Log::error("Error deleting user {$username}: " . $e->getMessage());
+            
             return back()->withErrors(['error' => 'Lỗi xóa người dùng: ' . $e->getMessage()]);
         }
     }
@@ -489,7 +481,7 @@ class UserManagementController extends Controller
                 $user = User::findOrFail($userId);
                 $username = $user->username;
                 
-                Log::info("Bulk deleting user: {$username}");
+                
                 
                 // Auto cleanup files via model boot
                 $user->delete();
@@ -501,7 +493,7 @@ class UserManagementController extends Controller
         }
 
         if ($deletedCount > 0) {
-            Log::info("Bulk deleted {$deletedCount} users");
+            // bulk deletion completed
         }
 
         if (empty($errors)) {

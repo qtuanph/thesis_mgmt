@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use App\Models\User;
 
 class UserController extends Controller
@@ -103,18 +102,13 @@ class UserController extends Controller
         $username = $user->username;
         
         try {
-            Log::info("Admin deleting user: {$username} (ID: {$id})");
-            
             // User model sẽ tự động cleanup files qua boot method
             $user->delete();
-            
-            Log::info("Successfully deleted user and all files: {$username}");
-            
+
             return redirect()->route('admin.users.index')
                             ->with('success', "Xóa người dùng {$username} thành công! Tất cả files đã được dọn dẹp.");
-                            
+
         } catch (\Exception $e) {
-            Log::error("Error deleting user {$username}: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi xóa người dùng: ' . $e->getMessage()]);
         }
     }
@@ -133,11 +127,9 @@ class UserController extends Controller
         $errors = [];
 
         foreach ($request->user_ids as $userId) {
-            try {
+                try {
                 $user = User::findOrFail($userId);
                 $username = $user->username;
-                
-                Log::info("Bulk deleting user: {$username}");
                 
                 // Auto cleanup files via model boot
                 $user->delete();
@@ -149,7 +141,7 @@ class UserController extends Controller
         }
 
         if ($deletedCount > 0) {
-            Log::info("Bulk deleted {$deletedCount} users with file cleanup");
+            // bulk deletion completed
         }
 
         if (empty($errors)) {

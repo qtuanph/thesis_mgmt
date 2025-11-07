@@ -9,7 +9,6 @@ use App\Models\Submission;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class SubmissionController extends Controller
@@ -186,8 +185,6 @@ class SubmissionController extends Controller
                 ->with('success', "Nộp {$documentType} thành công cho: {$milestone->name}!");
 
         } catch (\Exception $e) {
-            Log::error('Error creating submission: '.$e->getMessage());
-
             return back()->withErrors(['error' => 'Lỗi nộp bài: '.$e->getMessage()])->withInput();
         }
     }

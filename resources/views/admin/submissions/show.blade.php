@@ -91,14 +91,7 @@
                             $fileSize = \Storage::disk('local')->size($checkPath);
                             $fileSizeMB = number_format($fileSize / 1024 / 1024, 2);
                         } else {
-                            // DEBUG INFO
-                            \Log::info('Admin: File not found in storage', [
-                                'submission_id' => $submission->id,
-                                'file_path' => $submission->file_path,
-                                'check_path' => $checkPath,
-                                'storage_path' => storage_path('app/private/' . $checkPath),
-                                'file_exists_check' => file_exists(storage_path('app/private/' . $checkPath))
-                            ]);
+                            // debug info removed: Admin file-not-found logging was removed
                         }
                         
                         $iconClass = 'bi-file-earmark text-muted';

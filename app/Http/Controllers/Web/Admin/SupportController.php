@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
+
 use App\Models\SupportRequest;
 use App\Models\SupportMessage;
 use App\Models\User;
@@ -162,7 +162,6 @@ class SupportController extends Controller
                             ->with('success', $successMessage);
 
         } catch (\Exception $e) {
-            Log::error("Error adding admin message: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi gửi tin nhắn: ' . $e->getMessage()]);
         }
     }
@@ -242,7 +241,6 @@ class SupportController extends Controller
                                               📝 Yêu cầu này sẽ biến mất khỏi danh sách admin và chuyển sang người được phân công xử lý.');
 
         } catch (\Exception $e) {
-            Log::error("Error assigning support request: " . $e->getMessage());
             return back()->withErrors(['error' => 'Lỗi phân công: ' . $e->getMessage()]);
         }
     }

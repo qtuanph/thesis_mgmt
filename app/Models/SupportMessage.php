@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Log;
+
 
 class SupportMessage extends Model
 {
@@ -130,13 +130,7 @@ class SupportMessage extends Model
                 }
             }
 
-            Log::info('Creating SupportMessage:', [
-                'support_request_id' => $message->support_request_id,
-                'sender_id'          => $message->sender_id,
-                'sender_type'        => $message->sender_type,
-                'is_internal'        => $message->is_internal,
-                'is_solution'        => $message->is_solution,
-            ]);
+            // logging removed: support message creation debug
         });
     }
 }

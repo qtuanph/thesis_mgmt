@@ -9,7 +9,6 @@ use App\Models\Batch;
 use App\Models\User;
 use App\Models\PublicProject;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use App\Models\Notification;
 use App\Models\Milestone;
@@ -236,7 +235,7 @@ class ProjectController extends Controller
     public function moveToPublic(Request $request, $id)
     {
         try {
-            Log::info("=== MOVE TO PUBLIC START === Project ID: {$id}");
+            
             
             $project = Project::with([
                 'student',
@@ -246,30 +245,30 @@ class ProjectController extends Controller
                 'submissions.milestone'
             ])->findOrFail($id);
             
-            Log::info("Project loaded: {$project->title}");
+            
             
             // ==================== VALIDATION ====================
             
             // 1. KIỂM TRA ĐÃ TỒN TẠI TRONG PUBLIC CHƯA
             if (PublicProject::where('project_id', $project->id)->exists()) {
-                Log::warning("Project {$id} already exists in public library");
+                
                 return back()->with('warning', '⚠️ Dự án này đã có trong thư viện công khai rồi!');
             }
             
             // 2. KIỂM TRA ĐIỂM SỐ
             if ($project->final_grade === null) {
-                Log::warning("Project {$id} has no grade");
+                
                 return back()->with('error', '❌ Không thể chuyển! Dự án chưa được chấm điểm.');
             }
             
             if ($project->final_grade < 7.0) {
-                Log::warning("Project {$id} grade too low: {$project->final_grade}");
+                
                 return back()->with('error', "❌ Không thể chuyển! Điểm số phải >= 7.0 (hiện tại: {$project->final_grade}/10)");
             }
             
             // 3. KIỂM TRA FILE TÀI LIỆU
             if ($project->submissions->count() === 0) {
-                Log::warning("Project {$id} has no submissions");
+                
                 return back()->with('error', '❌ Không thể chuyển! Dự án chưa có bài nộp nào.');
             }
             
@@ -291,15 +290,13 @@ class ProjectController extends Controller
             }
             
             if (empty($submissionFiles)) {
-                Log::warning("Project {$id} has no valid files");
                 return back()->with('error', '❌ Không thể chuyển! Không tìm thấy file tài liệu hợp lệ. Sinh viên cần nộp bài có file đính kèm.');
             }
             
-            Log::info("Found " . count($submissionFiles) . " submission files");
+            
             
             // 4. KIỂM TRA is_public FLAG
             if (!$project->is_public) {
-                Log::warning("Project {$id} is not marked as public by student");
                 return back()->with('error', '❌ Không thể chuyển! Sinh viên chưa đồng ý công khai dự án này.');
             }
 
@@ -313,18 +310,18 @@ class ProjectController extends Controller
             $zipDir = dirname($zipPath);
             if (!file_exists($zipDir)) {
                 mkdir($zipDir, 0755, true);
-                Log::info("Created directory: {$zipDir}");
+                
             }
             
             // Xóa file ZIP cũ nếu tồn tại
             if (file_exists($zipPath)) {
                 unlink($zipPath);
-                Log::info("Deleted old ZIP: {$zipPath}");
+                
             }
             
             $zip = new ZipArchive();
             if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {
-                Log::error("Cannot create ZIP file: {$zipPath}");
+                
                 return back()->with('error', '❌ Lỗi tạo file ZIP!');
             }
             
@@ -341,9 +338,9 @@ class ProjectController extends Controller
                     );
                     $zip->addFile($filePath, $zipEntryName);
                     $addedFiles++;
-                    Log::info("Added to ZIP: {$zipEntryName}");
+                    
                 } else {
-                    Log::warning("File not found: {$filePath}");
+                    
                 }
             }
             
@@ -354,18 +351,16 @@ class ProjectController extends Controller
                 if (file_exists($zipPath)) {
                     unlink($zipPath);
                 }
-                Log::error("No files added to ZIP");
                 return back()->with('error', '❌ Không thể tạo file ZIP! Không có file hợp lệ.');
             }
             
-            Log::info("Created ZIP file: {$zipFileName} with {$addedFiles} files, size: " . filesize($zipPath) . " bytes");
+            
 
             // ==================== TẠO PUBLIC PROJECT ====================
             
             DB::beginTransaction();
             
             try {
-                Log::info("Creating public project for project {$id}");
             
             // CHUẨN BỊ DỮ LIỆU
             $publicProjectData = [
@@ -384,17 +379,17 @@ class ProjectController extends Controller
                 'added_at' => now()
             ];
             
-            Log::info("Public project data: ", $publicProjectData);
+            
             
             // TẠO RECORD
             $publicProject = PublicProject::create($publicProjectData);
             
-            Log::info("Public project created with ID: {$publicProject->id}");
+            
             
             // CẬP NHẬT STATUS
             $project->update(['status' => 'archived']);
             
-            Log::info("Project status updated to archived");
+            
             
             // THÔNG BÁO CHO SINH VIÊN
             Notification::create([
@@ -422,7 +417,7 @@ class ProjectController extends Controller
             
             DB::commit();
             
-            Log::info("=== MOVE TO PUBLIC SUCCESS === Public Project ID: {$publicProject->id}");
+            
 
             return redirect()->route('admin.projects.show', $id)
                             ->with('success', "✅ Đã chuyển dự án '{$project->title}' sang thư viện công khai thành công! 
@@ -439,27 +434,18 @@ class ProjectController extends Controller
                 // Xóa file ZIP nếu có lỗi
                 if (isset($zipPath) && file_exists($zipPath)) {
                     unlink($zipPath);
-                    Log::info("Deleted ZIP file due to error: {$zipPath}");
                 }
                 
-                Log::error("=== MOVE TO PUBLIC ERROR === Project ID: {$id}");
-                Log::error("Error message: " . $e->getMessage());
-                Log::error("Stack trace: " . $e->getTraceAsString());
                 
                 return back()->with('error', '❌ Lỗi chuyển sang public: ' . $e->getMessage() . '<br><br><small>Chi tiết lỗi đã được ghi vào log. Vui lòng liên hệ developer nếu lỗi tiếp diễn.</small>');
             }
                             
         } catch (\Exception $e) {
             // Outer catch for validation errors before DB transaction
-            Log::error("=== MOVE TO PUBLIC VALIDATION ERROR === Project ID: {$id}");
-            Log::error("Error message: " . $e->getMessage());
-            
             // Xóa file ZIP nếu đã tạo
             if (isset($zipPath) && file_exists($zipPath)) {
                 unlink($zipPath);
-                Log::info("Deleted ZIP file due to validation error: {$zipPath}");
             }
-            
             return back()->with('error', '❌ Lỗi: ' . $e->getMessage());
         }
     }
@@ -479,10 +465,8 @@ class ProjectController extends Controller
                     // Copy file
                     Storage::disk('local')->copy($originalPath, $publicPath);
 
-                    Log::info("Copied file to public: {$originalPath} → {$publicPath}");
-
                 } catch (\Exception $e) {
-                    Log::error("Error copying file to public: " . $e->getMessage());
+                    // ignore copy errors for individual files
                 }
             }
         }

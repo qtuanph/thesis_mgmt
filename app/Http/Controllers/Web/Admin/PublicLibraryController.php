@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\PublicProject;
 use App\Models\Project;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
+
 
 class PublicLibraryController extends Controller
 {
@@ -104,13 +104,11 @@ class PublicLibraryController extends Controller
             // Xóa file ZIP nếu tồn tại
             if ($publicProject->file_path && Storage::disk('local')->exists($publicProject->file_path)) {
                 Storage::disk('local')->delete($publicProject->file_path);
-                Log::info("Deleted ZIP file: {$publicProject->file_path}");
             }
             
             // Cập nhật lại status của project gốc nếu cần (chuyển về graded thay vì completed)
             if ($publicProject->project) {
                 $publicProject->project->update(['status' => 'graded']);
-                Log::info("Updated project {$publicProject->project_id} status to graded");
             }
             
             $publicProject->delete();
@@ -119,7 +117,6 @@ class PublicLibraryController extends Controller
                             ->with('success', '✅ Đã xóa dự án khỏi thư viện công khai và xóa file ZIP!');
                             
         } catch (\Exception $e) {
-            Log::error("Error deleting public project {$id}: " . $e->getMessage());
             return back()->with('error', '❌ Lỗi khi xóa: ' . $e->getMessage());
         }
     }
@@ -135,11 +132,6 @@ class PublicLibraryController extends Controller
         $fullPath = storage_path('app/' . $publicProject->file_path);
         
         if (!$publicProject->file_path || !file_exists($fullPath)) {
-            Log::error("Public project file not found", [
-                'id' => $id,
-                'file_path' => $publicProject->file_path,
-                'full_path' => $fullPath
-            ]);
             return back()->with('error', '❌ File không tồn tại!');
         }
         
