@@ -107,7 +107,7 @@
             <h6 class="fw-bold mb-2">
                 <i class="bi bi-chat-text me-2"></i>Lý do đổi GVHD
             </h6>
-            <div class="p-3 bg-light rounded border-soft">
+            <div class="p-3 bg-light rounded border-soft text-prewrap">
                 {!! nl2br(e($changeRequest->reason)) !!}
             </div>
         </div>

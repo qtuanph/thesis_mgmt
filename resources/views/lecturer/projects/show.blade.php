@@ -90,7 +90,7 @@
             <h6 class="fw-bold text-success mb-2">
                 <i class="bi bi-card-text me-2"></i>Mô tả đề tài
             </h6>
-            <p class="text-muted">{{ $project->description }}</p>
+            <p class="text-muted text-prewrap">{{ $project->description }}</p>
         </div>
     </div>
 </div>

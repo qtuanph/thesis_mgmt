@@ -36,7 +36,7 @@
                 <h6 class="mb-3">Thông tin chi tiết</h6>
                 <div class="mb-3">
                     <strong>Mô tả đề tài:</strong>
-                    <p class="text-muted mt-2">{{ $project->description }}</p>
+                    <p class="text-muted mt-2 text-prewrap">{{ $project->description }}</p>
                 </div>
                 <div class="row g-3">
                     <div class="col-sm-6">

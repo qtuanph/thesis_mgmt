@@ -221,7 +221,7 @@
                     <p class="mb-2"><strong>Yêu cầu từ:</strong> {{ $existingRequest->created_at->format('d/m/Y H:i') }}</p>
                     <p class="mb-2"><strong>Loại:</strong> {{ $existingRequest->supervisor_type === 'supervisor1' ? 'GVHD chính' : 'GVHD phụ' }}</p>
                     <p class="mb-2"><strong>Lý do:</strong></p>
-                    <p class="text-muted">{{ $existingRequest->reason }}</p>
+                    <p class="text-muted text-prewrap">{{ $existingRequest->reason }}</p>
                 </div>
                 <div class="col-md-4 text-end"></div>
             </div>

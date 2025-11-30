@@ -45,7 +45,9 @@
     <div class="card-body">
         <!-- Notification Content -->
         <div class="mb-4">
+            <div class="text-prewrap">
             {!! nl2br(e($notification->message)) !!}
+            </div>
         </div>
         
         <!-- User Info -->

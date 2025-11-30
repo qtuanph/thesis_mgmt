@@ -27,7 +27,7 @@
         <!-- Description -->
         <div class="mb-4">
             <h6 class="mb-2"><i class="bi bi-file-text me-2"></i>Mô tả đề tài</h6>
-            <p class="text-muted mb-0">{{ $project->description }}</p>
+            <p class="text-muted mb-0 text-prewrap">{{ $project->description }}</p>
         </div>
         
         <!-- Project Info -->

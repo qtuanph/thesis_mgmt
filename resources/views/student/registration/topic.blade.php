@@ -133,9 +133,59 @@
 <div class="card-clean mb-4">
     <div class="card-header-clean d-flex justify-content-between align-items-center">
         <div class="section-title">Bước 3: Thông tin đề tài đồ án</div>
-        <span class="badge bg-primary">Đang điền</span>
+        @if(isset($milestoneAccess) && $milestoneAccess['canAccess'])
+            <span class="badge bg-primary">Đang điền</span>
+        @else
+            <span class="badge bg-warning">Chưa đến thời gian</span>
+        @endif
     </div>
     <div class="card-body">
+        @if(isset($milestoneAccess) && !$milestoneAccess['canAccess'])
+            <!-- Timeline chưa đến hoặc đã hết -->
+            @if($milestoneAccess['status'] === 'not_started')
+                <div class="alert alert-warning">
+                    <i class="bi bi-clock-history me-2"></i>
+                    <strong>Chưa đến thời gian đăng ký đề tài</strong>
+                    <p class="mb-0 mt-2">
+                        Đăng ký đề tài sẽ mở từ 
+                        <strong>{{ \Carbon\Carbon::parse($milestoneAccess['start_date'])->format('d/m/Y') }}</strong>
+                        đến 
+                        <strong>{{ \Carbon\Carbon::parse($milestoneAccess['end_date'])->format('d/m/Y') }}</strong>
+                    </p>
+                    <p class="mb-0 mt-2">
+                        <i class="bi bi-hourglass-split"></i> Còn <strong>{{ abs($milestoneAccess['days_until']) }}</strong> ngày nữa
+                    </p>
+                </div>
+            @elseif($milestoneAccess['status'] === 'ended')
+                <div class="alert alert-danger">
+                    <i class="bi bi-x-circle-fill me-2"></i>
+                    <strong>Đã hết thời gian đăng ký đề tài</strong>
+                    <p class="mb-0 mt-2">
+                        Thời gian đăng ký đã kết thúc vào {{ \Carbon\Carbon::parse($milestoneAccess['end_date'])->format('d/m/Y') }}.
+                        Bạn không thể thay đổi GVHD hoặc đề tài sau thời gian này.
+                        Vui lòng liên hệ phòng đào tạo nếu cần hỗ trợ.
+                    </p>
+                </div>
+            @else
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    {{ $milestoneAccess['message'] }}
+                </div>
+            @endif
+
+            <div class="text-center mt-4">
+                <a href="{{ route('student.dashboard') }}" class="btn btn-secondary-clean">
+                    <i class="bi bi-house-door"></i> Quay lại Dashboard
+                </a>
+            </div>
+        @else
+            <!-- Form đăng ký đề tài bình thường -->
+            <div class="alert alert-info mb-4">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong>Lưu ý quan trọng:</strong> Sau khi hoàn tất bước này và hết thời gian "Phân công Giảng viên hướng dẫn", 
+                bạn sẽ không thể thay đổi GVHD hoặc tên đề tài nữa.
+            </div>
+
         <!-- FORM -->
         <form action="{{ route('student.register.topic.submit', $project->id) }}" method="POST" id="topicForm">
             @csrf
@@ -219,6 +269,7 @@
                 </div>
             </div>
         </form>
+        @endif
     </div>
 </div>
 

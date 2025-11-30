@@ -190,7 +190,7 @@ body{background:#f8f9fa;overflow-x:hidden}
 /* Text helpers */
 .text-muted-600{color:#475569!important}
 .text-nowrap{white-space:nowrap!important}
-.text-prewrap{white-space:pre-wrap!important}
+.text-prewrap{white-space:pre-wrap!important;overflow-wrap:break-word!important}
 
 /* Height helpers */
 .max-h-420{max-height:420px!important}

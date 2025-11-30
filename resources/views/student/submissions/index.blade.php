@@ -127,7 +127,7 @@
                     <div class="card-clean h-100">
                         <div class="card-body text-center">
                             <h6 class="mb-1">{{ $milestone->name }}</h6>
-                            <p class="small text-muted">{{ $milestone->description }}</p>
+                            <p class="small text-muted text-prewrap">{{ $milestone->description }}</p>
                             <p class="small text-muted mb-1">
                                 <i class="bi bi-calendar me-1"></i>{{ $startDate->format('d/m/Y') }} - {{ $endDate->format('d/m/Y') }}
                             </p>

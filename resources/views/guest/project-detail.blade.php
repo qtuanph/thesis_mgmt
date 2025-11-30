@@ -60,7 +60,7 @@
             <!-- Description -->
             <div class="mb-4">
                 <h5 class="fw-bold text-primary mb-3">Mô tả đề tài</h5>
-                <p class="lead text-muted">{{ $project->description }}</p>
+                <p class="lead text-muted text-prewrap">{{ $project->description }}</p>
             </div>
             
             <!-- Info Grid -->

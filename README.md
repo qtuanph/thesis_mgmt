@@ -222,153 +222,161 @@ HK1_2026_2027_DOT1 ← Mới nhất (Aug 2026)
 - ✅ **Batch sorting logic hoàn chỉnh** - 3-section display với highlight
 - ✅ **Section-based table view** - Visual separation cho trạng thái
 - ✅ **Current batch highlighting** - Nhấn mạnh đợt đang diễn ra
-- ✅ **Smart sorting rules** - Cũ→Mới, Gần→Xa, Mới→Cũ cho từng section
+# HỆ THỐNG QUẢN LÝ ĐỒ ÁN TỐT NGHIỆP (thesis_mgmt)
 
+Phiên bản README cập nhật - 2025-11-10
+
+Mô tả ngắn
 ---
+Hệ thống quản lý đồ án tốt nghiệp dành cho Khoa/Cơ sở đào tạo, hỗ trợ các vai trò: Sinh viên, Giảng viên, Quản trị viên. Ứng dụng được xây dựng bằng Laravel (PHP) theo kiến trúc MVC, tập trung vào quản lý đợt đồ án (batches), milestone, nộp bài (submissions), yêu cầu hỗ trợ và thư viện đồ án công khai.
 
-## I. TECHNICAL SPECIFICATIONS
+Mục tiêu của README này
+---
+- Tóm tắt cấu trúc dự án và trạng thái hiện tại
+- Hướng dẫn chạy project (setup, cấu hình môi trường)
+- Tài liệu kỹ thuật ngắn: models, controllers, database, business rules
+- Ghi chú thay đổi quan trọng (đã xóa các gọi log trong controller/model/view theo yêu cầu)
+- Các bước tiếp theo và cách đóng góp
 
-### **Framework & Dependencies:**
-- ✅ Laravel 12.30.1
-- ✅ PHP 8.4.11  
-- ✅ MySQL Database
-- ✅ Bootstrap 5.3.8
-- ✅ Bootstrap Icons 1.13.1
+Nội dung chính
+---
+1. Công nghệ chính
+2. Cài đặt & khởi chạy (local)
+3. Cấu hình môi trường
+4. Cơ sở dữ liệu (schema & migration notes)
+5. Kiến trúc code & điểm cần lưu ý
+6. Thay đổi quan trọng (logs)
+7. Kiểm thử & kiểm tra nhanh
+8. Tiếp theo / To-do / Contributing
 
-### **File Structure:**
+1) Công nghệ chính
+---
+- Backend: Laravel (php framework)
+- PHP >= 8.x (dự án dùng PHP 8.4.x trong tài liệu)
+- Database: MySQL (hoặc MariaDB)
+- Frontend: Blade templates + Bootstrap 5
+- Các package chính: được quản lý bằng Composer (xem `composer.json`)
+
+2) Cài đặt & khởi chạy (local)
+---
+Mô tả ngắn các bước để chạy project trên máy dev (Windows / PowerShell):
+
+1. Clone repository và chuyển vào thư mục:
+
+```powershell
+git clone <repo_url> thesis_mgmt
+cd thesis_mgmt
 ```
-thesis_mgmt/
-├── app/Http/Controllers/Web/
-│   ├── AuthController.php ✅
-│   ├── Student/UserController.php ✅  
-│   ├── Lecturer/UserController.php ✅
-│   └── Admin/UserController.php ✅
-├── app/Models/ (13 models) ✅
-├── app/Http/Middleware/RoleMiddleware.php ✅
-├── routes/web.php ✅
-└── resources/views/ (完整 view structure) ✅
+
+2. Cài phụ thuộc PHP bằng Composer (nếu chưa có Composer, cài Composer trước):
+
+```powershell
+composer install --no-interaction --prefer-dist
 ```
 
-### **Database Users:**
-- **Admin:** username: `admin`, password: `password123`
-- **Lecturer:** username: `lecturer1`, password: `password123`  
-- **Student:** username: `student1`, password: `password123`
+3. Tạo file môi trường `.env` (sao chép từ `.env.example` nếu có) và cập nhật cấu hình DB, APP_KEY, v.v.:
 
+```powershell
+cp .env.example .env
+# (sửa .env theo DB và môi trường local của bạn)
+php artisan key:generate
+```
+
+4. Thiết lập database:
+- Nếu bạn có SQL schema sẵn (dự án có `database/updated_schema.sql`), có thể import file đó.
+- Hoặc chạy migrations/seeds (nếu migration được cung cấp):
+
+```powershell
+php artisan migrate --seed
+```
+
+5. Chạy built-in server (hoặc cấu hình vhost):
+
+```powershell
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+6. Truy cập: http://127.0.0.1:8000
+
+Lưu ý: dự án có thể chứa dữ liệu test đã seed sẵn; xem `database/seeders/DatabaseSeeder.php`.
+
+3) Cấu hình môi trường (chỉ dẫn nhanh)
 ---
+- `.env` quan trọng: DB_CONNECTION, DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+- Mail: nếu cần gửi email, cấu hình `MAIL_*` trong `.env` (gợi ý dùng Mailtrap cho dev)
+- Storage: dự án sử dụng disk `local` và prefix `private/` cho các file nộp; chạy `php artisan storage:link` nếu cần public disk.
 
-## J. CHANGELOG & UPDATES
-
-### **Latest Update - 23/09/2025:**
-- ✅ **Hoàn thành Authentication System** - Login, logout, password change
-- ✅ **Profile Management hoàn chỉnh** - View và edit cho cả 3 roles
-- ✅ **Dashboard real data integration** - Tất cả data từ database thực
-- ✅ **Responsive design improvement** - Mobile-first với professional UI
-- ✅ **Security enhancement** - Role middleware, input validation, CSRF
-- ✅ **Student timeline system** - 5-step project timeline với progress tracking
-- ✅ **Admin system overview** - Statistics và management tools display
-
-### **Previous Updates:**
-- ✅ **Database setup** - 13 bảng với test data
-- ✅ **Models relationships** - Hoàn chỉnh 13 models với associations  
-- ✅ **Basic routing** - Role-based route structure
-- ✅ **Initial views** - Layout system và basic pages
-
+4) Cơ sở dữ liệu (schema & notes)
 ---
+- Dự án mô tả 13 bảng chính: `users`, `roles`, `user_roles`, `semesters`, `batches`, `projects`, `milestones`, `submissions`, `notifications`, `support_requests`, `support_messages`, `change_requests`, `public_projects`.
+- Một số file/buider migration có thể nằm trong `database/migrations` và `database/seeders`.
+- Nếu bạn có `database/updated_schema.sql`, import trực tiếp vào MySQL để khởi tạo schema và dữ liệu test nhanh.
 
-**🎯 Project Status: ON TRACK**  
-**📈 Progress: 75% Complete**  
-**🚀 Next Milestone: User Management System**  
-**⏰ Target Completion: Tháng 10/2025**
+Thiết kế quan trọng:
+- `projects.student_id` là UNIQUE — mỗi sinh viên chỉ 1 dự án
+- `submissions` liên kết với `milestones` để phân loại loại nộp (proposal/progress/final)
+- `public_projects` lưu metadata và đường dẫn file ZIP khi chuyển sang thư viện công khai
 
+5) Kiến trúc code & điểm cần lưu ý
 ---
+- Controllers chia theo vai trò trong `app/Http/Controllers/Web/{Student, Lecturer, Admin}`.
+- Models chính nằm ở `app/Models` (13 models). Các quan hệ Eloquent đã triển khai giữa User, Project, Submission, Milestone, Notification, SupportRequest, ChangeRequest, PublicProject.
+- Middleware phân quyền: có `RoleMiddleware` để bảo vệ route theo role.
+- Views: Blade templates trong `resources/views`. Layout chung ở `resources/views/layouts`.
+- Console commands (scheduling/automation): `app/Console/Commands` chứa một số command như `MilestoneAutomationCommand` và `ProjectsProcessCommand`.
 
-> **Ghi chú quan trọng:** Hệ thống hiện tại đã có đầy đủ authentication, authorization, và profile management. Database đã setup hoàn chỉnh với test data. Frontend đã responsive và professional. Tiếp theo sẽ focus vào business logic controllers và file upload system.
+Gợi ý dev:
+- Khi chỉnh sửa file upload/IO, luôn kiểm tra `storage` disk được cấu hình và quyền truy cập.
+- File submissions được lưu với prefix `private/` trên disk local (ở code có chèn 'private/').
 
-3. **Project Management** (2 bảng):
-   - `milestones`: mốc thời gian nộp bài
-   - `projects`: đồ án (1 sinh viên = 1 đồ án, có supervisor)
+6) Thay đổi quan trọng đã thực hiện (LOGS)
+---
+Yêu cầu gần đây: loại bỏ các dòng gọi log trực tiếp trong controllers/models/views vì bạn muốn không lưu log ở controller.
 
-4. **Submission & Feedback** (1 bảng):
-   - `submissions`: bài nộp theo milestone + feedback
+Những thay đổi đã áp dụng trong repo ngày 2025-11-10:
+- Đã xóa các gọi `Log::info`, `Log::error`, `Log::warning`, `\Log::info` trong:
+  - `app/Http/Controllers/...` (các controller trong `Web/Student` và `Web/Admin` và các controller khác tìm thấy)
+  - `app/Models/SupportMessage.php`, `app/Models/User.php`, `app/Models/Submission.php`
+  - `resources/views/admin/submissions/show.blade.php` (đã xóa debug log trong view)
+- Giữ nguyên: notifications, lỗi trả về cho user, try/catch blocks, và các thao tác dữ liệu. Chỉ loại bỏ các dòng ghi log chứ không thay đổi logic nghiệp vụ.
 
-5. **Support System** (2 bảng):
-   - `change_requests`: yêu cầu đổi giảng viên
-   - `support_requests`: yêu cầu hỗ trợ từ sinh viên
+Lý do: giảm clutter logging tại controller/model, tránh log sensitive info trong view; nếu cần audit, đề xuất đưa logging vào observer/middleware hoặc job queue.
 
-6. **Communication** (1 bảng):
-   - `notifications`: thông báo hệ thống
+7) Kiểm thử & kiểm tra nhanh
+---
+- Sau khi chỉnh sửa log: đã chạy `php -l` để kiểm tra cú pháp cho các file đã chỉnh sửa — không phát hiện lỗi cú pháp.
+- Bạn có thể chạy test suite (nếu có) hoặc 1 vài request manual bằng trình duyệt/postman để kiểm thử feature chính.
 
-7. **Public Library** (1 bảng):
-   - `public_projects`: đồ án được công khai
+Ví dụ chạy nhanh kiểm tra route cơ bản:
+```powershell
+php artisan route:list
+php artisan tinker
+>>> \App\Models\User::first()
+```
 
-**Tổng cộng: 13 bảng** ✓
+8) Các bước tiếp theo & đóng góp
+---
+- Muốn tôi tạo commit và mở PR với các thay đổi (logs removal)? Mình có thể tạo commit & PR tự động.
+- Gợi ý cải tiến (nếu muốn audit):
+  1. Tạo bảng `audit_logs` và một Eloquent model `AuditLog`.
+  2. Dùng model observers (`created`, `updated`, `deleted`) để ghi lại event quan trọng.
+  3. Hoặc dùng middleware cho HTTP requests để log route-level events và user info.
+- Nếu muốn, mình có thể: implement observer + migration cho audit table, hoặc tạo PR chứa commit thay đổi logs.
 
-**Quy trình chuyển đồ án sang Public Library:**
-1. Khi đợt đồ án kết thúc (end_date của batch)
-2. Admin/hệ thống tự động quét các project có:
-   - status = 'graded' 
-   - is_public = TRUE (sinh viên đồng ý public)
-   - final_grade >= ngưỡng chất lượng (ví dụ >= 7.0)
-3. Tự động insert vào bảng public_projects
-4. Hiển thị trong thư viện công khai cho mọi người xem
+9) Tài liệu & sơ đồ
+---
+- File sơ đồ lớp hiện có: `docs/SƠ ĐỒ LỚP HỆ THỐNG/class-diagram.drawio` (draw.io XML) — xem để hiểu ERD/class diagram.
+- MILESTONE_LOGIC.md, test_notification_features.md có các thảo luận nội bộ về logic milestone/notification.
 
-**Điểm quan trọng:**
-- Mỗi sinh viên chỉ có 1 đồ án duy nhất (student_id UNIQUE trong projects)
-- Sinh viên quyết định công khai hay không (is_public flag)
-- Chỉ đồ án chất lượng mới được chuyển sang public library
-- Hệ thống tự động xử lý việc chuyển khi đợt kết thúc
+10) Liên hệ / hỗ trợ
+---
+- Nếu cần thay đổi cụ thể (giữ một vài log ở điểm nhất định), cho biết file và dòng/feature mình sẽ restore.
+- Muốn mình tạo PR: trả lời "Tạo PR" và mình sẽ commit + push + mở PR vào branch `main` (hoặc tạo branch mới nếu bạn muốn review trước).
 
-E. Development Status
+11) Ghi chú cuối
+---
+- README này đã cập nhật trạng thái tính tới 2025-11-10.
+- Mình đã tuân theo yêu cầu "xóa log" và chỉ thao tác trên project source code để giữ an toàn (không xóa file dữ liệu, không thay đổi cấu trúc DB ngoài việc xóa các dòng log).
 
-**Hiện tại đã có:**
-- Laravel framework setup hoàn tất
-- Database schema đã thiết kế chi tiết (13 bảng)
-- **Database đã tạo thủ công** (không cần migrations)
-- **13 Models đã tạo đầy đủ** tương ứng với 13 bảng database
-- Cấu trúc controller theo role đã định nghĩa
-- **AuthController đã implement** với các chức năng:
-  - Login/Logout
-  - Profile management
-  - Change password
-- **Routes đã setup** trong web.php:
-  - Auth routes với middleware bảo mật
-  - Dashboard routing theo role
-  - Role-based middleware (student/lecturer/admin)
-- **Views structure** đã có cấu trúc cơ bản:
-  - Home page (index.blade.php)
-  - Dashboard views cho từng role
-  - Auth-related views (login, profile, change-password)
-
-**Cần phát triển:**
-- **Controllers logic**: Implement logic cho các controller còn lại
-- **Views content**: Hoàn thiện nội dung các view (hiện tại là demo tạm)
-- **Middleware**: Custom role middleware implementation
-- **Authentication**: Hoàn thiện auth logic với roles
-- **File upload system**: Cho submissions
-- **Notification system**: Real-time notifications
-- **Public library system**: Auto-migration logic
-
-**Tình hình cụ thể:**
-- ✅ **Database**: Đã setup thủ công (13 bảng)
-- ✅ **Models**: Đã tạo đầy đủ 13 models
-- ✅ **Auth System**: Đã có cơ bản (login, logout, profile, change password)
-- ✅ **Routing**: Setup đầy đủ với role-based access
-- ⏳ **Views**: Có structure, đang làm demo frontend
-- ⏳ **Business Logic**: Chưa implement các chức năng chính trong controllers
-- ⏳ **Middleware**: Cần implement custom role middleware
-
-**Mức độ hoàn thành hiện tại: ~40%**
-- Database + Models: 25%
-- Auth + Routing: 15%
-- Business Logic: 0%
-- Frontend (demo): 5%
-
-**Mục tiêu tiếp theo theo độ ưu tiên:**
-1. **Implement Role Middleware** để xử lý phân quyền
-2. **User Management Logic** (admin tạo user, phân quyền)
-3. **Project Management System** (tạo dự án, phân giám sát)
-4. **Submission System** (nộp bài theo milestone)
-5. **Public Library** với auto-migration logic
-4. **Submission System** (nộp bài theo milestone)
-5. **Public Library** với auto-migration logic
+-- Hết --
 

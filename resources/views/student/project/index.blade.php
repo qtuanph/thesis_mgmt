@@ -148,7 +148,7 @@
                     <div class="card-clean h-100">
                         <div class="card-body p-3 text-center">
                             <h6 class="mb-1">{{ $milestone->name }}</h6>
-                            <p class="small text-muted mb-2">{{ $milestone->description }}</p>
+                            <p class="small text-muted mb-2 text-prewrap">{{ $milestone->description }}</p>
                             <small class="text-muted">
                                 {{ \Carbon\Carbon::parse($milestone->start_date)->format('d/m') }} - 
                                 {{ \Carbon\Carbon::parse($milestone->end_date)->format('d/m/Y') }}

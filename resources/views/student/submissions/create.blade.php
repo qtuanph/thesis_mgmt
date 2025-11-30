@@ -45,7 +45,7 @@
         <div class="row">
             <div class="col-md-8">
                 <h6 class="mb-2">{{ $milestone->name }}</h6>
-                <p class="text-muted mb-3">{{ $milestone->description }}</p>
+                <p class="text-muted mb-3 text-prewrap">{{ $milestone->description }}</p>
                 
                 <div class="row g-3">
                     <div class="col-sm-6">

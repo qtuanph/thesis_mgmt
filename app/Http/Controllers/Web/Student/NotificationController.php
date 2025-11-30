@@ -20,8 +20,11 @@ class NotificationController extends Controller
         
         // Filter by read status
         if ($request->has('status') && $request->status !== '') {
-            $isRead = $request->status === 'read';
-            $query->where('is_read', $isRead);
+            if ($request->status === 'unread') {
+                $query->where('is_read', false);
+            } elseif ($request->status === 'read') {
+                $query->where('is_read', true);
+            }
         }
         
         // Filter by type
@@ -38,7 +41,7 @@ class NotificationController extends Controller
             });
         }
         
-        $notifications = $query->orderBy('created_at', 'desc')->paginate(20);
+        $notifications = $query->orderBy('created_at', 'desc')->paginate(15);
         
         // Statistics
         $stats = [

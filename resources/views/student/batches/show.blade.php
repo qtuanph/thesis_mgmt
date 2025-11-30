@@ -120,7 +120,7 @@
                                 {{ $milestone->name }}
                             </td>
                             <td>
-                                <small class="text-muted">{{ $milestone->description ?? 'Không có mô tả' }}</small>
+                                <small class="text-muted text-prewrap">{{ $milestone->description ?? 'Không có mô tả' }}</small>
                             </td>
                             <td>{{ $start->format('d/m/Y') }}</td>
                             <td>{{ $end->format('d/m/Y') }}</td>

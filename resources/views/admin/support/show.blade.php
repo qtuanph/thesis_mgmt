@@ -6,6 +6,22 @@
 
 @section('dashboard-content')
 
+<style>
+    .chat-container{max-height:420px;overflow-y:auto;background:#f8f9fa;border-radius:10px;padding:1rem;margin-bottom:1rem}
+    .message{margin-bottom:1rem;display:flex;align-items:flex-start;gap:.75rem}
+    .message.own{flex-direction:row-reverse}
+    .message-avatar{width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;color:#fff}
+    .message-avatar.student{background:#0d6efd}
+    .message-avatar.lecturer{background:#198754}
+    .message-avatar.admin{background:#dc3545}
+    .message-bubble{max-width:70%;padding:.75rem 1rem;border-radius:12px;word-wrap:break-word;background:#fff;border:1px solid #e9ecef}
+    .message-bubble.student{background:#e7f1ff;border-color:#d0e5ff}
+    .message-bubble.lecturer{background:#d1f4e0;border-color:#b2e6cc}
+    .message-bubble.admin{background:#ffe5e9;border-color:#ffc4d1}
+    .message-meta{font-size:.75rem;color:#6c757d;margin-top:.25rem}
+    .reply-form{background:#fff;border-radius:8px;padding:1rem;border:1px solid #e9ecef}
+</style>
+
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
@@ -43,7 +59,7 @@
                 <div class="section-title">Nội dung yêu cầu</div>
             </div>
             <div class="card-body">
-                <p>{{ $supportRequest->description }}</p>
+                <p class="text-prewrap">{{ $supportRequest->description }}</p>
             </div>
         </div>
 
@@ -54,7 +70,7 @@
             </div>
             <div class="card-body">
                 @if($messages->count() > 0)
-                    <div class="p-2 bg-light max-h-420 overflow-auto rounded">
+                    <div class="chat-container">
                         @foreach($messages as $message)
                             @php
                                 $isAdminMessage = ($message->sender_type === 'admin');
@@ -62,16 +78,18 @@
                                 $senderInitial = strtoupper(substr($senderName, 0, 1));
                             @endphp
                             
-                            <div class="d-flex {{ $isAdminMessage ? 'flex-row-reverse text-end' : '' }} mb-3 gap-2">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white icon-2rem {{ $isAdminMessage ? 'bg-danger' : 'bg-primary' }}">
+                            <div class="message {{ $isAdminMessage ? 'own' : '' }}">
+                                <div class="message-avatar {{ $message->sender_type }}">
                                     {{ $senderInitial }}
                                 </div>
-                                <div class="p-3 rounded-3 {{ $isAdminMessage ? 'bg-danger bg-opacity-10 border border-danger' : 'bg-primary bg-opacity-10 border border-primary' }} w-75">
-                                    <div class="mb-1">{{ $message->message }}</div>
-                                    <div class="small text-muted">
+                                <div class="message-bubble {{ $message->sender_type }}">
+                                    <div>{{ $message->message }}</div>
+                                    <div class="message-meta">
                                         {{ $senderName }} • {{ $message->created_at->format('d/m/Y H:i') }}
                                         @if($message->is_solution)
-                                            <span class="badge bg-success ms-1"><i class="bi bi-check-circle-fill me-1"></i>Giải quyết xong</span>
+                                            <span class="badge bg-success ms-1">
+                                                <i class="bi bi-check-circle-fill me-1"></i>✅ Giải quyết xong
+                                            </span>
                                         @endif
                                     </div>
                                 </div>

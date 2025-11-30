@@ -245,7 +245,7 @@
                         <span class="badge badge-simple {{ $status === 'completed' ? 'bg-success' : ($status === 'current' ? 'bg-primary' : 'bg-secondary') }}">{{ $statusText }}</span>
                     </div>
                     <div class="text-muted small mt-1"><i class="bi bi-calendar me-1"></i>{{ $startDate->format('d/m/Y') }} - {{ $endDate->format('d/m/Y') }}</div>
-                    <div class="text-muted mt-2">{{ $milestone->description ?? 'Mô tả sẽ được cập nhật' }}</div>
+                    <div class="text-muted mt-2 text-prewrap">{{ $milestone->description ?? 'Mô tả sẽ được cập nhật' }}</div>
 
                     <div class="mt-2 text-muted small">
                         @if($status === 'completed')

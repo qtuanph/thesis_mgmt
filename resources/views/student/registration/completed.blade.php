@@ -86,7 +86,7 @@
                 
                 <div class="mb-4">
                     <h6 class="fw-bold mb-2">Mô tả đề tài</h6>
-                    <p class="text-muted">{{ $project->description }}</p>
+                    <p class="text-muted text-prewrap">{{ $project->description }}</p>
                 </div>
                 
                 <div>

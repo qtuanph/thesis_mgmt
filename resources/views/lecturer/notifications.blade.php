@@ -26,7 +26,7 @@
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="fw-bold">{{ $notification->title }}</h6>
-                                <p class="text-muted mb-2">{{ $notification->message }}</p>
+                                <p class="text-muted mb-2 text-prewrap">{{ $notification->message }}</p>
                                 <small class="text-muted">{{ $notification->created_at->diffForHumans() }}</small>
                             </div>
                         </div>

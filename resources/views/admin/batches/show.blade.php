@@ -139,7 +139,7 @@
                                 <div class="fw-semibold">{{ $milestone->name }}</div>
                             </td>
                             <td>
-                                <small class="text-muted">{{ $milestone->description }}</small>
+                                <small class="text-muted text-prewrap">{{ $milestone->description }}</small>
                             </td>
                             <td>
                                 <small>

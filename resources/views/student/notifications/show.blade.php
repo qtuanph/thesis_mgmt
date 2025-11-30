@@ -77,7 +77,7 @@
 
         <div class="card-body p-4">
             <!-- Notification Content -->
-            <div class="notification-content mb-4">
+            <div class="notification-content mb-4 text-prewrap">
                 {!! nl2br(strip_tags($notification->message, '<strong><b><em><i><u><br>')) !!}
             </div>
 

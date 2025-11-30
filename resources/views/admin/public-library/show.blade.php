@@ -53,7 +53,7 @@
                     </div>
                     <div class="col-12">
                         <strong>Mô tả:</strong>
-                        <p class="mt-2">{{ $publicProject->description }}</p>
+                        <p class="mt-2 text-prewrap">{{ $publicProject->description }}</p>
                     </div>
                 </div>
             </div>

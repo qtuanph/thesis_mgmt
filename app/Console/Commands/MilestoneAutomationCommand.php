@@ -30,11 +30,11 @@ class MilestoneAutomationCommand extends Command
 
             DB::commit();
             $this->info('Milestone automation completed.');
-            return Command::SUCCESS;
+            return self::SUCCESS;
         } catch (\Throwable $e) {
             DB::rollBack();
             $this->error('Automation failed: '.$e->getMessage());
-            return Command::FAILURE;
+            return self::FAILURE;
         }
     }
 

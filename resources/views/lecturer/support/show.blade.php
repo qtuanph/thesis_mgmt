@@ -44,8 +44,8 @@
             <div class="card-header-clean">
                 <div class="section-title">Nội dung yêu cầu</div>
             </div>
-            <div class="card-body">
-                <p>{{ $supportRequest->description }}</p>
+            <div class="card-body ">
+                <p class="text-prewrap">{{ $supportRequest->description }}</p>
             </div>
         </div>
 

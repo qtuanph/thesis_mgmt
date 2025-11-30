@@ -23,7 +23,7 @@
         <div class="row">
             <div class="col-md-8">
                 <h6 class="fw-bold">Mô tả đề tài:</h6>
-                <p class="text-muted mb-4">{{ $publicProject->description }}</p>
+                <p class="text-muted mb-4 text-prewrap">{{ $publicProject->description }}</p>
                 
                 <h6 class="fw-bold">Thông tin thực hiện:</h6>
                 <ul class="list-unstyled">

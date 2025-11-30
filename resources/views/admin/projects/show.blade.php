@@ -57,7 +57,7 @@
                 
                 <div class="mt-3">
                     <strong>Mô tả:</strong>
-                    <p class="text-muted mt-2">{{ $project->description }}</p>
+                    <p class="text-muted mt-2 text-prewrap">{{ $project->description }}</p>
                 </div>
                 
                 <div class="row g-3 mt-2">
@@ -95,7 +95,7 @@
                                     <tr>
                                         <td>
                                             <strong>{{ $submission->milestone->name }}</strong>
-                                            <br><small class="text-muted">{{ $submission->milestone->description }}</small>
+                                            <br><small class="text-muted text-prewrap">{{ $submission->milestone->description }}</small>
                                         </td>
                                         <td>
                                             {{ $submission->submitted_at->format('d/m/Y H:i') }}

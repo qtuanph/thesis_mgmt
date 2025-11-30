@@ -25,11 +25,11 @@ class ProjectsProcessCommand extends Command
             $this->lockStudentsAtBatchEnd($today);
             DB::commit();
             $this->info('projects:process completed.');
-            return Command::SUCCESS;
+            return 0;
         } catch (\Throwable $e) {
             DB::rollBack();
             $this->error('projects:process failed: '.$e->getMessage());
-            return Command::FAILURE;
+            return 1;
         }
     }
 

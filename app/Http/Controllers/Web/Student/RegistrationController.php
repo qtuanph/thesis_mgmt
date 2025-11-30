@@ -224,18 +224,15 @@ class RegistrationController extends Controller
             $project->setRelation('supervisor2', $supervisor2);
         }
 
-        // Chỉ hiển thị/cho phép đăng ký đề tài trong giai đoạn "Nộp đề cương"
-        $proposal = Milestone::where('batch_id', $project->batch_id)
-                              ->where('name', 'Nộp đề cương')
-                              ->first();
-        if ($proposal && ! $proposal->isActive()) {
-            $start = Carbon::parse($proposal->start_date)->format('d/m/Y');
-            $end = Carbon::parse($proposal->end_date)->format('d/m/Y');
-            return redirect()->route('student.register.index')
-                             ->withErrors(['error' => "Chỉ được đăng ký/đổi đề tài trong giai đoạn 'Nộp đề cương' ({$start} - {$end})."]);
-        }
+        // Kiểm tra timeline "Phân công Giảng viên hướng dẫn" - Bước 2 & 3 đều trong milestone này
+        $batch = $project->batch;
+        $milestoneCheck = $this->checkMilestoneAccess($batch, 'Phân công Giảng viên hướng dẫn');
 
-        return view('student.registration.topic', compact('user', 'project'));
+        return view('student.registration.topic', [
+            'user' => $user,
+            'project' => $project,
+            'milestoneAccess' => $milestoneCheck
+        ]);
     }
 
     /**
@@ -260,14 +257,14 @@ class RegistrationController extends Controller
                                      ->where('status', 'draft')
                                      ->findOrFail($projectId);
 
-        // Bắt buộc trong giai đoạn "Nộp đề cương"
-        $proposal = Milestone::where('batch_id', $project->batch_id)
-                              ->where('name', 'Nộp đề cương')
+        // Bắt buộc trong giai đoạn "Phân công Giảng viên hướng dẫn" (Bước 2 & 3 cùng milestone)
+        $assignmentWindow = Milestone::where('batch_id', $project->batch_id)
+                              ->where('name', 'Phân công Giảng viên hướng dẫn')
                               ->first();
-        if ($proposal && ! $proposal->isActive()) {
-            $start = Carbon::parse($proposal->start_date)->format('d/m/Y');
-            $end = Carbon::parse($proposal->end_date)->format('d/m/Y');
-            return back()->withErrors(['error' => "Chỉ được đăng ký đề tài trong giai đoạn 'Nộp đề cương' ({$start} - {$end})."]);
+        if ($assignmentWindow && ! $assignmentWindow->isActive()) {
+            $start = Carbon::parse($assignmentWindow->start_date)->format('d/m/Y');
+            $end = Carbon::parse($assignmentWindow->end_date)->format('d/m/Y');
+            return back()->withErrors(['error' => "Chỉ được đăng ký đề tài trong giai đoạn 'Phân công Giảng viên hướng dẫn' ({$start} - {$end})."]);
         }
 
         try {
@@ -299,6 +296,55 @@ class RegistrationController extends Controller
 
     // ================== HELPER METHODS ==================
 
+    /**
+     * Kiểm tra quyền truy cập milestone dựa trên timeline
+     */
+    private function checkMilestoneAccess($batch, $milestoneName)
+    {
+        $milestone = $batch->milestones()->where('name', $milestoneName)->first();
+        
+        if (!$milestone) {
+            return [
+                'canAccess' => false,
+                'status' => 'not_configured',
+                'message' => "Chưa cấu hình milestone '{$milestoneName}'. Vui lòng liên hệ admin.",
+                'milestone' => null
+            ];
+        }
+        
+        if ($milestone->notStarted()) {
+            return [
+                'canAccess' => false,
+                'status' => 'not_started',
+                'message' => "Chưa đến thời gian {$milestoneName}",
+                'start_date' => $milestone->start_date,
+                'end_date' => $milestone->end_date,
+                'days_until' => $milestone->daysUntilStart(),
+                'milestone' => $milestone
+            ];
+        }
+        
+        if ($milestone->hasEnded()) {
+            return [
+                'canAccess' => false,
+                'status' => 'ended',
+                'message' => "{$milestoneName} đã kết thúc",
+                'end_date' => $milestone->end_date,
+                'milestone' => $milestone
+            ];
+        }
+        
+        return [
+            'canAccess' => true,
+            'status' => 'active',
+            'message' => "Đang trong thời gian {$milestoneName}",
+            'start_date' => $milestone->start_date,
+            'end_date' => $milestone->end_date,
+            'days_remaining' => $milestone->daysRemaining(),
+            'milestone' => $milestone
+        ];
+    }
+
     private function showBatchSelection($user)
     {
         $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
@@ -326,6 +372,9 @@ class RegistrationController extends Controller
 
     private function showSupervisorSelection($user, $studentBatch)
     {
+        $batch = $studentBatch->batch;
+        $milestoneCheck = $this->checkMilestoneAccess($batch, 'Phân công Giảng viên hướng dẫn');
+        
         $lecturers = \App\Models\User::whereHas('roles', function($q) {
                                        $q->where('name', 'lecturer');
                                    })
@@ -337,7 +386,8 @@ class RegistrationController extends Controller
             'availableBatches' => collect(),
             'lecturers' => $lecturers,
             'studentBatch' => $studentBatch,
-            'registrationStep' => 'supervisor_selection'
+            'registrationStep' => 'supervisor_selection',
+            'milestoneAccess' => $milestoneCheck
         ]);
     }
 

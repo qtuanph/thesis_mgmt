@@ -70,7 +70,7 @@
                 @if($submission->description)
                     <div class="mb-4">
                         <label class="form-label small text-muted fw-bold">MÔ TẢ</label>
-                        <div class="p-3 bg-light rounded">
+                        <div class="p-3 bg-light rounded text-prewrap">
                             {{ $submission->description }}
                         </div>
                     </div>
@@ -101,7 +101,7 @@
             <i class="bi bi-chat-text me-2"></i>Phản hồi từ giảng viên
         </div>
         <div class="card-body">
-            <div class="p-3 bg-light rounded-3">
+            <div class="p-3 bg-light rounded-3 text-prewrap">
                 <p class="mb-0">{!! nl2br(e($submission->feedback)) !!}</p>
             </div>
         </div>
