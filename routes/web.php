@@ -238,6 +238,7 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     
     // Batches
     Route::get('batches/check-exists', [BatchController::class, 'checkBatchExists'])->name('batches.check-exists');
+    Route::post('batches/{id}/regenerate-milestones', [BatchController::class, 'regenerateMilestones'])->name('batches.regenerate-milestones');
     Route::resource('batches', BatchController::class);
     
     // Milestones

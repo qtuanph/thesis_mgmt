@@ -347,13 +347,24 @@ class RegistrationController extends Controller
 
     private function showBatchSelection($user)
     {
-        $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
+        // Lấy các batch có semester chưa hết và end_date chưa qua
+        $allBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                            ->whereHas('semester', function($q) {
                                                $q->where('end_date', '>=', Carbon::today());
                                            })
                                            ->where('end_date', '>=', Carbon::today())
                                            ->orderBy('start_date', 'asc')
                                            ->get();
+
+        // Lọc chỉ những đợt ĐANG TRONG thời gian đăng ký (milestone "Chọn đợt làm đồ án" đang active)
+        $availableBatches = $allBatches->filter(function($batch) {
+            $registrationMilestone = $batch->milestones()
+                                          ->where('name', 'Chọn đợt làm đồ án')
+                                          ->first();
+            
+            // Chỉ hiển thị các đợt có milestone đăng ký ĐÃ BẮT ĐẦU và chưa hết hạn
+            return $registrationMilestone && $registrationMilestone->isActive();
+        });
 
         $lecturers = \App\Models\User::whereHas('roles', function($q) {
                                        $q->where('name', 'lecturer');

@@ -36,21 +36,21 @@ class Semester extends Model
     /**
      * Check if semester is current (đang diễn ra)
      */
-    public function isCurrent(): bool
+    public function isCurrent()
     {
         $today = Carbon::today();
         return $today->between(
-            Carbon::parse($this->start_date)->startOfDay(),
-            Carbon::parse($this->end_date)->endOfDay()
+            Carbon::parse($this->start_date),
+            Carbon::parse($this->end_date)
         );
     }
 
     /**
      * Check if semester is upcoming (sắp tới)
      */
-    public function isUpcoming(): bool
+    public function isUpcoming()
     {
-        return Carbon::today()->lt(Carbon::parse($this->start_date)->startOfDay());
+        return Carbon::today()->lt(Carbon::parse($this->start_date));
     }
 
     /**

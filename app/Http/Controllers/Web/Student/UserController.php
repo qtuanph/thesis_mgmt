@@ -28,15 +28,22 @@ class UserController extends Controller
             'notifications' => fn($q) => $q->where('is_read', false)->latest()->limit(5),
         ]);
 
-        // Get available batches for registration
-        $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
+        // Get available batches for registration - CHỈ HIỂN THỊ ĐỢT ĐANG CÓ THỂ ĐĂNG KÝ
+        $allBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                            ->whereHas('semester', function($q) {
                                                $q->where('end_date', '>=', Carbon::today());
                                            })
                                            ->where('end_date', '>=', Carbon::today())
                                            ->orderBy('start_date', 'asc')
-                                           ->take(3)
                                            ->get();
+        
+        // Lọc chỉ những đợt ĐANG TRONG thời gian đăng ký
+        $availableBatches = $allBatches->filter(function($batch) {
+            $registrationMilestone = $batch->milestones()
+                                          ->where('name', 'Chọn đợt làm đồ án')
+                                          ->first();
+            return $registrationMilestone && $registrationMilestone->isActive();
+        })->take(3);
 
         // Get ALL milestones for the student's batch (full journey timeline)
         $milestones = collect();

@@ -5,6 +5,26 @@
 
 @section('dashboard-content')
 
+<!-- Alerts -->
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <ul class="mb-0">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
@@ -75,7 +95,7 @@
         </div>
     </div>
 
-    <!-- Quick Actions -->
+<!-- Quick Actions -->
     <div class="col-lg-4">
         <div class="card-clean">
             <div class="card-header-clean">
@@ -83,15 +103,40 @@
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.batches.edit', $batch) }}" class="btn btn-secondary-clean">
-                        <i class="bi bi-pencil me-2"></i>Chỉnh sửa đợt đồ án
+                    <a href="{{ route('admin.batches.edit', $batch) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil me-2"></i>Chỉnh sửa thông tin
                     </a>
-                    <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-primary-clean">
+                    <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-primary">
                         <i class="bi bi-flag me-2"></i>Quản lý Milestones
                     </a>
-                    <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
-                        <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
-                    </a>
+                    
+                    <!-- Nút Tạo lại thời gian Milestones -->
+                    @if($batch->milestones->count() > 0)
+                    <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#regenerateModal">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Tạo lại Milestones
+                    </button>
+                    @endif
+                    
+                    <hr class="my-2">
+                    
+                    <!-- Nút Xóa đợt (chỉ hiện nếu chưa có sinh viên) -->
+                    @php
+                        $studentCount = $batch->studentBatches()->count();
+                        $projectCount = $batch->projects()->count();
+                        $canDelete = $studentCount === 0 && $projectCount === 0;
+                    @endphp
+                    
+                    @if($canDelete)
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash me-2"></i>Xóa đợt đồ án
+                    </button>
+                    @else
+                    <div class="alert alert-warning mb-0 py-2 px-3 small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        <strong>Không thể xóa:</strong><br>
+                        {{ $studentCount }} sinh viên • {{ $projectCount }} dự án
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -165,6 +210,88 @@
                 </a>
             </div>
         @endif
+    </div>
+</div>
+
+<!-- Modal Xác nhận Tạo lại Milestones -->
+<div class="modal fade" id="regenerateModal" tabindex="-1" aria-labelledby="regenerateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="regenerateModalLabel">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Tạo lại Milestones
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Cảnh báo:</strong> Thao tác này không thể hoàn tác!
+                </div>
+                <p class="mb-3"><strong>Đợt:</strong> {{ $batch->name }}</p>
+                <p class="mb-3"><strong>Thời gian:</strong> {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}</p>
+                
+                <h6 class="fw-bold mb-2">Thao tác sẽ thực hiện:</h6>
+                <ul class="mb-0">
+                    <li>Xóa tất cả <strong>{{ $batch->milestones->count() }} mốc hiện tại</strong></li>
+                    <li>Tạo lại <strong>6 mốc mới</strong> theo thứ tự chuẩn</li>
+                    <li>Phân bổ đều thời gian trong khoảng đợt</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Hủy
+                </button>
+                <form action="{{ route('admin.batches.regenerate-milestones', $batch->id) }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-warning text-dark">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Xác nhận tạo lại
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xác nhận Xóa Đợt -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-trash me-2"></i>Xóa đợt đồ án
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger mb-3">
+                    <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                    <strong>NGUY HIỂM:</strong> Dữ liệu sẽ bị xóa vĩnh viễn!
+                </div>
+                <p class="mb-2"><strong>Đợt:</strong> {{ $batch->name }}</p>
+                <p class="mb-2"><strong>Mã:</strong> {{ $batch->code }}</p>
+                <p class="mb-3"><strong>Milestones:</strong> {{ $batch->milestones->count() }} mốc</p>
+                
+                <h6 class="fw-bold text-danger mb-2">Thao tác sẽ xóa:</h6>
+                <ul class="mb-0 text-danger">
+                    <li>Đợt đồ án: <strong>{{ $batch->name }}</strong></li>
+                    <li>Tất cả <strong>{{ $batch->milestones->count() }} milestones</strong></li>
+                    <li><strong>KHÔNG THỂ KHÔI PHỤC</strong></li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Hủy
+                </button>
+                <form action="{{ route('admin.batches.destroy', $batch->id) }}" method="POST" class="d-inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Xác nhận xóa
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 

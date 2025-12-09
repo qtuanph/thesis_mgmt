@@ -1,19 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Batch;
-use App\Models\Semester;
+use App\Models\{Batch, Semester, Milestone};
 use Carbon\Carbon;
+use Illuminate\Http\{Request, RedirectResponse};
+use Illuminate\View\View;
+use Illuminate\Pagination\{Paginator, LengthAwarePaginator};
 
 class BatchController extends Controller
 {
     /**
      * Display a listing of batches - Cũ trước, mới sau
      */
-    public function index()
+    public function index(): View
     {
         $allBatches = Batch::with(['semester', 'milestones'])->get();
 
@@ -38,8 +41,8 @@ class BatchController extends Controller
         $batches = $currentBatches->merge($upcomingBatches)->merge($completedBatches);
 
         $perPage = 15;
-        $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
-        $paginatedBatches = new \Illuminate\Pagination\LengthAwarePaginator(
+        $currentPage = Paginator::resolveCurrentPage();
+        $paginatedBatches = new LengthAwarePaginator(
             $batches->forPage($currentPage, $perPage),
             $batches->count(),
             $perPage,
@@ -53,7 +56,7 @@ class BatchController extends Controller
     /**
      * Show the form for creating a new batch
      */
-    public function create()
+    public function create(): View
     {
         $semesters = Semester::where('end_date', '>=', Carbon::today())
                             ->orderBy('start_date', 'asc')
@@ -65,7 +68,7 @@ class BatchController extends Controller
     /**
      * Store a newly created batch
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'semester_id' => 'required|exists:semesters,id',
@@ -113,9 +116,9 @@ class BatchController extends Controller
     /**
      * Tạo 6 milestones mặc định cho batch
      */
-    private function createDefaultMilestones($batch)
+    private function createDefaultMilestones(Batch $batch): void
     {
-        $standardMilestones = [
+        $milestones = [
             ['name' => 'Chọn đợt làm đồ án', 'description' => 'Sinh viên đăng ký chọn đợt đồ án'],
             ['name' => 'Phân công Giảng viên hướng dẫn', 'description' => 'Phân công giảng viên cho sinh viên'],
             ['name' => 'Nộp đề cương', 'description' => 'Sinh viên nộp đề cương đồ án'],
@@ -124,36 +127,26 @@ class BatchController extends Controller
             ['name' => 'Cập nhật điểm từ hội đồng', 'description' => 'Hội đồng chấm và cập nhật điểm chính thức']
         ];
 
-        $batchStart = new \DateTime($batch->start_date);
-        $batchEnd = new \DateTime($batch->end_date);
-        $totalDays = $batchStart->diff($batchEnd)->days + 1;
+        $start = Carbon::parse($batch->start_date);
+        $end = Carbon::parse($batch->end_date);
+        $totalDays = $start->diffInDays($end);
 
-        if ($totalDays < 6) {
-            throw new \Exception("Thời gian của một đợt phải tối thiểu 6 ngày.");
+        if ($totalDays < 5) {
+            throw new \Exception("Thời gian đợt phải tối thiểu 6 ngày.");
         }
 
-        $milestoneLength = floor($totalDays / 6);
+        $daysPerMilestone = (int) floor($totalDays / 6);
 
-        foreach ($standardMilestones as $index => $milestoneTemplate) {
-            $startDay = $index * $milestoneLength;
-            $endDay = ($index + 1) * $milestoneLength - 1;
+        foreach ($milestones as $index => $milestone) {
+            $startDay = $index * $daysPerMilestone;
+            $endDay = ($index === 5) ? $totalDays : ($index + 1) * $daysPerMilestone - 1;
 
-            if ($index === 5) {
-                $endDay = $totalDays;
-            }
-
-            $milestoneStart = clone $batchStart;
-            $milestoneStart->add(new \DateInterval("P{$startDay}D"));
-
-            $milestoneEnd = clone $batchStart;
-            $milestoneEnd->add(new \DateInterval("P{$endDay}D"));
-
-            \App\Models\Milestone::create([
+            Milestone::create([
                 'batch_id' => $batch->id,
-                'name' => $milestoneTemplate['name'],
-                'description' => $milestoneTemplate['description'],
-                'start_date' => $milestoneStart->format('Y-m-d'),
-                'end_date' => $milestoneEnd->format('Y-m-d'),
+                'name' => $milestone['name'],
+                'description' => $milestone['description'],
+                'start_date' => $start->copy()->addDays($startDay)->format('Y-m-d'),
+                'end_date' => $start->copy()->addDays($endDay)->format('Y-m-d'),
             ]);
         }
     }
@@ -170,7 +163,7 @@ class BatchController extends Controller
     /**
      * Show the form for editing the specified batch
      */
-    public function edit($id)
+    public function edit(int $id): View
     {
         $batch = Batch::with(['semester', 'milestones'])->findOrFail($id);
         $semesters = Semester::orderBy('start_date', 'asc')->get();
@@ -180,7 +173,7 @@ class BatchController extends Controller
     /**
      * Update a batch
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:255',
@@ -209,15 +202,62 @@ class BatchController extends Controller
     }
 
     /**
-     * Remove a batch
+     * Remove a batch - CHỈ XÓA ĐƯỢC NẾU CHƯA CÓ SINH VIÊN ĐĂNG KÝ
      */
-    public function destroy($id)
+    public function destroy(int $id): RedirectResponse
     {
-        $batch = Batch::findOrFail($id);
-        $batch->delete();
+        $batch = Batch::withCount(['projects', 'studentBatches'])->findOrFail($id);
+        
+        // Kiểm tra xem đã có sinh viên đăng ký chưa
+        if ($batch->student_batches_count > 0) {
+            return back()->withErrors([
+                'error' => "Không thể xóa đợt này vì đã có {$batch->student_batches_count} sinh viên đăng ký. Vui lòng hủy đăng ký của sinh viên trước."
+            ]);
+        }
+        
+        // Kiểm tra xem đã có dự án chưa
+        if ($batch->projects_count > 0) {
+            return back()->withErrors([
+                'error' => "Không thể xóa đợt này vì đã có {$batch->projects_count} dự án. Vui lòng xóa dự án trước."
+            ]);
+        }
 
-        return redirect()->route('admin.batches.index')
-                        ->with('success', 'Xóa đợt đồ án thành công.');
+        try {
+            $batchName = $batch->name;
+            $batchCode = $batch->code;
+            
+            // Xóa tất cả milestones trước
+            $batch->milestones()->delete();
+            
+            // Xóa batch
+            $batch->delete();
+
+            return redirect()->route('admin.batches.index')
+                            ->with('success', "Đã xóa đợt đồ án: {$batchName} ({$batchCode}) thành công.");
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Lỗi khi xóa: ' . $e->getMessage()]);
+        }
+    }
+    
+    /**
+     * Tạo lại tất cả milestones dựa trên start_date và end_date hiện tại của batch
+     */
+    public function regenerateMilestones(int $id): RedirectResponse
+    {
+        $batch = Batch::with('milestones')->findOrFail($id);
+        
+        try {
+            // Xóa tất cả milestones cũ
+            $batch->milestones()->delete();
+            
+            // Tạo lại 6 milestones mới
+            $this->createDefaultMilestones($batch);
+            
+            return back()->with('success', "Đã tạo lại 6 mốc thời gian cho đợt {$batch->name}. 
+                Thời gian: " . Carbon::parse($batch->start_date)->format('d/m/Y') . " - " . Carbon::parse($batch->end_date)->format('d/m/Y'));
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Lỗi tạo lại milestones: ' . $e->getMessage()]);
+        }
     }
 
     /**
@@ -270,17 +310,25 @@ class BatchController extends Controller
     }
 
     /**
-     * STUDENT VIEW: Get available batches
+     * STUDENT VIEW: Get available batches - CHỈ TRẢ VỀ CÁC ĐỢT CÒN DEADLINE
      */
     public function getAvailableBatches()
     {
-        $availableBatches = Batch::with(['semester', 'milestones'])
+        $allBatches = Batch::with(['semester', 'milestones'])
                                 ->whereHas('semester', function($q) {
                                     $q->where('end_date', '>=', Carbon::today());
                                 })
                                 ->where('end_date', '>=', Carbon::today())
                                 ->orderBy('start_date', 'asc')
                                 ->get();
+
+        // Lọc chỉ những đợt ĐANG TRONG thời gian đăng ký (milestone "Chọn đợt làm đồ án" đang active)
+        $availableBatches = $allBatches->filter(function($batch) {
+            $registrationMilestone = $batch->milestones()
+                                          ->where('name', 'Chọn đợt làm đồ án')
+                                          ->first();
+            return $registrationMilestone && $registrationMilestone->isActive();
+        })->values(); // Reset array keys
 
         return response()->json([
             'success' => true,

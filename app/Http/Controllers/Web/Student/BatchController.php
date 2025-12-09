@@ -10,17 +10,25 @@ use Carbon\Carbon;
 class BatchController extends Controller
 {
     /**
-     * Get available batches cho student registration
+     * Get available batches cho student registration - CHỈ TRẢ VỀ CÁC ĐỢT CÒN DEADLINE
      */
     public function getAvailableBatches()
     {
-        $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
+        $allBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                 ->whereHas('semester', function($q) {
                                     $q->where('end_date', '>=', Carbon::today());
                                 })
                                 ->where('end_date', '>=', Carbon::today())
                                 ->orderBy('start_date', 'asc')
                                 ->get();
+
+        // Lọc chỉ những đợt ĐANG TRONG thời gian đăng ký (milestone "Chọn đợt làm đồ án" đang active)
+        $availableBatches = $allBatches->filter(function($batch) {
+            $registrationMilestone = $batch->milestones()
+                                          ->where('name', 'Chọn đợt làm đồ án')
+                                          ->first();
+            return $registrationMilestone && $registrationMilestone->isActive();
+        })->values(); // Reset array keys
 
         return response()->json([
             'success' => true,

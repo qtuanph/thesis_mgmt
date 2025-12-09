@@ -1,12 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 
 class Milestone extends Model
 {
-    // TẮT TIMESTAMPS TỰ ĐỘNG
     public $timestamps = false;
     
     protected $fillable = [
@@ -18,70 +21,57 @@ class Milestone extends Model
     ];
 
     protected $casts = [
-        'start_date' => 'date:Y-m-d', // CHỈ DATE, KHÔNG TIME
-        'end_date' => 'date:Y-m-d',   // CHỈ DATE, KHÔNG TIME
+        'start_date' => 'date:Y-m-d',
+        'end_date' => 'date:Y-m-d',
         'created_at' => 'datetime'
     ];
 
-    /**
-     * Quan hệ n-1 với batch
-     */
-    public function batch()
+    public function batch(): BelongsTo
     {
-        return $this->belongsTo(Batch::class, 'batch_id');
+        return $this->belongsTo(Batch::class);
+    }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(Submission::class);
     }
 
     /**
-     * Quan hệ 1-n với submissions
-     */
-    public function submissions()
-    {
-        return $this->hasMany(Submission::class, 'milestone_id');
-    }
-
-    /**
-     * Kiểm tra xem milestone có đang active không (trong khoảng thời gian)
+     * Kiểm tra milestone có đang active không (trong khoảng thời gian)
      */
     public function isActive(): bool
     {
-        $today = \Carbon\Carbon::today();
-        $start = \Carbon\Carbon::parse($this->start_date)->startOfDay();
-        $end = \Carbon\Carbon::parse($this->end_date)->endOfDay();
-        
-        return $today->between($start, $end);
+        return Carbon::today()->between(
+            Carbon::parse($this->start_date),
+            Carbon::parse($this->end_date)
+        );
     }
 
     /**
-     * Kiểm tra xem milestone đã kết thúc chưa
+     * Kiểm tra milestone đã kết thúc chưa
      */
     public function hasEnded(): bool
     {
-        $today = \Carbon\Carbon::today();
-        $end = \Carbon\Carbon::parse($this->end_date)->endOfDay();
-        
-        return $today->gt($end);
+        return Carbon::today()->gt(Carbon::parse($this->end_date));
     }
 
     /**
-     * Kiểm tra xem milestone chưa bắt đầu
+     * Kiểm tra milestone chưa bắt đầu
      */
     public function notStarted(): bool
     {
-        $today = \Carbon\Carbon::today();
-        $start = \Carbon\Carbon::parse($this->start_date)->startOfDay();
-        
-        return $today->lt($start);
+        return Carbon::today()->lt(Carbon::parse($this->start_date));
     }
 
     /**
-     * Lấy số ngày còn lại (hoặc âm nếu đã quá hạn)
+     * Lấy số ngày còn lại (âm nếu quá hạn)
      */
     public function daysRemaining(): int
     {
-        $today = \Carbon\Carbon::today();
-        $end = \Carbon\Carbon::parse($this->end_date)->endOfDay();
-        
-        return (int) $today->diffInDays($end, false);
+        return (int) Carbon::today()->diffInDays(
+            Carbon::parse($this->end_date),
+            absolute: false
+        );
     }
 
     /**
@@ -89,9 +79,9 @@ class Milestone extends Model
      */
     public function daysUntilStart(): int
     {
-        $today = \Carbon\Carbon::today();
-        $start = \Carbon\Carbon::parse($this->start_date)->startOfDay();
-        
-        return (int) $today->diffInDays($start, false);
+        return (int) Carbon::today()->diffInDays(
+            Carbon::parse($this->start_date),
+            absolute: false
+        );
     }
 }

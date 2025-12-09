@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 
 class Batch extends Model
 {
-    // TẮT TIMESTAMPS TỰ ĐỘNG VÌ DATABASE KHÔNG CÓ updated_at
     public $timestamps = false;
     
     protected $fillable = [
@@ -20,96 +21,77 @@ class Batch extends Model
     ];
 
     protected $casts = [
-        'start_date' => 'date:Y-m-d', // CHỈ DATE, KHÔNG TIME
-        'end_date' => 'date:Y-m-d',   // CHỈ DATE, KHÔNG TIME
+        'start_date' => 'date:Y-m-d',
+        'end_date' => 'date:Y-m-d',
         'created_at' => 'datetime'
     ];
 
-    /**
-     * Quan hệ n-1 với semester
-     */
     public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);
     }
 
-    /**
-     * Quan hệ 1-n với milestones
-     */
     public function milestones(): HasMany
     {
         return $this->hasMany(Milestone::class);
     }
 
-    /**
-     * Quan hệ 1-n với projects
-     */
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
     }
 
-    /**
-     * Quan hệ 1-n với student_batches - THÊM MỚI
-     */
     public function studentBatches(): HasMany
     {
         return $this->hasMany(StudentBatch::class);
     }
 
     /**
-     * THÊM METHOD KIỂM TRA BATCH ĐÃ HOÀN THÀNH
+     * Kiểm tra batch đã hoàn thành
      */
-    public function isCompleted()
+    public function isCompleted(): bool
     {
-        $today = \Carbon\Carbon::today();
-        return $today->gt(\Carbon\Carbon::parse($this->end_date)->endOfDay());
+        return Carbon::today()->gt(Carbon::parse($this->end_date));
     }
 
     /**
-     * Check if batch is currently active
+     * Kiểm tra batch đang diễn ra
      */
-    public function isCurrent()
+    public function isCurrent(): bool
     {
-        $today = \Carbon\Carbon::today();
-        return $today->between(
-            \Carbon\Carbon::parse($this->start_date)->startOfDay(),
-            \Carbon\Carbon::parse($this->end_date)->endOfDay()
+        return Carbon::today()->between(
+            Carbon::parse($this->start_date),
+            Carbon::parse($this->end_date)
         );
     }
 
     /**
-     * Check if batch is upcoming
+     * Kiểm tra batch sắp tới
      */
-    public function isUpcoming()
+    public function isUpcoming(): bool
     {
-        $today = \Carbon\Carbon::today();
-        return $today->lt(\Carbon\Carbon::parse($this->start_date)->startOfDay());
+        return Carbon::today()->lt(Carbon::parse($this->start_date));
     }
 
     /**
-     * Get batch status (trạng thái)
+     * Lấy trạng thái batch
      */
     public function getStatusAttribute(): string
     {
-        if ($this->isCurrent()) {
-            return 'current';
-        } elseif ($this->isUpcoming()) {
-            return 'upcoming';
-        } else {
-            return 'completed';
-        }
+        return match (true) {
+            $this->isCurrent() => 'current',
+            $this->isUpcoming() => 'upcoming',
+            default => 'completed',
+        };
     }
 
     /**
-     * Get batch number from code (for compatibility)
+     * Lấy số đợt từ code (VD: HK1_2025_2026_DOT1 -> 1)
      */
-    public function getBatchNumberAttribute()
+    public function getBatchNumberAttribute(): int
     {
-        // Extract number from code like "HK1_2025_2026_DOT1" -> 1
-        if (preg_match('/_DOT(\d+)$/', $this->code, $matches)) {
-            return (int) $matches[1];
-        }
-        return 1; // fallback
+        return preg_match('/_DOT(\d+)$/', $this->code, $matches) 
+            ? (int) $matches[1] 
+            : 1;
     }
 }
