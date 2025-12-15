@@ -42,13 +42,13 @@
 <!-- Current Project Info -->
 <div class="card-clean mb-4">
     <div class="card-header-clean">
-        <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án hiện tại
+        <i class="bi bi-diagram-3 me-2"></i>Thông tin đồ án hiện tại
     </div>
     <div class="card-body">
         <div class="row">
             <div class="col-md-6">
                 <p class="mb-2"><strong>Đề tài:</strong> {{ $project->title }}</p>
-                <p class="mb-2"><strong>Mã dự án:</strong> {{ $project->code }}</p>
+                <p class="mb-2"><strong>Mã đồ án:</strong> {{ $project->code }}</p>
             </div>
             <div class="col-md-6">
                 <p class="mb-2"><strong>GVHD chính:</strong> {{ $project->supervisor1->display_name ?? 'Chưa có' }}</p>

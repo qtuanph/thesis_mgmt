@@ -1,18 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web\Student;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\{User, ChangeRequest, Notification, Project};
+use Illuminate\Http\{Request, RedirectResponse};
 use Illuminate\Support\Facades\Auth;
- 
+use Illuminate\View\View;
 
 class SupervisorController extends Controller
 {
     /**
      * Hiển thị thông tin giảng viên hướng dẫn hiện tại với ADD SUPERVISOR 2
      */
-    public function index()
+    public function index(): View|RedirectResponse
     {
         $user = Auth::user();
         
@@ -33,7 +36,7 @@ class SupervisorController extends Controller
         $canAddSupervisor2 = $this->canAddSupervisor2($project);
         
         // Get existing change request if any
-        $existingRequest = \App\Models\ChangeRequest::where('project_id', $project->id)
+        $existingRequest = ChangeRequest::where('project_id', $project->id)
                                                    ->where('status', 'pending')
                                                    ->first();
 
@@ -49,7 +52,7 @@ class SupervisorController extends Controller
     /**
      * Hiển thị form yêu cầu thay đổi GVHD
      */
-    public function showChangeRequest()
+    public function showChangeRequest(): View|RedirectResponse
     {
         $user = Auth::user();
         $project = $user->projects;
@@ -64,7 +67,7 @@ class SupervisorController extends Controller
         }
 
         // Check existing pending request
-        $existingRequest = \App\Models\ChangeRequest::where('project_id', $project->id)
+        $existingRequest = ChangeRequest::where('project_id', $project->id)
                                                    ->where('status', 'pending')
                                                    ->first();
 
@@ -73,7 +76,7 @@ class SupervisorController extends Controller
         }
 
         // Get available lecturers
-        $lecturers = \App\Models\User::whereHas('roles', function($q) {
+        $lecturers = User::whereHas('roles', function($q) {
                                        $q->where('name', 'lecturer');
                                    })
                                    ->where('id', '!=', $project->supervisor_id1)
@@ -89,7 +92,7 @@ class SupervisorController extends Controller
     /**
      * Xử lý yêu cầu thay đổi GVHD với FIXED FIELD NAMES
      */
-    public function submitChangeRequest(Request $request)
+    public function submitChangeRequest(Request $request): RedirectResponse
     {
 
         $request->validate([
@@ -111,7 +114,7 @@ class SupervisorController extends Controller
         }
 
         // Check existing pending request
-        $existingRequest = \App\Models\ChangeRequest::where('project_id', $project->id)
+        $existingRequest = ChangeRequest::where('project_id', $project->id)
                                                    ->where('status', 'pending')
                                                    ->first();
 
@@ -120,7 +123,7 @@ class SupervisorController extends Controller
         }
 
         // Verify new supervisor is lecturer
-        $newSupervisor = \App\Models\User::whereHas('roles', function($q) {
+        $newSupervisor = User::whereHas('roles', function($q) {
                                            $q->where('name', 'lecturer');
                                        })->findOrFail($request->new_supervisor_id);
 
@@ -141,10 +144,10 @@ class SupervisorController extends Controller
                 'status' => 'pending'
             ];
 
-            $changeRequest = \App\Models\ChangeRequest::create($changeRequestData);
+            $changeRequest = ChangeRequest::create($changeRequestData);
 
             // Create notification for admin
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => 1, // Admin user ID
                 'title' => 'Yêu cầu thay đổi GVHD mới',
                 'message' => "Sinh viên {$user->display_name} ({$user->username}) yêu cầu thay đổi GVHD cho dự án {$project->code}",
@@ -216,7 +219,7 @@ class SupervisorController extends Controller
     /**
      * Xử lý thêm GVHD 2 trực tiếp
      */
-    public function addSupervisor2(Request $request)
+    public function addSupervisor2(Request $request): RedirectResponse
     {
         $request->validate([
             'supervisor_id2' => 'required|exists:users,id'
@@ -236,7 +239,7 @@ class SupervisorController extends Controller
         }
 
         // Verify supervisor 2 is lecturer and different from supervisor 1
-        $supervisor2 = \App\Models\User::whereHas('roles', function($q) {
+        $supervisor2 = User::whereHas('roles', function($q) {
                                          $q->where('name', 'lecturer');
                                        })
                                        ->where('id', '!=', $project->supervisor_id1)
@@ -249,7 +252,7 @@ class SupervisorController extends Controller
             ]);
 
             // Create notification for student
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $user->id,
                 'title' => 'Đã thêm GVHD 2 thành công',
                 'message' => "Bạn đã thêm thành công GVHD 2: {$supervisor2->display_name} cho dự án {$project->title}",
@@ -260,7 +263,7 @@ class SupervisorController extends Controller
             ]);
 
             // Create notification for new supervisor 2
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $supervisor2->id,
                 'title' => 'Được phân công làm GVHD 2',
                 'message' => "Bạn được phân công làm GVHD 2 cho sinh viên {$user->display_name} - Dự án: {$project->title}",

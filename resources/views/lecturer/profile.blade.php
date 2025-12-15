@@ -11,7 +11,7 @@
     <h1>
         <i class="bi bi-person-circle me-2 text-brand"></i>Thông tin cá nhân
     </h1>
-    <div class="breadcrumb-text">Xem thông tin tài khoản và dự án giám sát</div>
+    <div class="breadcrumb-text">Xem thông tin tài khoản và đồ án giám sát</div>
  </div>
 
 @if(session('success'))
@@ -105,11 +105,11 @@
         <!-- Supervised Projects Summary -->
         <div class="card-clean mb-4">
             <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Dự án giám sát</div>
+                <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Đồ án giám sát</div>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
-                    <span>Tổng số dự án:</span>
+                    <span>Tổng số đồ án:</span>
                     <strong>{{ $profileData['total_students'] }}</strong>
                 </div>
                 <div class="d-flex justify-content-between mb-2">

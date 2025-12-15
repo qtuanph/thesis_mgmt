@@ -1,6 +1,6 @@
 @extends('layouts.admin_layout')
 
-@section('page-title', 'Danh sách Dự án - Admin')
+@section('page-title', 'Danh sách Đồ án - Admin')
 @section('nav-projects', 'active')
 
 @section('dashboard-content')
@@ -8,7 +8,7 @@
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="mb-1"><i class="bi bi-folder-fill me-2 text-danger"></i>Danh sách Dự án</h1>
+            <h1 class="mb-1"><i class="bi bi-folder-fill me-2 text-danger"></i>Danh sách Đồ án</h1>
             <div class="breadcrumb-text">Quản lý tất cả đồ án tốt nghiệp trong hệ thống</div>
         </div>
     </div>
@@ -26,7 +26,7 @@
         <div class="stat-card text-center">
             <div class="icon-3rem text-primary mb-2"><i class="bi bi-folder"></i></div>
             <div class="h4 fw-bold mb-0">{{ number_format($stats['total']) }}</div>
-            <div class="text-muted">Tổng dự án</div>
+            <div class="text-muted">Tổng đồ án</div>
         </div>
     </div>
     <div class="col-lg-3 col-md-6">
@@ -101,13 +101,12 @@
             </div>
         </form>
     </div>
-    </div>
 </div>
 
 <!-- Projects Table -->
 <div class="card-clean">
     <div class="card-header-clean">
-        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách dự án ({{ $projects->total() }})</div>
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách đồ án ({{ $projects->total() }})</div>
     </div>
     <div class="card-body p-0">
         @if($projects->count() > 0)
@@ -115,7 +114,7 @@
                 <table class="table table-hover table-clean mb-0">
                     <thead>
                         <tr>
-                            <th width="12%">Mã dự án</th>
+                            <th width="12%">Mã đồ án</th>
                             <th width="15%">Sinh viên</th>
                             <th width="25%">Đề tài</th>
                             <th width="15%">GVHD</th>

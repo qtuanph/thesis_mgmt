@@ -114,8 +114,6 @@ class SubmissionController extends Controller
     public function store(Request $request, $milestoneId)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
             'file' => 'required|file|mimes:pdf,doc,docx,zip,rar|max:10240', // 10MB max
         ], [
             'file.required' => 'Vui lòng chọn file để nộp',
@@ -159,11 +157,11 @@ class SubmissionController extends Controller
             // Store file với tên chuẩn
             $filePath = $file->storeAs('submissions/'.$project->code, $standardFileName, 'local');
 
-            // Create submission - Lưu path đầy đủ bao gồm cả 'private/' prefix
+            // Create submission - file_path không cần 'private/' vì local disk root đã là storage/app/private
             $submission = Submission::create([
                 'project_id' => $project->id,
                 'milestone_id' => $milestone->id,
-                'file_path' => 'private/'.$filePath, // Thêm 'private/' vì local disk root = storage/app/private
+                'file_path' => $filePath, // Chỉ cần submissions/PROJECT_CODE/filename
                 'submitted_at' => now(),
             ]);
 

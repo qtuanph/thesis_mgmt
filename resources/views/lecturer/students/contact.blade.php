@@ -21,7 +21,7 @@
                 <div class="small text-muted">MSSV: {{ $student->username }}</div>
             </div>
             <div class="text-end">
-                <div class="small text-muted">Dự án</div>
+                <div class="small text-muted">Đồ án</div>
                 <strong>{{ $supervisedProject->code }}</strong>
             </div>
         </div>
@@ -108,14 +108,14 @@
             <!-- Project Information -->
             <div class="col-md-6">
                 <h6 class="fw-bold text-success mb-3">
-                    <i class="bi bi-folder-open me-2"></i>Thông tin dự án
+                    <i class="bi bi-folder-open me-2"></i>Thông tin đồ án
                 </h6>
                 
                 <div class="mb-2">
                     <strong>Đề tài:</strong> {{ $supervisedProject->title }}
                 </div>
                 <div class="mb-2">
-                    <strong>Mã dự án:</strong> 
+                    <strong>Mã đồ án:</strong> 
                     <code class="bg-light p-1 rounded">{{ $supervisedProject->code }}</code>
                 </div>
                 <div class="mb-2">
@@ -141,7 +141,7 @@
                 <div class="mt-4">
                     <a href="{{ route('lecturer.projects.show', $supervisedProject->id) }}" 
                        class="btn btn-primary-clean btn-sm">
-                        <i class="bi bi-eye me-1"></i>Xem chi tiết dự án
+                        <i class="bi bi-eye me-1"></i>Xem chi tiết đồ án
                     </a>
                 </div>
             </div>
@@ -158,7 +158,7 @@
                     <i class="bi bi-percent"></i>
                 </div>
                 <h5 class="fw-semibold mb-1">{{ $studentStats['project_progress'] }}%</h5>
-                <p class="text-muted mb-0">Tiến độ dự án</p>
+                <p class="text-muted mb-0">Tiến độ đồ án</p>
             </div>
         </div>
     </div>
@@ -257,7 +257,7 @@
         <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
     </a>
     <a href="{{ route('lecturer.projects.show', $supervisedProject->id) }}" class="btn btn-primary-clean">
-        <i class="bi bi-folder-open me-2"></i>Xem chi tiết dự án
+        <i class="bi bi-folder-open me-2"></i>Xem chi tiết đồ án
     </a>
 </div>
 

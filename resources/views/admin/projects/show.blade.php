@@ -1,6 +1,6 @@
 @extends('layouts.admin_layout')
 
-@section('page-title', 'Chi tiết Dự án - Admin')
+@section('page-title', 'Chi tiết Đồ án - Admin')
 @section('nav-projects', 'active')
 
 @section('dashboard-content')
@@ -9,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-start">
         <div>
             <h1 class="mb-1"><i class="bi bi-folder-open me-2 text-danger"></i>{{ $project->title }}</h1>
-            <div class="breadcrumb-text">Mã dự án: <code>{{ $project->code }}</code></div>
+            <div class="breadcrumb-text">Mã đồ án: <code>{{ $project->code }}</code></div>
         </div>
         <a href="{{ route('admin.projects.index') }}" class="btn btn-secondary-clean">Quay lại danh sách</a>
     </div>
@@ -26,7 +26,7 @@
     <div class="col-lg-8">
         <div class="card-clean mb-4">
             <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin dự án</div>
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đồ án</div>
             </div>
             <div class="card-body">
                 <div class="row g-3">

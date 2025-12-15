@@ -110,49 +110,7 @@
             @csrf
             
             <div class="row g-4">
-                <!-- Title Field -->
-                <div class="col-12">
-                    <label for="title" class="form-label fw-semibold">
-                        <i class="bi bi-card-heading me-2 text-primary"></i>Tiêu đề bài nộp <span class="text-danger">*</span>
-                    </label>
-                    <input type="text" 
-                           class="form-control form-control-lg @error('title') is-invalid @enderror" 
-                           id="title" 
-                           name="title" 
-                           value="{{ old('title') }}" 
-                           placeholder="VD: Đề cương đồ án - Hệ thống quản lý thư viện"
-                           maxlength="255"
-                           required>
-                    <div class="form-text">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Tên tiêu đề ngắn gọn, rõ ràng về nội dung bài nộp
-                    </div>
-                    @error('title')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <!-- Description Field -->
-                <div class="col-12">
-                    <label for="description" class="form-label fw-semibold">
-                        <i class="bi bi-card-text me-2 text-primary"></i>Mô tả (tùy chọn)
-                    </label>
-                    <textarea class="form-control @error('description') is-invalid @enderror" 
-                              id="description" 
-                              name="description" 
-                              rows="4" 
-                              placeholder="Mô tả ngắn gọn về nội dung bài nộp, ghi chú đặc biệt (nếu có)..."
-                              maxlength="1000">{{ old('description') }}</textarea>
-                    <div class="form-text">
-                        <i class="bi bi-lightbulb me-1"></i>
-                        Ghi chú về nội dung, phiên bản, hoặc thông tin quan trọng khác
-                    </div>
-                    @error('description')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <!-- File Upload -->
+                <!-- File Upload - FIELD DUY NHẤT CẦN THIẾT -->
                 <div class="col-12">
                     <label for="file" class="form-label fw-semibold">
                         <i class="bi bi-cloud-upload me-2 text-primary"></i>File nộp bài <span class="text-danger">*</span>

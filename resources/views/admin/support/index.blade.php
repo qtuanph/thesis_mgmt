@@ -84,7 +84,7 @@
                         <option value="">Tất cả danh mục</option>
                         <option value="technical" {{ request('category') == 'technical' ? 'selected' : '' }}>Kỹ thuật</option>
                         <option value="academic" {{ request('category') == 'academic' ? 'selected' : '' }}>Học thuật</option>
-                        <option value="project" {{ request('category') == 'project' ? 'selected' : '' }}>Dự án</option>
+                        <option value="project" {{ request('category') == 'project' ? 'selected' : '' }}>Đồ án</option>
                         <option value="administrative" {{ request('category') == 'administrative' ? 'selected' : '' }}>Hành chính</option>
                     </select>
                 </div>

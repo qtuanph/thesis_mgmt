@@ -9,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-center">
         <div>
             <h1 class="mb-1"><i class="bi bi-globe me-2 text-danger"></i>Thư viện Công khai</h1>
-            <div class="breadcrumb-text">Quản lý các dự án được công khai</div>
+            <div class="breadcrumb-text">Quản lý các đồ án được công khai</div>
         </div>
     </div>
     @if(session('success'))
@@ -74,7 +74,7 @@
     <div class="col-md-3">
         <div class="stat-card text-center">
             <div class="h4 fw-bold mb-1 text-primary">{{ $publicProjects->total() }}</div>
-            <div class="text-muted">Tổng số dự án</div>
+            <div class="text-muted">Tổng số đồ án</div>
         </div>
     </div>
     <div class="col-md-3">
@@ -100,7 +100,7 @@
 <!-- Projects List -->
 <div class="card-clean">
     <div class="card-header-clean">
-        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách dự án công khai ({{ $publicProjects->total() }})</div>
+        <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách đồ án công khai ({{ $publicProjects->total() }})</div>
     </div>
     <div class="card-body p-0">
         @if($publicProjects->count() > 0)

@@ -1,6 +1,6 @@
 @extends('layouts.admin_layout')
 
-@section('page-title', 'Chi tiết Dự án Công khai - Admin')
+@section('page-title', 'Chi tiết Đồ án Công khai - Admin')
 @section('nav-public-library', 'active')
 
 @section('dashboard-content')
@@ -9,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-start">
         <div>
             <h1 class="mb-1"><i class="bi bi-folder-open me-2 text-danger"></i>{{ $publicProject->title }}</h1>
-            <div class="breadcrumb-text">Chi tiết dự án công khai</div>
+            <div class="breadcrumb-text">Chi tiết đồ án công khai</div>
         </div>
         <a href="{{ route('admin.public-library.index') }}" class="btn btn-secondary-clean">Quay lại danh sách</a>
     </div>
@@ -26,7 +26,7 @@
         <!-- Project Info -->
         <div class="card-clean mb-4">
             <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin dự án</div>
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đồ án</div>
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -125,7 +125,7 @@
                     @if($publicProject->project)
                         <a href="{{ route('admin.projects.show', $publicProject->project_id) }}" 
                            class="btn btn-secondary-clean">
-                            <i class="bi bi-link-45deg me-1"></i>Xem dự án gốc
+                            <i class="bi bi-link-45deg me-1"></i>Xem đồ án gốc
                         </a>
                     @endif
                     

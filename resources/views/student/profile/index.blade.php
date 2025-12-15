@@ -8,7 +8,7 @@
 
 <div class="page-header">
     <h1><i class="bi bi-person-circle me-2"></i>Thông tin cá nhân</h1>
-    <p class="text-muted mb-0">Xem thông tin tài khoản và dự án của bạn</p>
+    <p class="text-muted mb-0">Xem thông tin tài khoản và đồ án của bạn</p>
     <hr>
     
 </div>
@@ -106,11 +106,11 @@
         @if($profileData['project_info'])
             <div class="card-clean mb-4">
                 <div class="card-header-clean">
-                    <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án
+                    <i class="bi bi-diagram-3 me-2"></i>Thông tin đồ án
                 </div>
                 <div class="card-body">
                     <h6 class="fw-bold text-primary">{{ $profileData['project_info']->title }}</h6>
-                    <p class="text-muted small mb-2">Mã dự án: {{ $profileData['project_info']->code }}</p>
+                    <p class="text-muted small mb-2">Mã đồ án: {{ $profileData['project_info']->code }}</p>
                     
                     <!-- HIỂN THỊ CẢ 2 GIẢNG VIÊN HƯỚNG DẪN -->
                     <div class="mb-2">
@@ -141,7 +141,7 @@
                     
                     <div class="mt-3">
                         <a href="{{ route('student.project') }}" class="btn btn-secondary-clean btn-sm w-100">
-                            <i class="bi bi-eye me-1"></i> Xem chi tiết dự án
+                            <i class="bi bi-eye me-1"></i> Xem chi tiết đồ án
                         </a>
                     </div>
                 </div>
@@ -150,8 +150,8 @@
             <div class="card-clean mb-4">
                 <div class="card-body text-center py-5">
                     <i class="bi bi-diagram-3 text-muted icon-3rem"></i>
-                    <h6 class="text-muted mt-3">Chưa có dự án</h6>
-                    <p class="text-muted small">Bạn chưa được phân công dự án nào</p>
+                    <h6 class="text-muted mt-3">Chưa có đồ án</h6>
+                    <p class="text-muted small">Bạn chưa được phân công đồ án nào</p>
                 </div>
             </div>
         @endif
@@ -163,7 +163,7 @@
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
-                    <span>Dự án hiện tại:</span>
+                    <span>Đồ án hiện tại:</span>
                     <strong>{{ $profileData['project_info'] ? 1 : 0 }}</strong>
                 </div>
                 <div class="d-flex justify-content-between mb-2">

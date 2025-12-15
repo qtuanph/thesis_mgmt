@@ -1,21 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web\Lecturer;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\{Project, User, Submission, Notification};
+use Illuminate\Http\{Request, RedirectResponse};
 use Illuminate\Support\Facades\Auth;
-use App\Models\Project;
-use App\Models\User;
-use App\Models\Submission;
-use App\Models\Notification;
+use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
     /**
      * Hiển thị chi tiết một đồ án mà giảng viên đang giám sát.
      */
-    public function show($id)
+    public function show(int $id): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -25,7 +25,8 @@ class ProjectController extends Controller
             'supervisor2',
             'batch.semester',
             'batch.milestones' => fn($q) => $q->orderBy('start_date', 'asc'),
-            'submissions.milestone' => fn($q) => $q->orderBy('submitted_at', 'desc')
+            'submissions' => fn($q) => $q->orderBy('submitted_at', 'desc'),
+            'submissions.milestone'
         ])->findOrFail($id);
 
         // Kiểm tra quyền truy cập
@@ -43,8 +44,11 @@ class ProjectController extends Controller
             'missing_submissions' => $this->getMissingSubmissions($project),
         ];
 
-        // Milestone + trạng thái nộp bài
-        $milestones = $project->batch->milestones->map(function ($milestone) use ($project) {
+        // Milestone + trạng thái nộp bài - CHỈ HIỂN THỊ MILESTONE CÓ NỘP BÀI
+        $submissionMilestones = ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
+        $milestones = $project->batch->milestones
+            ->whereIn('name', $submissionMilestones)
+            ->map(function ($milestone) use ($project) {
             $submission = $project->submissions->where('milestone_id', $milestone->id)->first();
 
             return [
@@ -61,7 +65,7 @@ class ProjectController extends Controller
     /**
      * Hiển thị thông tin liên hệ sinh viên được giám sát.
      */
-    public function studentContact($studentId)
+    public function studentContact(int $studentId): View
     {
         $lecturer = Auth::user();
 
@@ -93,7 +97,7 @@ class ProjectController extends Controller
     /**
      * Cập nhật phản hồi và điểm số cho một submission.
      */
-    public function updateFeedback(Request $request, $submissionId)
+    public function updateFeedback(Request $request, int $submissionId): RedirectResponse
     {
         $request->validate([
             'feedback' => 'required|string|max:1000',
@@ -129,9 +133,9 @@ class ProjectController extends Controller
     }
 
     /**
-     * Gửi thông báo nhắc nhở cho sinh viên.
+     * Gữi thông báo nhắc nhở cho sinh viên.
      */
-    public function sendReminder(Request $request, $projectId)
+    public function sendReminder(Request $request, int $projectId): RedirectResponse
     {
         $request->validate([
             'title' => 'required|string|max:255',

@@ -26,7 +26,7 @@
     <div class="card-header-clean d-flex justify-content-between align-items-center">
         <div>
             <i class="bi bi-info-circle me-2"></i>{{ $project->title }}
-            <div class="small text-muted">Mã dự án: {{ $project->code }}</div>
+            <div class="small text-muted">Mã đồ án: {{ $project->code }}</div>
         </div>
         <span class="badge badge-simple bg-primary">{{ $project->status_display }}</span>
     </div>

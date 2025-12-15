@@ -21,7 +21,7 @@
                 <i class="bi bi-diagram-3 fs-3 text-primary"></i>
                 <div>
                     <div class="fw-bold">{{ $stats['current_project'] }}</div>
-                    <div class="text-muted small">Dự án hiện tại</div>
+                    <div class="text-muted small">Đồ án hiện tại</div>
                 </div>
             </div>
         </div>
@@ -64,16 +64,16 @@
 <!-- Show project info if exists -->
 @if($user->projects)
     <div class="alert alert-info mb-4">
-        <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Thông tin dự án của bạn</h6>
+        <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Thông tin đồ án của bạn</h6>
         <p class="mb-2"><strong>Đề tài:</strong> {{ $user->projects->title }}</p>
-        <p class="mb-2"><strong>Mã dự án:</strong> {{ $user->projects->code }}</p>
+        <p class="mb-2"><strong>Mã đồ án:</strong> {{ $user->projects->code }}</p>
         <p class="mb-2"><strong>GVHD:</strong> {{ $user->projects->supervisors_display }}</p>
         <p class="mb-0"><strong>Lớp - Ngành:</strong> {{ $user->formatted_department }}</p>
     </div>
 @else
     <!-- HIỂN THỊ THÔNG TIN CÁC ĐỢT ĐỒ ÁN -->
     <div class="alert alert-warning mb-4">
-        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Chưa có dự án</h6>
+        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Chưa có đồ án</h6>
         <p class="mb-3">Bạn chưa đăng ký đợt đồ án nào. Hãy xem thông tin các đợt bên dưới và đăng ký.</p>
         <a href="{{ route('student.register.index') }}" class="btn btn-primary-clean">
             <i class="bi bi-pen me-1"></i>Đăng ký đợt đồ án ngay

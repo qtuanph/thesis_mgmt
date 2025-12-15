@@ -25,7 +25,7 @@
         <div class="d-flex justify-content-between align-items-start">
             <div>
                 <div class="section-title"><i class="bi bi-info-circle me-2"></i>{{ $project->title }}</div>
-                <div class="small text-muted">Mã dự án: {{ $project->code }}</div>
+                <div class="small text-muted">Mã đồ án: {{ $project->code }}</div>
             </div>
             <span class="badge-simple">{{ $project->status_display }}</span>
         </div>
@@ -58,7 +58,7 @@
             <!-- Project Info -->
             <div class="col-md-6">
                 <h6 class="fw-bold text-success mb-3">
-                    <i class="bi bi-folder me-2"></i>Thông tin dự án
+                    <i class="bi bi-folder me-2"></i>Thông tin đồ án
                 </h6>
                 <div class="mb-2">
                     <strong>Đợt:</strong> {{ $project->batch->name }}

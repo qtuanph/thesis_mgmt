@@ -9,7 +9,7 @@
 <div class="page-header text-center mb-4">
     <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
     <h1 class="mt-3 mb-2">Đăng ký thành công!</h1>
-    <div class="breadcrumb-text">Dự án của bạn đã sẵn sàng để bắt đầu thực hiện.</div>
+    <div class="breadcrumb-text">Đồ án của bạn đã sẵn sàng để bắt đầu thực hiện.</div>
 </div>
 
 <!-- Step indicators -->
@@ -44,7 +44,7 @@
 <!-- PROJECT INFO CARD -->
 <div class="card-clean mb-4">
     <div class="card-header-clean d-flex justify-content-between align-items-center">
-        <div class="section-title">Thông tin dự án của bạn</div>
+        <div class="section-title">Thông tin đồ án của bạn</div>
         <span class="badge bg-success">Đã tạo</span>
     </div>
     <div class="card-body">
@@ -52,7 +52,7 @@
         <div class="row g-4 mb-4">
             <div class="col-md-3">
                 <div class="text-center p-3 bg-light rounded">
-                    <div class="text-muted small mb-1">Mã dự án</div>
+                    <div class="text-muted small mb-1">Mã đồ án</div>
                     <div class="fw-bold text-success fs-5">{{ $project->code }}</div>
                 </div>
             </div>
@@ -174,7 +174,7 @@
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <a href="{{ route('student.project') }}" class="btn btn-primary-clean w-100 py-3">
-            <i class="bi bi-eye me-2"></i>Xem chi tiết dự án
+            <i class="bi bi-eye me-2"></i>Xem chi tiết đồ án
         </a>
     </div>
     <div class="col-md-3">

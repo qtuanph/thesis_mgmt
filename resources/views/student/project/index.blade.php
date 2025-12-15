@@ -29,7 +29,7 @@
 <!-- Project Overview -->
 <div class="card-clean mb-4">
     <div class="card-header-clean">
-        <i class="bi bi-info-circle me-2"></i>Thông tin tổng quan dự án
+        <i class="bi bi-info-circle me-2"></i>Thông tin tổng quan đồ án
     </div>
     <div class="card-body">
         <div class="row g-4">
@@ -38,7 +38,7 @@
                 
                 <div class="row g-3 mb-4">
                     <div class="col-sm-6">
-                        <label class="form-label small text-muted fw-bold">MÃ DỰ ÁN</label>
+                        <label class="form-label small text-muted fw-bold">MÃ ĐỒ ÁN</label>
                         <div class="p-2 bg-light rounded">
                             <code class="text-primary">{{ $project->code }}</code>
                         </div>

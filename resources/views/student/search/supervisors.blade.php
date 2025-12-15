@@ -70,7 +70,7 @@
                             <div class="col-6">
                                 <div class="bg-light rounded p-2">
                                     <div class="fw-bold text-primary">{{ $totalProjects }}</div>
-                                    <div class="small text-muted">Dự án</div>
+                                    <div class="small text-muted">Đồ án</div>
                                 </div>
                             </div>
                             <div class="col-6">

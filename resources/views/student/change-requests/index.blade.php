@@ -116,7 +116,7 @@
                                     <div class="alert alert-success mb-3">
                                         <i class="bi bi-check-circle me-2"></i>
                                         <strong>Đã được phê duyệt</strong>
-                                        <div class="small mt-1">GVHD đã được cập nhật trong dự án của bạn</div>
+                                        <div class="small mt-1">GVHD đã được cập nhật trong đồ án của bạn</div>
                                     </div>
                                 @else
                                     <div class="alert alert-danger mb-3">
@@ -180,10 +180,10 @@
     <div class="card-body">
         <ul class="mb-0">
             <li><strong>Thời điểm gửi yêu cầu:</strong> Chỉ được gửi trong giai đoạn milestone "Chọn GVHD"</li>
-            <li><strong>Điều kiện:</strong> Phải đã có GVHD hiện tại trong dự án</li>
+            <li><strong>Điều kiện:</strong> Phải đã có GVHD hiện tại trong đồ án</li>
             <li><strong>Lý do hợp lệ:</strong> Cần nêu rõ lý do chính đáng (ít nhất 20 ký tự)</li>
             <li><strong>Chờ phê duyệt:</strong> Admin sẽ xem xét và phản hồi trong vòng 1-2 ngày</li>
-            <li><strong>Kết quả:</strong> Nếu được duyệt, GVHD trong dự án sẽ tự động cập nhật</li>
+            <li><strong>Kết quả:</strong> Nếu được duyệt, GVHD trong đồ án sẽ tự động cập nhật</li>
         </ul>
     </div>
 </div>

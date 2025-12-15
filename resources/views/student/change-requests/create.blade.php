@@ -45,7 +45,7 @@
             <!-- Current Project Info -->
             <div class="alert alert-info mb-4">
                 <h6 class="alert-heading">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin dự án hiện tại
+                    <i class="bi bi-info-circle me-2"></i>Thông tin đồ án hiện tại
                 </h6>
                 <div class="row g-2 small">
                     <div class="col-md-6">

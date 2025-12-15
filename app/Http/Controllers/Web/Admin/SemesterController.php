@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Semester;
-use App\Models\Batch;
+use App\Models\{Semester, Batch};
+use Illuminate\Http\{Request, RedirectResponse};
+use Illuminate\View\View;
 
 class SemesterController extends Controller
 {

@@ -21,7 +21,7 @@
             <div class="card-body p-3">
                 <div class="icon-2rem text-brand mb-2"><i class="bi bi-diagram-3"></i></div>
                 <h5 class="fw-semibold mb-1">{{ $stats['supervised_projects'] }}</h5>
-                <small class="text-muted">Dự án giám sát</small>
+                <small class="text-muted">Đồ án giám sát</small>
             </div>
         </div>
     </div>
@@ -30,7 +30,7 @@
             <div class="card-body p-3">
                 <div class="icon-2rem text-success mb-2"><i class="bi bi-check-circle"></i></div>
                 <h5 class="fw-semibold mb-1">{{ $stats['completed_projects'] }}</h5>
-                <small class="text-muted">Dự án hoàn thành</small>
+                <small class="text-muted">Đồ án hoàn thành</small>
             </div>
         </div>
     </div>

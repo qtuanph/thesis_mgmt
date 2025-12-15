@@ -1,6 +1,6 @@
 @extends('layouts.admin_layout')
 
-@section('page-title', 'Chỉnh sửa Dự án Công khai - Admin')
+@section('page-title', 'Chỉnh sửa Đồ án Công khai - Admin')
 @section('nav-public-library', 'active')
 
 @section('dashboard-content')
@@ -8,7 +8,7 @@
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-start">
         <div>
-            <h1 class="mb-1"><i class="bi bi-pencil-square me-2 text-danger"></i>Chỉnh sửa Dự án Công khai</h1>
+            <h1 class="mb-1"><i class="bi bi-pencil-square me-2 text-danger"></i>Chỉnh sửa Đồ án Công khai</h1>
             <div class="breadcrumb-text">Cập nhật thông tin hiển thị trên thư viện công khai</div>
         </div>
         <a href="{{ route('admin.public-library.show', $publicProject->id) }}" class="btn btn-secondary-clean">Hủy</a>
@@ -30,7 +30,7 @@
     <div class="col-lg-8">
         <div class="card-clean">
             <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin dự án</div>
+                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đồ án</div>
             </div>
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.public-library.update', $publicProject->id) }}">

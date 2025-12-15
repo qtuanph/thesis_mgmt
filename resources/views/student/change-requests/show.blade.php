@@ -88,15 +88,15 @@
         <!-- Project Info -->
         <div class="mb-4">
             <h6 class="fw-bold mb-2">
-                <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án
+                <i class="bi bi-diagram-3 me-2"></i>Thông tin đồ án
             </h6>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <div class="small text-muted">Tên dự án</div>
+                    <div class="small text-muted">Tên đồ án</div>
                     <div class="fw-semibold">{{ $changeRequest->project->title }}</div>
                 </div>
                 <div class="col-md-6">
-                    <div class="small text-muted">Mã dự án</div>
+                    <div class="small text-muted">Mã đồ án</div>
                     <div class="fw-semibold">{{ $changeRequest->project->code }}</div>
                 </div>
             </div>
@@ -137,8 +137,8 @@
                 <i class="bi bi-check-circle me-2"></i>
                 <strong>Yêu cầu đã được phê duyệt!</strong>
                 <div class="mt-2">
-                    Giảng viên hướng dẫn trong dự án của bạn đã được cập nhật. 
-                    <a href="{{ route('student.project') }}" class="alert-link">Xem dự án</a>
+                    Giảng viên hướng dẫn trong đồ án của bạn đã được cập nhật. 
+                    <a href="{{ route('student.project') }}" class="alert-link">Xem đồ án</a>
                 </div>
             </div>
         @else

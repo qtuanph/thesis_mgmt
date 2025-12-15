@@ -7,7 +7,7 @@
 
 <div class="page-header">
     <h1><i class="bi bi-person-plus me-2"></i>Thêm giảng viên hướng dẫn phụ</h1>
-    <p class="text-muted mb-0">Chọn giảng viên hướng dẫn thứ 2 cho dự án của bạn</p>
+    <p class="text-muted mb-0">Chọn giảng viên hướng dẫn thứ 2 cho đồ án của bạn</p>
     <hr>
 </div>
 
@@ -42,13 +42,13 @@
 <!-- Current Project Info -->
 <div class="card-clean mb-4">
     <div class="card-header-clean">
-        <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án hiện tại
+        <i class="bi bi-diagram-3 me-2"></i>Thông tin đồ án hiện tại
     </div>
     <div class="card-body">
         <div class="row">
             <div class="col-md-6">
                 <p class="mb-2"><strong>Đề tài:</strong> {{ $project->title }}</p>
-                <p class="mb-2"><strong>Mã dự án:</strong> {{ $project->code }}</p>
+                <p class="mb-2"><strong>Mã đồ án:</strong> {{ $project->code }}</p>
             </div>
             <div class="col-md-6">
                 <p class="mb-2"><strong>GVHD chính:</strong> {{ $project->supervisor1->display_name ?? 'Chưa có' }}</p>
@@ -108,7 +108,7 @@
                 <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Thông tin về GVHD 2</h6>
                 <ul class="mb-0">
                     <li>GVHD 2 là tùy chọn, không bắt buộc phải có</li>
-                    <li>GVHD 2 sẽ hỗ trợ GVHD chính trong việc hướng dẫn dự án</li>
+                    <li>GVHD 2 sẽ hỗ trợ GVHD chính trong việc hướng dẫn đồ án</li>
                     <li>Bạn có thể thêm GVHD 2 trong thời gian "Phân công Giảng viên hướng dẫn"</li>
                     <li>GVHD 2 phải khác với GVHD chính đã chọn</li>
                     <li>Sau khi thêm, bạn có thể yêu cầu thay đổi GVHD 2 nếu cần thiết</li>

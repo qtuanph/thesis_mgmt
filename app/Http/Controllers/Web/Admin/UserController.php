@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\{User, Project};
+use Illuminate\Http\{Request, RedirectResponse};
 use Illuminate\Support\Facades\Auth;
-use App\Models\User;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
@@ -33,12 +36,12 @@ class UserController extends Controller
 
         // THỐNG KÊ ĐIỂM SỐ - SỬ DỤNG FIELD final_grade CÓ SẴN
         $gradeStats = [
-            'total_graded' => \App\Models\Project::whereNotNull('final_grade')->count(),
-            'grade_a' => \App\Models\Project::whereNotNull('final_grade')->where('final_grade', '>=', 8.5)->count(),
-            'grade_b' => \App\Models\Project::whereNotNull('final_grade')->where('final_grade', '>=', 7.0)->where('final_grade', '<', 8.5)->count(),
-            'grade_c' => \App\Models\Project::whereNotNull('final_grade')->where('final_grade', '>=', 5.0)->where('final_grade', '<', 7.0)->count(),
-            'grade_d' => \App\Models\Project::whereNotNull('final_grade')->where('final_grade', '>', 0)->where('final_grade', '<', 5.0)->count(),
-            'grade_f' => \App\Models\Project::where('final_grade', 0)->count(),
+            'total_graded' => Project::whereNotNull('final_grade')->count(),
+            'grade_a' => Project::whereNotNull('final_grade')->where('final_grade', '>=', 8.5)->count(),
+            'grade_b' => Project::whereNotNull('final_grade')->where('final_grade', '>=', 7.0)->where('final_grade', '<', 8.5)->count(),
+            'grade_c' => Project::whereNotNull('final_grade')->where('final_grade', '>=', 5.0)->where('final_grade', '<', 7.0)->count(),
+            'grade_d' => Project::whereNotNull('final_grade')->where('final_grade', '>', 0)->where('final_grade', '<', 5.0)->count(),
+            'grade_f' => Project::where('final_grade', 0)->count(),
             'passing_rate' => 0
         ];
 

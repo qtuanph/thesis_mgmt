@@ -85,13 +85,13 @@
 <!-- PROJECT SUMMARY -->
 <div class="card-clean mb-4">
     <div class="card-header-clean">
-        <div class="section-title">Thông tin dự án của bạn</div>
+        <div class="section-title">Thông tin đồ án của bạn</div>
     </div>
     <div class="card-body">
         <div class="row g-4 text-center">
             <div class="col-md-3">
                 <div class="p-3 bg-light rounded">
-                    <div class="text-muted small mb-1">Mã dự án</div>
+                    <div class="text-muted small mb-1">Mã đồ án</div>
                     <div class="fw-bold text-primary fs-5">{{ $project->code }}</div>
                 </div>
             </div>
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Confirm before submit
         const publicText = checkbox && checkbox.checked ? 'có đồng ý' : 'không đồng ý';
-        if (!confirm(`Bạn có chắc chắn muốn hoàn tất đăng ký đề tài này?\n\nThông tin xác nhận:\n- Tên đề tài: "${title}"\n- Công khai đồ án: ${publicText}\n\nSau khi hoàn tất, trạng thái dự án sẽ chuyển thành "Đang thực hiện".`)) {
+        if (!confirm(`Bạn có chắc chắn muốn hoàn tất đăng ký đề tài này?\n\nThông tin xác nhận:\n- Tên đề tài: "${title}"\n- Công khai đồ án: ${publicText}\n\nSau khi hoàn tất, trạng thái đồ án sẽ chuyển thành "Đang thực hiện".`)) {
             e.preventDefault();
             return;
         }

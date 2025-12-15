@@ -1,12 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web\Student;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\{Batch, StudentBatch, Project, User, Notification, Milestone};
 use Carbon\Carbon;
-use App\Models\Milestone;
+use Illuminate\Http\{Request, RedirectResponse};
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class RegistrationController extends Controller
 {
@@ -18,7 +21,7 @@ class RegistrationController extends Controller
      *  - Nếu đã đăng ký batch nhưng chưa có project → chọn giảng viên
      *  - Nếu chưa đăng ký gì → chọn batch
      */
-    public function showRegistration()
+    public function showRegistration(): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -57,7 +60,7 @@ class RegistrationController extends Controller
     /**
      * Xử lý đăng ký đợt đồ án.
      */
-    public function registerBatch(Request $request)
+    public function registerBatch(Request $request): RedirectResponse
     {
         $request->validate([
             'batch_id' => 'required|exists:batches,id'
@@ -73,7 +76,7 @@ class RegistrationController extends Controller
             return back()->withErrors(['error' => 'Bạn đã đăng ký đợt đồ án rồi']);
         }
 
-        $batch = \App\Models\Batch::findOrFail($request->batch_id);
+        $batch = Batch::findOrFail($request->batch_id);
         $registrationMilestone = $batch->milestones()
                                       ->where('name', 'Chọn đợt làm đồ án')
                                       ->first();
@@ -89,13 +92,13 @@ class RegistrationController extends Controller
         }
 
         try {
-            \App\Models\StudentBatch::create([
+            StudentBatch::create([
                 'student_id' => $user->id,
                 'batch_id' => $request->batch_id,
                 'registered_at' => now()
             ]);
 
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $user->id,
                 'title' => 'Đăng ký đợt thành công',
                 'message' => "Bạn đã đăng ký thành công đợt: {$batch->name}. Tiếp theo hãy chọn giảng viên hướng dẫn.",
@@ -116,7 +119,7 @@ class RegistrationController extends Controller
      * Xử lý đăng ký giảng viên hướng dẫn.
      * Tạo project trực tiếp, không qua request trung gian.
      */
-    public function registerSupervisor(Request $request)
+    public function registerSupervisor(Request $request): RedirectResponse
     {
         $request->validate([
             'supervisor_id1' => 'nullable|exists:users,id',
@@ -150,7 +153,7 @@ class RegistrationController extends Controller
         }
 
         try {
-            $project = \App\Models\Project::create([
+            $project = Project::create([
                 'batch_id' => $studentBatch->batch_id,
                 'student_id' => $user->id,
                 'supervisor_id1' => $request->supervisor_id1,
@@ -161,7 +164,7 @@ class RegistrationController extends Controller
                 'status' => 'draft'
             ]);
 
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $user->id,
                 'title' => 'Đã tạo dự án thành công',
                 'message' => "Dự án {$project->code} đã được tạo với giảng viên hướng dẫn. Bạn có thể tiếp tục đăng ký đề tài.",
@@ -181,7 +184,7 @@ class RegistrationController extends Controller
     /**
      * Hiển thị form đăng ký đề tài.
      */
-    public function showTopicRegistration($projectId)
+    public function showTopicRegistration(int $projectId): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -191,7 +194,7 @@ class RegistrationController extends Controller
                             ->withErrors(['error' => 'Bạn chưa đăng ký đợt đồ án. Vui lòng bắt đầu từ bước 1.']);
         }
 
-        $project = \App\Models\Project::with(['supervisor1', 'supervisor2', 'batch', 'student'])
+        $project = Project::with(['supervisor1', 'supervisor2', 'batch', 'student'])
                                      ->where('student_id', $user->id)
                                      ->findOrFail($projectId);
 
@@ -207,7 +210,7 @@ class RegistrationController extends Controller
 
         // Defensive check cho supervisor
         if (!$project->supervisor1 && $project->supervisor_id1) {
-            $supervisor1 = \App\Models\User::find($project->supervisor_id1);
+            $supervisor1 = User::find($project->supervisor_id1);
             if (!$supervisor1) {
                 return redirect()->route('student.register.index')
                                 ->withErrors(['error' => 'Lỗi dữ liệu: Giảng viên hướng dẫn không tồn tại. Vui lòng liên hệ admin.']);
@@ -216,7 +219,7 @@ class RegistrationController extends Controller
         }
 
         if (!$project->supervisor2 && $project->supervisor_id2) {
-            $supervisor2 = \App\Models\User::find($project->supervisor_id2);
+            $supervisor2 = User::find($project->supervisor_id2);
             if (!$supervisor2) {
                 return redirect()->route('student.register.index')
                                 ->withErrors(['error' => 'Lỗi dữ liệu: Giảng viên hướng dẫn phụ không tồn tại. Vui lòng liên hệ admin.']);
@@ -238,7 +241,7 @@ class RegistrationController extends Controller
     /**
      * Xử lý đăng ký đề tài.
      */
-    public function registerTopic(Request $request, $projectId)
+    public function registerTopic(Request $request, int $projectId): RedirectResponse
     {
         $request->validate([
             'title' => 'required|string|max:500|min:10',
@@ -253,7 +256,7 @@ class RegistrationController extends Controller
 
         $user = Auth::user();
 
-        $project = \App\Models\Project::where('student_id', $user->id)
+        $project = Project::where('student_id', $user->id)
                                      ->where('status', 'draft')
                                      ->findOrFail($projectId);
 
@@ -277,7 +280,7 @@ class RegistrationController extends Controller
                 'is_public' => $isPublic
             ]);
 
-            \App\Models\Notification::create([
+            Notification::create([
                 'user_id' => $user->id,
                 'title' => 'Đăng ký đề tài thành công',
                 'message' => "Đề tài \"{$project->title}\" đã được đăng ký thành công! Dự án {$project->code} sẵn sàng thực hiện.",
@@ -348,7 +351,7 @@ class RegistrationController extends Controller
     private function showBatchSelection($user)
     {
         // Lấy các batch có semester chưa hết và end_date chưa qua
-        $allBatches = \App\Models\Batch::with(['semester', 'milestones'])
+        $allBatches = Batch::with(['semester', 'milestones'])
                                            ->whereHas('semester', function($q) {
                                                $q->where('end_date', '>=', Carbon::today());
                                            })
@@ -366,7 +369,7 @@ class RegistrationController extends Controller
             return $registrationMilestone && $registrationMilestone->isActive();
         });
 
-        $lecturers = \App\Models\User::whereHas('roles', function($q) {
+        $lecturers = User::whereHas('roles', function($q) {
                                        $q->where('name', 'lecturer');
                                    })
                                    ->orderBy('display_name', 'asc')
@@ -386,7 +389,7 @@ class RegistrationController extends Controller
         $batch = $studentBatch->batch;
         $milestoneCheck = $this->checkMilestoneAccess($batch, 'Phân công Giảng viên hướng dẫn');
         
-        $lecturers = \App\Models\User::whereHas('roles', function($q) {
+        $lecturers = User::whereHas('roles', function($q) {
                                        $q->where('name', 'lecturer');
                                    })
                                    ->orderBy('display_name', 'asc')

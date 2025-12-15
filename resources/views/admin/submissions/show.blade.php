@@ -224,11 +224,11 @@
         <!-- Project Overview -->
         <div class="card-clean mb-4">
             <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Tổng quan dự án</div>
+                <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Tổng quan đồ án</div>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <strong>Tiến độ dự án:</strong>
+                    <strong>Tiến độ đồ án:</strong>
                     @php
                         $totalSubmissions = $submission->project->submissions->count();
                         $withFeedback = $submission->project->submissions->whereNotNull('feedback')->count();
@@ -259,7 +259,7 @@
                 <div class="mt-3">
                     <a href="{{ route('admin.projects.show', $submission->project->id) }}" 
                        class="btn btn-secondary-clean btn-sm w-100">
-                        <i class="bi bi-eye me-1"></i>Xem chi tiết dự án
+                        <i class="bi bi-eye me-1"></i>Xem chi tiết đồ án
                     </a>
                 </div>
             </div>

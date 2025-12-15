@@ -1,13 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Milestone;
-use App\Models\Batch;
-use App\Models\Semester;
+use App\Models\{Milestone, Batch, Semester};
 use Carbon\Carbon;
+use Illuminate\Http\{Request, RedirectResponse};
+use Illuminate\View\View;
 
 class MilestoneController extends Controller
 {

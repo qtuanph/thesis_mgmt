@@ -45,7 +45,7 @@
         <!-- Project Info Display -->
         <div class="row mb-4">
             <div class="col-md-6">
-                <label class="form-label fw-semibold text-muted small">MÃ DỰ ÁN</label>
+                <label class="form-label fw-semibold text-muted small">MÃ ĐỒ ÁN</label>
                 <div class="p-2 bg-light rounded">
                     <code class="text-primary">{{ $project->code }}</code>
                 </div>
@@ -181,7 +181,7 @@
     </div>
     <div class="card-body">
         <ul class="mb-0">
-            <li><strong>Chỉ có thể chỉnh sửa khi dự án ở trạng thái "Draft"</strong> - Sau khi chuyển sang "In Progress" sẽ không thể chỉnh sửa</li>
+            <li><strong>Chỉ có thể chỉnh sửa khi đồ án ở trạng thái "Draft"</strong> - Sau khi chuyển sang "In Progress" sẽ không thể chỉnh sửa</li>
             <li><strong>Tên đề tài:</strong> Nên ngắn gọn, rõ ràng, không quá 500 ký tự</li>
             <li><strong>Mô tả đề tài:</strong> Cần chi tiết, ít nhất 20 ký tự để giảng viên có thể hiểu rõ nội dung</li>
             <li><strong>Công khai đồ án:</strong> Tùy chọn này chỉ có hiệu lực khi đồ án đạt điểm cao và được phê duyệt</li>

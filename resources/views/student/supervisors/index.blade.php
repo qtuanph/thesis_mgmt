@@ -35,13 +35,13 @@
 <!-- Project Info -->
 <div class="card-clean mb-4">
     <div class="card-header-clean">
-        <i class="bi bi-diagram-3 me-2"></i>Thông tin dự án
+        <i class="bi bi-diagram-3 me-2"></i>Thông tin đồ án
     </div>
     <div class="card-body">
         <div class="row">
             <div class="col-md-8">
                 <h6 class="fw-bold text-primary">{{ $project->title }}</h6>
-                <p class="text-muted mb-2">Mã dự án: {{ $project->code }}</p>
+                <p class="text-muted mb-2">Mã đồ án: {{ $project->code }}</p>
                 <p class="text-muted mb-2">Đợt: {{ $project->batch->name }}</p>
                 <p class="text-muted mb-0">Trạng thái: 
                     <span class="badge bg-{{ $project->status === 'in_progress' ? 'primary' : 'secondary' }}">
@@ -193,7 +193,7 @@
             <div class="card-body text-center py-5">
                 <i class="bi bi-person-plus text-success icon-3rem"></i>
                 <h5 class="mt-3">Chưa có GVHD 2</h5>
-                <p class="text-muted mb-3">Bạn có thể thêm giảng viên hướng dẫn phụ cho dự án của mình</p>
+                <p class="text-muted mb-3">Bạn có thể thêm giảng viên hướng dẫn phụ cho đồ án của mình</p>
                 <a href="{{ route('student.supervisors.add-supervisor2') }}" class="btn btn-primary-clean">
                     <i class="bi bi-person-plus me-1"></i> Thêm GVHD 2 ngay
                 </a>
@@ -248,7 +248,7 @@
                 <div class="border rounded p-3">
                     <h6 class="text-success"><i class="bi bi-telephone-fill me-2"></i>Liên hệ qua điện thoại</h6>
                     <small class="text-muted">
-                        Gọi điện trong trường hợp khẩn cấp hoặc cần trao đổi trực tiếp về dự án.
+                        Gọi điện trong trường hợp khẩn cấp hoặc cần trao đổi trực tiếp về đồ án.
                     </small>
                 </div>
             </div>
@@ -268,7 +268,7 @@
                 <strong>Lưu ý:</strong> 
                 - Chỉ có thể thêm/thay đổi GVHD trong thời gian "Phân công Giảng viên hướng dẫn"
                 - GVHD 2 là tùy chọn, không bắt buộc
-                - Mỗi dự án chỉ được gửi 1 yêu cầu thay đổi trong mỗi giai đoạn
+                - Mỗi đồ án chỉ được gửi 1 yêu cầu thay đổi trong mỗi giai đoạn
                 - Quyết định cuối cùng thuộc về Ban quản lý đào tạo
             </small>
         </div>
