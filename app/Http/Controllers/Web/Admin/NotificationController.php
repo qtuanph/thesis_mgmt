@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Notification;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
@@ -16,7 +17,7 @@ class NotificationController extends Controller
     {
         // ONLY SHOW NOTIFICATIONS FOR CURRENT ADMIN USER
         $query = Notification::with('user.roles')
-                            ->where('user_id', auth()->id());
+                            ->where('user_id', Auth::id());
         
         // Filter by status
         if ($request->has('status') && $request->status !== '') {
@@ -41,7 +42,7 @@ class NotificationController extends Controller
         $notifications = $query->orderBy('created_at', 'desc')->paginate(20);
         
         // Stats - ONLY FOR CURRENT ADMIN
-        $adminId = auth()->id();
+        $adminId = Auth::id();
         $stats = [
             'total' => Notification::where('user_id', $adminId)->count(),
             'unread' => Notification::where('user_id', $adminId)->where('is_read', false)->count(),
@@ -78,7 +79,7 @@ class NotificationController extends Controller
     public function show($id)
     {
         $notification = Notification::with('user')
-                                  ->where('user_id', auth()->id())
+                                  ->where('user_id', Auth::id())
                                   ->findOrFail($id);
         
         // FIX: TỰ ĐỘNG MARK AS READ KHI XEM - KHÔNG CẦN BUTTON
@@ -94,7 +95,7 @@ class NotificationController extends Controller
      */
     public function destroy($id)
     {
-        $notification = Notification::where('user_id', auth()->id())
+        $notification = Notification::where('user_id', Auth::id())
                                   ->findOrFail($id);
         $notification->delete();
         
@@ -113,7 +114,7 @@ class NotificationController extends Controller
         ]);
 
         $count = 0;
-        $adminId = auth()->id();
+        $adminId = Auth::id();
         
         switch ($request->action) {
             case 'delete':
@@ -146,7 +147,7 @@ class NotificationController extends Controller
      */
     public function destroyAll()
     {
-        $adminId = auth()->id();
+        $adminId = Auth::id();
         $count = Notification::where('user_id', $adminId)->count();
         Notification::where('user_id', $adminId)->delete();
         

@@ -250,15 +250,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form submission validation
     const form = document.querySelector('form');
     form.addEventListener('submit', function(e) {
-        const title = document.getElementById('title').value.trim();
         const file = document.getElementById('file').files[0];
-        
-        if (!title) {
-            e.preventDefault();
-            alert('❌ Vui lòng nhập tiêu đề bài nộp!');
-            document.getElementById('title').focus();
-            return;
-        }
         
         if (!file) {
             e.preventDefault();
@@ -272,38 +264,6 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
         }
     });
-    
-    // Character counter for title
-    const titleInput = document.getElementById('title');
-    const titleCounter = document.createElement('small');
-    titleCounter.className = 'text-muted float-end';
-    titleInput.parentNode.appendChild(titleCounter);
-    
-    function updateTitleCounter() {
-        const current = titleInput.value.length;
-        const max = 255;
-        titleCounter.textContent = `${current}/${max} ký tự`;
-        titleCounter.style.color = current > max * 0.9 ? '#dc3545' : '#6c757d';
-    }
-    
-    titleInput.addEventListener('input', updateTitleCounter);
-    updateTitleCounter();
-    
-    // Character counter for description
-    const descInput = document.getElementById('description');
-    const descCounter = document.createElement('small');
-    descCounter.className = 'text-muted float-end';
-    descInput.parentNode.appendChild(descCounter);
-    
-    function updateDescCounter() {
-        const current = descInput.value.length;
-        const max = 1000;
-        descCounter.textContent = `${current}/${max} ký tự`;
-        descCounter.style.color = current > max * 0.9 ? '#dc3545' : '#6c757d';
-    }
-    
-    descInput.addEventListener('input', updateDescCounter);
-    updateDescCounter();
 });
 </script>
 

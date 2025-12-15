@@ -200,8 +200,29 @@
                 $startDate = \Carbon\Carbon::parse($milestone->start_date);
                 $endDate = \Carbon\Carbon::parse($milestone->end_date);
                 
-                // Xác định trạng thái dựa trên ngày hiện tại (DATE-only)
-                if ($today->gt($endDate)) {
+                // Kiểm tra xem sinh viên đã hoàn thành milestone chưa
+                $milestoneCompleted = false;
+                
+                // Kiểm tra hoàn thành cho từng loại milestone
+                if ($milestone->name === 'Chọn đợt làm đồ án') {
+                    // Đã hoàn thành nếu sinh viên có project
+                    $milestoneCompleted = $user->projects !== null;
+                } elseif ($milestone->name === 'Phân công Giảng viên hướng dẫn') {
+                    // Đã hoàn thành nếu có ít nhất 1 GVHD
+                    $milestoneCompleted = $user->projects && ($user->projects->supervisor1_id !== null || $user->projects->supervisor2_id !== null);
+                } else {
+                    // Các milestone nộp bài: kiểm tra đã nộp chưa
+                    $milestoneCompleted = $user->projects && $user->projects->hasSubmissionFor($milestone->name);
+                }
+                
+                // Xác định trạng thái dựa trên việc hoàn thành và thời gian
+                if ($milestoneCompleted) {
+                    // Nếu đã hoàn thành milestone, luôn hiển thị "Hoàn thành"
+                    $status = 'completed';
+                    $statusClass = 'completed';
+                    $statusText = 'Hoàn thành';
+                } elseif ($today->gt($endDate)) {
+                    // Quá hạn nhưng chưa hoàn thành
                     $status = 'completed';
                     $statusClass = 'completed';
                     $statusText = 'Đã xong';
@@ -220,7 +241,7 @@
 
                 // Tính toán tiến độ theo thời gian (elapsed-based) cho mỗi mốc
                 $totalDays = max(1, $startDate->diffInDays($endDate) + 1);
-                if ($status === 'completed') {
+                if ($milestoneCompleted || $status === 'completed') {
                     $elapsedDays = $totalDays;
                     $percent = 100;
                 } elseif ($status === 'current') {
@@ -232,7 +253,7 @@
                 }
 
                 // Kiểm tra đã nộp bài cho mốc này chưa (áp dụng cho các mốc có chữ "Nộp")
-                $alreadySubmitted = $user->projects && $user->projects->hasSubmissionFor($milestone->name);
+                $alreadySubmitted = $milestoneCompleted && in_array($milestone->name, ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng']);
             @endphp
             <div class="timeline-item {{ $statusClass }}">
                 <div class="timeline-dot"></div>
@@ -278,13 +299,20 @@
                     @endif
 
                     
+
                     @if($alreadySubmitted)
                         <div class="mt-2">
                             <span class="badge badge-simple bg-success"><i class="bi bi-check2-circle me-1"></i>Đã nộp</span>
                         </div>
                     @endif
 
-                    @if($status === 'current' && !$alreadySubmitted && $milestone->name !== 'Phân công Giảng viên hướng dẫn' && $milestone->name !== 'Chọn đợt làm đồ án')
+                    {{-- Chỉ hiển thị nút "Nộp bài" cho 3 milestone cụ thể --}}
+                    @php
+                        $submissionMilestones = ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
+                        $canSubmit = in_array($milestone->name, $submissionMilestones);
+                    @endphp
+
+                    @if($status === 'current' && !$alreadySubmitted && $canSubmit)
                         <div class="mt-2">
                             @php
                                 // Xác định link nộp bài dựa trên loại milestone
