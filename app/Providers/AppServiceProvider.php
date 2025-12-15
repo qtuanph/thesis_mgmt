@@ -22,7 +22,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // View Composer để tự động share $user cho tất cả dashboard layouts
-        View::composer(['layouts.student_dashboard', 'layouts.lecturer_dashboard', 'layouts.admin_dashboard'], function ($view) {
+        View::composer([
+            'layouts.student_dashboard', 
+            'layouts.lecturer_dashboard', 
+            'layouts.admin_dashboard',
+            'layouts.admin_layout'  // ADD THIS MISSING LAYOUT
+        ], function ($view) {
             if (Auth::check()) {
                 $user = Auth::user();
                 $user->load('roles'); // Load roles cho display

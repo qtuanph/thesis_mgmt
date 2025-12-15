@@ -14,7 +14,9 @@ class NotificationController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Notification::with('user.roles');
+        // ONLY SHOW NOTIFICATIONS FOR CURRENT ADMIN USER
+        $query = Notification::with('user.roles')
+                            ->where('user_id', auth()->id());
         
         // Filter by status
         if ($request->has('status') && $request->status !== '') {
@@ -27,35 +29,25 @@ class NotificationController extends Controller
             $query->where('type', $request->type);
         }
         
-        // Filter by user role
-        if ($request->has('user_role') && $request->user_role) {
-            $query->whereHas('user.roles', function($q) use ($request) {
-                $q->where('name', $request->user_role);
-            });
-        }
-        
         // Search
         if ($request->has('search') && $request->search) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
                 $q->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('message', 'LIKE', "%{$search}%")
-                  ->orWhereHas('user', function($q2) use ($search) {
-                      $q2->where('username', 'LIKE', "%{$search}%")
-                         ->orWhere('display_name', 'LIKE', "%{$search}%");
-                  });
+                  ->orWhere('message', 'LIKE', "%{$search}%");
             });
         }
         
         $notifications = $query->orderBy('created_at', 'desc')->paginate(20);
         
-        // Stats
+        // Stats - ONLY FOR CURRENT ADMIN
+        $adminId = auth()->id();
         $stats = [
-            'total' => Notification::count(),
-            'unread' => Notification::where('is_read', false)->count(),
-            'read' => Notification::where('is_read', true)->count(),
-            'today' => Notification::whereDate('created_at', today())->count(),
-            'this_week' => Notification::whereBetween('created_at', [
+            'total' => Notification::where('user_id', $adminId)->count(),
+            'unread' => Notification::where('user_id', $adminId)->where('is_read', false)->count(),
+            'read' => Notification::where('user_id', $adminId)->where('is_read', true)->count(),
+            'today' => Notification::where('user_id', $adminId)->whereDate('created_at', today())->count(),
+            'this_week' => Notification::where('user_id', $adminId)->whereBetween('created_at', [
                 now()->startOfWeek(),
                 now()->endOfWeek()
             ])->count()
@@ -81,11 +73,13 @@ class NotificationController extends Controller
     }
 
     /**
-     * Display the specified notification
+     * Display the specified notification - ONLY FOR CURRENT ADMIN
      */
     public function show($id)
     {
-        $notification = Notification::with('user')->findOrFail($id);
+        $notification = Notification::with('user')
+                                  ->where('user_id', auth()->id())
+                                  ->findOrFail($id);
         
         // FIX: TỰ ĐỘNG MARK AS READ KHI XEM - KHÔNG CẦN BUTTON
         if (!$notification->is_read) {
@@ -96,11 +90,12 @@ class NotificationController extends Controller
     }
 
     /**
-     * Remove the specified notification from storage
+     * Remove the specified notification from storage - ONLY FOR CURRENT ADMIN
      */
     public function destroy($id)
     {
-        $notification = Notification::findOrFail($id);
+        $notification = Notification::where('user_id', auth()->id())
+                                  ->findOrFail($id);
         $notification->delete();
         
         return back()->with('success', 'Xóa thông báo thành công!');
@@ -118,21 +113,26 @@ class NotificationController extends Controller
         ]);
 
         $count = 0;
+        $adminId = auth()->id();
         
         switch ($request->action) {
             case 'delete':
-                $count = Notification::whereIn('id', $request->notification_ids)->delete();
+                $count = Notification::whereIn('id', $request->notification_ids)
+                                   ->where('user_id', $adminId)
+                                   ->delete();
                 $message = "Đã xóa {$count} thông báo!";
                 break;
                 
             case 'mark_read':
                 $count = Notification::whereIn('id', $request->notification_ids)
+                                   ->where('user_id', $adminId)
                                    ->update(['is_read' => true]);
                 $message = "Đã đánh dấu {$count} thông báo đã đọc!";
                 break;
                 
             case 'mark_unread':
                 $count = Notification::whereIn('id', $request->notification_ids)
+                                   ->where('user_id', $adminId)
                                    ->update(['is_read' => false]);
                 $message = "Đã đánh dấu {$count} thông báo chưa đọc!";
                 break;
@@ -142,14 +142,15 @@ class NotificationController extends Controller
     }
 
     /**
-     * Delete all notifications (with confirmation)
+     * Delete all notifications (with confirmation) - ONLY FOR CURRENT ADMIN
      */
     public function destroyAll()
     {
-        $count = Notification::count();
-        Notification::truncate();
+        $adminId = auth()->id();
+        $count = Notification::where('user_id', $adminId)->count();
+        Notification::where('user_id', $adminId)->delete();
         
-        return back()->with('success', "Đã xóa tất cả {$count} thông báo!");
+        return back()->with('success', "Đã xóa tất cả {$count} thông báo của bạn!");
     }
 
     /**

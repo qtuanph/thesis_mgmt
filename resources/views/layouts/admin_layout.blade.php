@@ -96,7 +96,9 @@
  </div>
 
 <script>
-    function toggleAdminSidebar() {
+    // ==================== GLOBAL SIDEBAR FUNCTIONS ====================
+    // Define these functions immediately to ensure they're available when sidebar loads
+    window.toggleAdminSidebar = function() {
         const sidebar = document.getElementById('adminSidebar');
         const mainContent = document.getElementById('adminMainContent');
         const toggleIcon = document.getElementById('adminToggleIcon');
@@ -110,32 +112,13 @@
         } else {
             toggleIcon.className = 'bi bi-list';
         }
-    }
+    };
 
-    // Auto-collapse sidebar on mobile
-    function handleAdminResize() {
-        const sidebar = document.getElementById('adminSidebar');
-        const mainContent = document.getElementById('adminMainContent');
-        const toggleIcon = document.getElementById('adminToggleIcon');
-        
-        if (window.innerWidth <= 768) {
-            sidebar.classList.add('collapsed');
-            mainContent.classList.add('expanded');
-            toggleIcon.className = 'bi bi-chevron-right';
-        } else {
-            sidebar.classList.remove('collapsed');
-            mainContent.classList.remove('expanded');
-            toggleIcon.className = 'bi bi-list';
-        }
-    }
-
-    window.addEventListener('resize', handleAdminResize);
-    handleAdminResize(); // Call on load
-
-    // Submenu toggle functionality
-    function toggleSubmenu(submenuId) {
+    window.toggleSubmenu = function(submenuId) {
         const submenu = document.getElementById(submenuId);
         const toggle = document.getElementById(submenuId.replace('Submenu', 'Toggle'));
+        
+        if (!submenu || !toggle) return;
         
         submenu.classList.toggle('show');
         toggle.classList.toggle('rotated');
@@ -155,15 +138,45 @@
                 toggleIcon.classList.remove('rotated');
             }
         });
+    };
+
+    // Auto-collapse sidebar on mobile
+    function handleAdminResize() {
+        const sidebar = document.getElementById('adminSidebar');
+        const mainContent = document.getElementById('adminMainContent');
+        const toggleIcon = document.getElementById('adminToggleIcon');
+        
+        if (window.innerWidth <= 768) {
+            sidebar.classList.add('collapsed');
+            mainContent.classList.add('expanded');
+            toggleIcon.className = 'bi bi-chevron-right';
+        } else {
+            sidebar.classList.remove('collapsed');
+            mainContent.classList.remove('expanded');
+            toggleIcon.className = 'bi bi-list';
+        }
     }
 
-    // Auto-open submenu if current page is in that section
+    window.addEventListener('resize', handleAdminResize);
+
+    // Initialize on DOM ready
     document.addEventListener('DOMContentLoaded', function() {
+        // Auto-collapse sidebar check
+        handleAdminResize();
+        
         // Check if we're on time management pages
         const currentPath = window.location.pathname;
         
         if (currentPath.includes('/semesters') || currentPath.includes('/batches') || currentPath.includes('/milestones')) {
-            toggleSubmenu('timeSubmenu');
+            window.toggleSubmenu('timeSubmenu');
+        }
+        
+        if (currentPath.includes('/admin/projects')) {
+            window.toggleSubmenu('projectSubmenu');
+        }
+        
+        if (currentPath.includes('/admin/users') || currentPath.includes('/admin/roles')) {
+            window.toggleSubmenu('userSubmenu');
         }
         
         // Auto-collapse all submenus when sidebar is collapsed
@@ -184,7 +197,7 @@
         }
     });
 
-    // Additional admin scripts
+    // Additional admin scripts from individual pages
     @yield('dashboard-scripts')
 </script>
 

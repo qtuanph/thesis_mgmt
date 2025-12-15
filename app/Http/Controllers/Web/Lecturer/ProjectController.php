@@ -37,8 +37,7 @@ class ProjectController extends Controller
         // Thống kê dự án
         $projectStats = [
             'total_submissions' => $project->submissions->count(),
-            'graded_submissions' => $project->submissions->whereNotNull('grade')->count(),
-            'average_grade' => $project->submissions->whereNotNull('grade')->avg('grade'),
+            'feedback_submissions' => $project->submissions->whereNotNull('feedback')->count(),
             'latest_submission' => $project->submissions->first()?->submitted_at,
             'completion_rate' => $this->calculateCompletionRate($project),
             'missing_submissions' => $this->getMissingSubmissions($project),
@@ -87,7 +86,7 @@ class ProjectController extends Controller
             'total_submissions' => $supervisedProject->submissions->count(),
             'on_time_submissions' => $supervisedProject->submissions->filter(fn($s) => $s->submitted_at <= $s->milestone->end_date)->count(),
             'late_submissions' => $supervisedProject->submissions->filter(fn($s) => $s->submitted_at > $s->milestone->end_date)->count(),
-            'average_grade' => $supervisedProject->submissions->whereNotNull('grade')->avg('grade'),
+            'feedback_submissions' => $supervisedProject->submissions->whereNotNull('feedback')->count(),
             'last_activity' => $supervisedProject->submissions->max('submitted_at'),
         ];
 
@@ -101,7 +100,6 @@ class ProjectController extends Controller
     {
         $request->validate([
             'feedback' => 'required|string|max:1000',
-            'grade' => 'nullable|numeric|min:0|max:10',
         ]);
 
         $lecturer = Auth::user();
@@ -114,9 +112,8 @@ class ProjectController extends Controller
 
         $submission->update([
             'feedback' => $request->feedback,
-            'grade' => $request->grade,
-            'graded_at' => now(),
-            'graded_by' => $lecturer->id,
+            'feedback_by' => $lecturer->id,
+            'feedback_at' => now(),
         ]);
 
         Notification::create([

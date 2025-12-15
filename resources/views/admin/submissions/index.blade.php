@@ -85,10 +85,8 @@
                     <label class="form-label">Trạng thái</label>
                     <select name="status" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả trạng thái</option>
-                        <option value="graded" {{ request('status') == 'graded' ? 'selected' : '' }}>Có feedback</option>
-                        <option value="ungraded" {{ request('status') == 'ungraded' ? 'selected' : '' }}>Chưa có feedback</option>
                         <option value="has_feedback" {{ request('status') == 'has_feedback' ? 'selected' : '' }}>Có feedback</option>
-                        <option value="no_feedback" {{ request('status') == 'no_feedback' ? 'selected' : '' }}>Chưa có feedback</option>
+                        <option value="no_feedback" {{ request('status') == 'no_feedback' ? 'selected' : '' }}>Chờ feedback</option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -127,10 +125,9 @@
                             <th width="20%">Sinh viên</th>
                             <th width="25%">Đồ án</th>
                             <th width="15%">Loại bài nộp</th>
-                            <th width="10%">Điểm</th>
-                            <th width="10%">Trạng thái</th>
+                            <th width="10%">Feedback</th>
                             <th width="15%">Thời gian nộp</th>
-                            <th width="5%">Thao tác</th>
+                            <th width="15%">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -152,18 +149,16 @@
                                     <br><small class="text-muted">{{ $submission->project->batch->code }}</small>
                                 </td>
                                 <td>
-                                    @if($submission->grade !== null)
-                                        <span class="badge bg-success">{{ number_format($submission->grade, 1) }}/10</span>
+                                    @if($submission->feedback)
+                                        <span class="badge bg-success">Có feedback</span>
+                                        <br><small class="text-muted">{{ Str::limit($submission->feedback, 50) }}</small>
                                     @else
-                                        <span class="badge bg-secondary">Chưa chấm</span>
+                                        <span class="badge bg-warning">Chờ feedback</span>
                                     @endif
                                 </td>
                                 <td>
-                                    @if($submission->feedback)
-                                        <span class="badge bg-success">Có feedback</span>
-                                    @else
-                                        <span class="badge bg-danger">Chờ feedback</span>
-                                    @endif
+                                    <div>{{ $submission->submitted_at->format('d/m/Y H:i') }}</div>
+                                    <small class="text-muted">{{ $submission->submitted_at->diffForHumans() }}</small>
                                 </td>
                                 <td>
                                     <div class="d-flex gap-1">

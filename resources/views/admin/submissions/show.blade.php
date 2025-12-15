@@ -27,52 +27,37 @@
 <div class="row">
     <!-- Main Content -->
     <div class="col-lg-8">
-        <!-- Submission Info -->
+        <!-- Submission Info - Compact Version -->
         <div class="card-clean mb-4">
             <div class="card-header-clean">
                 <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin bài nộp</div>
             </div>
             <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <strong>Sinh viên:</strong>
-                        <div>{{ $submission->project->student->display_name ?? $submission->project->student->username }}</div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="small text-muted">Sinh viên</div>
+                        <div class="fw-semibold">{{ $submission->project->student->display_name ?? $submission->project->student->username }}</div>
                         <small class="text-muted">{{ $submission->project->student->username }}</small>
                     </div>
-                    <div class="col-md-6">
-                        <strong>Đồ án:</strong>
-                        <div>{{ $submission->project->title }}</div>
-                        <small class="text-muted">{{ $submission->project->code }}</small>
+                    <div class="col-md-4">
+                        <div class="small text-muted">Loại bài nộp</div>
+                        <span class="badge bg-info">{{ $submission->milestone->name }}</span>
                     </div>
-                    <div class="col-md-6">
-                        <strong>Loại bài nộp:</strong>
-                        <div><span class="badge bg-info">{{ $submission->milestone->name }}</span></div>
-                    </div>
-                    <div class="col-md-6">
-                        <strong>Thời gian nộp:</strong>
-                        <div>{{ $submission->submitted_at->format('d/m/Y H:i:s') }}</div>
+                    <div class="col-md-4">
+                        <div class="small text-muted">Thời gian nộp</div>
+                        <div>{{ $submission->submitted_at->format('d/m/Y H:i') }}</div>
                         <small class="text-muted">{{ $submission->submitted_at->diffForHumans() }}</small>
                     </div>
-                    <div class="col-md-6">
-                        <strong>GVHD:</strong>
-                        <div>
-                            @if($submission->project->supervisor1)
-                                {{ $submission->project->supervisor1->display_name ?? $submission->project->supervisor1->username }}
-                            @else
-                                <span class="text-muted">Chưa phân công</span>
-                            @endif
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <strong>Đợt đồ án:</strong>
-                        <div>{{ $submission->project->batch->name }}</div>
-                        <small class="text-muted">{{ $submission->project->batch->semester->name }}</small>
+                    <div class="col-12 mt-3">
+                        <div class="small text-muted">Đồ án</div>
+                        <div class="fw-semibold">{{ $submission->project->title }}</div>
+                        <small class="text-muted">{{ $submission->project->code }} - {{ $submission->project->batch->name }}</small>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- File Download -->
+        <!-- File Download - Compact -->
         <div class="card-clean mb-4">
             <div class="card-header-clean">
                 <div class="section-title"><i class="bi bi-file-arrow-down me-2"></i>File đã nộp</div>
@@ -80,7 +65,6 @@
             <div class="card-body">
                 @if($submission->file_path)
                     @php
-                        // CHECK FILE: Bỏ 'private/' prefix vì local disk root đã là storage/app/private
                         $checkPath = str_replace('private/', '', $submission->file_path);
                         $fileExists = \Storage::disk('local')->exists($checkPath);
                         
@@ -90,8 +74,6 @@
                             $fileName = $submission->original_filename ?? basename($submission->file_path);
                             $fileSize = \Storage::disk('local')->size($checkPath);
                             $fileSizeMB = number_format($fileSize / 1024 / 1024, 2);
-                        } else {
-                            // debug info removed: Admin file-not-found logging was removed
                         }
                         
                         $iconClass = 'bi-file-earmark text-muted';
@@ -108,24 +90,20 @@
                     @endphp
                     
                     @if($fileExists)
-                        <div class="text-center mb-3">
-                            <i class="{{ $iconClass }} icon-4rem"></i>
-                        </div>
-                        
-                        <div class="text-center">
-                            <h6 class="fw-bold">{{ basename($submission->file_path) }}</h6>
-                            <p class="text-muted">
-                                Định dạng: <span class="badge bg-secondary">{{ strtoupper($extension) }}</span>
-                                • Kích thước: {{ $fileSizeMB }} MB
-                            </p>
-                            <p class="text-muted small">
-                                <i class="bi bi-folder me-1"></i>Đường dẫn: <code>{{ $submission->file_path }}</code>
-                            </p>
-                            
-                            <div class="d-flex gap-2 justify-content-center mb-3">
-                                <!-- DOWNLOAD ONLY -->
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="{{ $iconClass }} fs-2"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">{{ basename($submission->file_path) }}</div>
+                                <div class="text-muted small">
+                                    <span class="badge bg-secondary">{{ strtoupper($extension) }}</span>
+                                    • {{ $fileSizeMB }} MB
+                                </div>
+                            </div>
+                            <div>
                                 <a href="{{ route('admin.submissions.download', $submission->id) }}" 
-                                   class="btn btn-secondary-clean">
+                                   class="btn btn-primary-clean btn-sm">
                                     <i class="bi bi-download me-1"></i>Tải xuống
                                 </a>
                             </div>
@@ -158,10 +136,10 @@
             </div>
         </div>
 
-        <!-- Admin Feedback Form - BỎ ADMIN_NOTES -->
+        <!-- Admin Feedback Form - Only Feedback, No Grade -->
         <div class="card-clean">
             <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-chat-text me-2"></i>Đánh giá và Feedback</div>
+                <div class="section-title"><i class="bi bi-chat-text me-2"></i>Feedback cho sinh viên</div>
             </div>
             <div class="card-body">
                 <form action="{{ route('admin.submissions.feedback', $submission->id) }}" method="POST">
@@ -169,10 +147,13 @@
                     @method('PUT')
                     
                     <div class="mb-4">
-                        <label for="feedback" class="form-label fw-semibold">Feedback chi tiết cho sinh viên</label>
-                        <textarea class="form-control" id="feedback" name="feedback" rows="6" 
+                        <label for="feedback" class="form-label fw-semibold">Feedback chi tiết</label>
+                        <textarea class="form-control" id="feedback" name="feedback" rows="5" 
                                   placeholder="Nhập feedback chi tiết cho bài nộp này...">{{ old('feedback', $submission->feedback) }}</textarea>
-                        <small class="text-muted">Feedback này sẽ hiển thị cho sinh viên</small>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Chỉ feedback cho bài nộp này. Điểm số chấm tổng kết cho toàn bộ đồ án.
+                        </small>
                     </div>
 
                     <div class="text-end">
@@ -203,19 +184,25 @@
                             <span class="badge bg-success">Đã có feedback</span>
                         </div>
                     @else
-                        <i class="bi bi-hourglass-split text-danger icon-3rem"></i>
+                        <i class="bi bi-hourglass-split text-warning icon-3rem"></i>
                         <div class="mt-2">
-                            <span class="badge bg-danger">Chờ feedback</span>
+                            <span class="badge bg-warning">Chờ feedback</span>
                         </div>
                     @endif
                 </div>
 
-                @if($submission->feedback_at)
+                @if($submission->feedback_at || $submission->updated_at)
                     <hr>
                     <div class="small text-muted">
-                        <div><strong>Feedback lần cuối:</strong></div>
-                        <div>{{ $submission->feedback_at->format('d/m/Y H:i') }}</div>
-                        <div>{{ $submission->feedback_at->diffForHumans() }}</div>
+                        <div><strong>Cập nhật cuối:</strong></div>
+                        @php
+                            $lastUpdate = $submission->feedback_at ?? $submission->updated_at;
+                            if (is_string($lastUpdate)) {
+                                $lastUpdate = \Carbon\Carbon::parse($lastUpdate);
+                            }
+                        @endphp
+                        <div>{{ $lastUpdate->format('d/m/Y H:i') }}</div>
+                        <div>{{ $lastUpdate->diffForHumans() }}</div>
                     </div>
                 @endif
             </div>
@@ -272,7 +259,7 @@
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    @if($submission->file_path && \Storage::exists($submission->file_path))
+                    @if($submission->file_path && \Storage::disk('local')->exists(str_replace('private/', '', $submission->file_path)))
                         <a href="{{ route('admin.submissions.download', $submission->id) }}" 
                            class="btn btn-secondary-clean btn-sm">
                             <i class="bi bi-download me-1"></i>Tải file
@@ -293,7 +280,5 @@
         </div>
     </div>
 </div>
-
-<!-- Preview and inline view removed: download only -->
 
 @endsection

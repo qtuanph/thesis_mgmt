@@ -327,15 +327,14 @@
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Điểm số (0-10)</label>
-                        <input type="number" name="grade" class="form-control" 
-                               min="0" max="10" step="0.1" id="gradeInput">
-                    </div>
-                    <div class="mb-3">
                         <label class="form-label fw-semibold">Phản hồi chi tiết</label>
-                        <textarea name="feedback" class="form-control" rows="4" 
+                        <textarea name="feedback" class="form-control" rows="5" 
                                   placeholder="Nhập phản hồi cho sinh viên..." 
                                   required id="feedbackInput"></textarea>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Chỉ feedback cho bài nộp này. Điểm số chấm tổng kết cho toàn bộ đồ án.
+                        </small>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -354,14 +353,12 @@ function showFeedbackModal(submissionId, currentFeedback, currentGrade) {
     const modal = new bootstrap.Modal(document.getElementById('feedbackModal'));
     const form = document.getElementById('feedbackForm');
     const feedbackInput = document.getElementById('feedbackInput');
-    const gradeInput = document.getElementById('gradeInput');
     
     // Set form action
     form.action = `/lecturer/projects/submissions/${submissionId}/feedback`;
     
-    // Set current values
+    // Set current feedback value
     feedbackInput.value = currentFeedback || '';
-    gradeInput.value = currentGrade || '';
     
     modal.show();
 }

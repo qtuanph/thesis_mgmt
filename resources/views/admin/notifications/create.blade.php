@@ -143,11 +143,11 @@
                         </label>
                         <select class="form-select" id="user_id" name="user_id">
                             <option value="">-- Chọn người dùng --</option>
-                            @foreach($users as $user)
-                                <option value="{{ $user->id }}" {{ old('user_id') == $user->id ? 'selected' : '' }}>
-                                    {{ $user->display_name ?? $user->username }} 
-                                    ({{ $user->username }}) - 
-                                    {{ ucfirst($user->roles->first()->name) }}
+                            @foreach($users as $userOption)
+                                <option value="{{ $userOption->id }}" {{ old('user_id') == $userOption->id ? 'selected' : '' }}>
+                                    {{ $userOption->display_name ?? $userOption->username }} 
+                                    ({{ $userOption->username }}) - 
+                                    {{ ucfirst($userOption->roles->first()->name) }}
                                 </option>
                             @endforeach
                         </select>

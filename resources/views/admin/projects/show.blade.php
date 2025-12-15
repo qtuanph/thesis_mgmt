@@ -329,23 +329,25 @@
 
 @section('dashboard-scripts')
 <script>
-    // ====== Prepare server variables safely for JS ======
-    const PROJECT_TITLE = @json($project->title);
-    const PROJECT_USERNAME = @json($project->student->username);
-    // supervisors_display có thể chứa HTML — lưu dưới dạng string an toàn
-    const PROJECT_SUPERVISORS = @json($project->supervisors_display);
-    const PROJECT_FINAL_GRADE = @json($project->final_grade);
+    // ====== Use namespace to avoid conflicts with layout functions ======
+    window.ProjectPageFunctions = {
+        // ====== Prepare server variables safely for JS ======
+        PROJECT_TITLE: @json($project->title),
+        PROJECT_USERNAME: @json($project->student->username),
+        // supervisors_display có thể chứa HTML — lưu dưới dạng string an toàn
+        PROJECT_SUPERVISORS: @json($project->supervisors_display),
+        PROJECT_FINAL_GRADE: @json($project->final_grade),
 
-    // ==================== MOVE TO PUBLIC FUNCTION ====================
-    function confirmMoveToPublic(event) {
-        // build message using safe, pre-encoded variables
-        const msg = `⚠️ XÁC NHẬN CHUYỂN ĐỒ ÁN SANG CÔNG KHAI
+        // ==================== MOVE TO PUBLIC FUNCTION ====================
+        confirmMoveToPublic: function(event) {
+            // build message using safe, pre-encoded variables
+            const msg = `⚠️ XÁC NHẬN CHUYỂN ĐỒ ÁN SANG CÔNG KHAI
 
 Thông tin sẽ được lưu:
-• Tên đề tài: ${PROJECT_TITLE}
-• Sinh viên: ${PROJECT_USERNAME}
-• Điểm: ${PROJECT_FINAL_GRADE}/10
-• GVHD: ${PROJECT_SUPERVISORS}
+• Tên đề tài: ${this.PROJECT_TITLE}
+• Sinh viên: ${this.PROJECT_USERNAME}
+• Điểm: ${this.PROJECT_FINAL_GRADE}/10
+• GVHD: ${this.PROJECT_SUPERVISORS}
 
 Hành động này sẽ:
 - Chuyển status dự án thành 'archived'
@@ -354,95 +356,119 @@ Hành động này sẽ:
 
 Bạn có chắc muốn tiếp tục?`;
 
-        const confirmed = confirm(msg);
+            const confirmed = confirm(msg);
 
-        if (confirmed) {
-            const btn = document.getElementById('moveToPublicBtn');
+            if (confirmed) {
+                const btn = document.getElementById('moveToPublicBtn');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...';
+                }
+            }
+
+            return confirmed;
+        },
+
+        // ==================== GRADE UPDATE FUNCTION ====================
+        // NOTE: ensure the grade input has id="final_grade" and the form button calls onsubmit="return updateGrade(event)"
+        updateGrade: function(event) {
+            event = event || window.event;
+            const gradeInput = document.getElementById('final_grade');
+            if (!gradeInput) {
+                alert('❌ Input điểm không tìm thấy (id="final_grade").');
+                return false;
+            }
+
+            const grade = parseFloat(gradeInput.value);
+
+            if (isNaN(grade) || grade < 0 || grade > 10) {
+                alert('❌ Điểm số phải từ 0 đến 10!');
+                return false;
+            }
+
+            if (!confirm(`Xác nhận cập nhật điểm ${grade}/10 cho dự án này?`)) {
+                return false;
+            }
+
+            const btn = event.submitter || event.target.querySelector('button[type="submit"]');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang lưu...';
             }
-        }
 
-        return confirmed;
+            return true;
+        },
+
+        // ==================== SUPERVISOR UPDATE FUNCTION ====================
+        // Ensure your supervisor select inputs have ids: supervisor_id1, supervisor_id2
+        updateSupervisor: function(event) {
+            event = event || window.event;
+            const supervisor1 = document.getElementById('supervisor_id1')?.value;
+            const supervisor2 = document.getElementById('supervisor_id2')?.value;
+
+            if (!supervisor1) {
+                alert('❌ GVHD chính là bắt buộc!');
+                return false;
+            }
+
+            if (supervisor1 === supervisor2 && supervisor2) {
+                alert('❌ GVHD chính và GVHD phụ phải khác nhau!');
+                return false;
+            }
+
+            if (!confirm('Xác nhận cập nhật giảng viên hướng dẫn?')) {
+                return false;
+            }
+
+            const btn = event.submitter || event.target.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang lưu...';
+            }
+
+            return true;
+        },
+
+        // ==================== PAGE LOAD INITIALIZATION ====================
+        // Use a different event or setTimeout to avoid conflict with layout's DOMContentLoaded
+        initialize: function() {
+            // Auto-hide success alerts after 5 seconds
+            const successAlerts = document.querySelectorAll('.alert-success');
+            successAlerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+
+            // Initialize tooltips if any
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+    };
+
+    // Initialize when DOM is loaded
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            ProjectPageFunctions.initialize();
+        });
+    } else {
+        ProjectPageFunctions.initialize();
     }
 
-    // ==================== GRADE UPDATE FUNCTION ====================
-    // NOTE: ensure the grade input has id="final_grade" and the form button calls onsubmit="return updateGrade(event)"
+    // Create global functions for backward compatibility
+    function confirmMoveToPublic(event) {
+        return ProjectPageFunctions.confirmMoveToPublic(event);
+    }
+    
     function updateGrade(event) {
-        event = event || window.event;
-        const gradeInput = document.getElementById('final_grade');
-        if (!gradeInput) {
-            alert('❌ Input điểm không tìm thấy (id="final_grade").');
-            return false;
-        }
-
-        const grade = parseFloat(gradeInput.value);
-
-        if (isNaN(grade) || grade < 0 || grade > 10) {
-            alert('❌ Điểm số phải từ 0 đến 10!');
-            return false;
-        }
-
-        if (!confirm(`Xác nhận cập nhật điểm ${grade}/10 cho dự án này?`)) {
-            return false;
-        }
-
-        const btn = event.submitter || event.target.querySelector('button[type="submit"]');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang lưu...';
-        }
-
-        return true;
+        return ProjectPageFunctions.updateGrade(event);
     }
-
-    // ==================== SUPERVISOR UPDATE FUNCTION ====================
-    // Ensure your supervisor select inputs have ids: supervisor_id1, supervisor_id2
+    
     function updateSupervisor(event) {
-        event = event || window.event;
-        const supervisor1 = document.getElementById('supervisor_id1')?.value;
-        const supervisor2 = document.getElementById('supervisor_id2')?.value;
-
-        if (!supervisor1) {
-            alert('❌ GVHD chính là bắt buộc!');
-            return false;
-        }
-
-        if (supervisor1 === supervisor2 && supervisor2) {
-            alert('❌ GVHD chính và GVHD phụ phải khác nhau!');
-            return false;
-        }
-
-        if (!confirm('Xác nhận cập nhật giảng viên hướng dẫn?')) {
-            return false;
-        }
-
-        const btn = event.submitter || event.target.querySelector('button[type="submit"]');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang lưu...';
-        }
-
-        return true;
+        return ProjectPageFunctions.updateSupervisor(event);
     }
-
-    // ==================== PAGE LOAD INITIALIZATION ====================
-    document.addEventListener('DOMContentLoaded', function() {
-        // Auto-hide success alerts after 5 seconds
-        const successAlerts = document.querySelectorAll('.alert-success');
-        successAlerts.forEach(alert => {
-            setTimeout(() => {
-                const bsAlert = new bootstrap.Alert(alert);
-                bsAlert.close();
-            }, 5000);
-        });
-
-        // Initialize tooltips if any
-        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl);
-        });
-    });
 </script>
 @endsection
