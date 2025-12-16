@@ -50,7 +50,7 @@ class SubmissionController extends Controller
                 'Nộp báo cáo tiến độ',
                 'Nộp đồ án cuối cùng',
             ])
-                                            ->where('end_date', '>=', Carbon::today())
+            ->where('end_date', '>=', Carbon::today())
             ->orderBy('start_date', 'asc')
             ->get();
 
@@ -148,12 +148,11 @@ class SubmissionController extends Controller
             $file = $request->file('file');
             $originalExtension = $file->getClientOriginalExtension();
 
-            // Xác định loại tài liệu dựa trên milestone name
+            // Xác định loại tài liệu dựa trê-n milestone name
             $documentType = $this->getDocumentTypeFromMilestone($milestone->name);
 
             // Tạo tên file chuẩn: username_batchcode_loaitailieu.extension
             $standardFileName = "{$user->username}_{$project->batch->code}_{$documentType}.{$originalExtension}";
-
             // Store file với tên chuẩn
             $filePath = $file->storeAs('submissions/'.$project->code, $standardFileName, 'local');
 

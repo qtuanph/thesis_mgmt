@@ -88,7 +88,7 @@
                 <i class="bi bi-bell"></i>
                 <span>Thông báo hệ thống</span>
                 @php
-                    $unreadCount = \App\Models\Notification::where('is_read', false)->count();
+                    $unreadCount = \App\Models\Notification::where('user_id', Auth::id())->where('is_read', false)->count();
                 @endphp
                 @if($unreadCount > 0)
                     <span class="badge bg-white text-dark rounded-pill ms-auto admin-nav-badge">

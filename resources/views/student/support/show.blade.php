@@ -142,10 +142,7 @@
                                           placeholder="Nhập tin nhắn của bạn..." required></textarea>
                             </div>
                             
-                            <div class="d-flex justify-content-end gap-2">
-                                <button type="reset" class="btn btn-secondary-clean">
-                                    <i class="bi bi-arrow-clockwise me-1"></i>Làm lại
-                                </button>
+                            <div class="d-flex justify-content-end">
                                 <button type="submit" class="btn btn-primary-clean">
                                     <i class="bi bi-send-fill me-1"></i>Gửi tin nhắn
                                 </button>

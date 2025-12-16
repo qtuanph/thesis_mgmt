@@ -133,26 +133,17 @@
                                               placeholder="Nhập phản hồi..." required></textarea>
                                 </div>
                                 
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="is_internal" id="is_internal">
-                                        <label class="form-check-label" for="is_internal">
-                                            Tin nhắn nội bộ (chỉ admin thấy)
-                                        </label>
-                                    </div>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <!-- NÚT GỬI PHẢN HỒI THƯỜNG -->
+                                    <button type="submit" class="btn btn-primary-clean">
+                                        <i class="bi bi-reply me-1"></i>Gửi phản hồi
+                                    </button>
                                     
-                                    <div class="d-flex gap-2">
-                                        <!-- NÚT GỬI PHẢN HỒI THƯỜNG -->
-                                        <button type="submit" class="btn btn-primary-clean">
-                                            <i class="bi bi-reply me-1"></i>Gửi phản hồi
-                                        </button>
-                                        
-                                        <!-- NÚT GIẢI QUYẾT XONG -->
-                                        <button type="submit" name="resolve" value="1" class="btn btn-secondary-clean"
-                                                onclick="return confirm('Bạn có chắc muốn đánh dấu yêu cầu này đã được giải quyết? Không thể thay đổi sau khi hoàn tất.')">
-                                            <i class="bi bi-check-circle me-1"></i>Giải quyết xong
-                                        </button>
-                                    </div>
+                                    <!-- NÚT GIẢI QUYẾT XONG -->
+                                    <button type="submit" name="resolve" value="1" class="btn btn-secondary-clean"
+                                            onclick="return confirm('Bạn có chắc muốn đánh dấu yêu cầu này đã được giải quyết? Không thể thay đổi sau khi hoàn tất.')">
+                                        <i class="bi bi-check-circle me-1"></i>Giải quyết xong
+                                    </button>
                                 </div>
                             </form>
                         </div>
