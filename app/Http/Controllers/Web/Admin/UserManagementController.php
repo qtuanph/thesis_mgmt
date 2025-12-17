@@ -401,7 +401,7 @@ class UserManagementController extends Controller
                 'title' => 'Chưa cập nhật tên đề tài',
                 'description' => 'Được tạo bởi Admin',
                 'status' => 'draft',
-                'code' => $latestBatch->code.'_'.$user->username,
+                'code' => \App\Models\Project::generateCode($latestBatch, $user),
             ]);
             $msg = 'Đã tạo dự án mới và phân công GVHD.';
         }
@@ -429,7 +429,11 @@ class UserManagementController extends Controller
             // Detach (Delete) removed batches
             $toRemove = array_diff($currentBatchIds, $newBatchIds);
             if (! empty($toRemove)) {
-                $user->studentBatches()->whereIn('batch_id', $toRemove)->delete();
+                // Must retrieve and delete individually to fire Model Events (Observer)
+                $batchesToRemove = $user->studentBatches()->whereIn('batch_id', $toRemove)->get();
+                foreach ($batchesToRemove as $sb) {
+                    $sb->delete();
+                }
             }
 
             // Attach (Create) new batches

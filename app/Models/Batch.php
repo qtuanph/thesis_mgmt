@@ -46,6 +46,12 @@ class Batch extends Model
         return $this->hasMany(StudentBatch::class);
     }
 
+    public function lecturers(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'lecturer_batches', 'batch_id', 'user_id')
+            ->withTimestamps();
+    }
+
     /**
      * Kiểm tra batch đã hoàn thành
      */

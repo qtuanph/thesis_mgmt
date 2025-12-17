@@ -18,17 +18,7 @@ class SubmissionController extends Controller
      */
     public function index(Request $request)
     {
-        $user = Auth::user();
-
-        if (! $user->projects) {
-            return redirect()->route('student.register.index')
-                ->with('info', 'Bạn chưa có dự án. Hãy đăng ký để bắt đầu nộp bài.');
-        }
-
-        $project = $user->projects;
-
-        // Load project with milestones and submissions
-        $project->load(['batch.milestones', 'submissions.milestone']);
+        return redirect()->route('student.project');
     }
 
     /**
@@ -36,40 +26,7 @@ class SubmissionController extends Controller
      */
     public function create($milestoneId)
     {
-        $user = Auth::user();
-
-        if (! $user->projects) {
-            return redirect()->route('student.register.index')
-                ->with('error', 'Bạn chưa có dự án.');
-        }
-
-        $project = $user->projects;
-        $milestone = Milestone::where('batch_id', $project->batch_id)->findOrFail($milestoneId);
-
-        // Kiểm tra thời gian milestone
-        if ($milestone->notStarted()) {
-            return redirect()->route('student.submissions.index')
-                ->with('error', "⏳ Chưa đến thời gian nộp bài. {$milestone->name} sẽ bắt đầu sau {$milestone->daysUntilStart()} ngày (từ ".Carbon::parse($milestone->start_date)->format('d/m/Y').')');
-        }
-
-        if ($milestone->hasEnded()) {
-            return redirect()->route('student.submissions.index')
-                ->with('error', "❌ Đã quá hạn nộp bài cho: {$milestone->name} (hạn chót: ".Carbon::parse($milestone->end_date)->format('d/m/Y').')');
-        }
-
-        // Check if already submitted
-        $existingSubmission = $project->submissions()
-            ->where('milestone_id', $milestone->id)
-            ->first();
-
-        if ($existingSubmission) {
-            return redirect()->route('student.submissions.show', $existingSubmission->id)
-                ->with('info', '✅ Bạn đã nộp bài cho milestone này rồi. Có thể xem lại hoặc nộp lại nếu cần.');
-        }
-
-        $daysRemaining = $milestone->daysRemaining();
-
-        return view('student.submissions.create', compact('user', 'project', 'milestone', 'existingSubmission', 'daysRemaining'));
+        return redirect()->route('student.project');
     }
 
     /**
@@ -100,7 +57,7 @@ class SubmissionController extends Controller
              return back()->with('error', 'Chưa có giảng viên hướng dẫn. Bạn không thể nộp bài.');
         }
 
-        $milestone = \App\Models\Milestone::findOrFail($request->milestone_id);
+        $milestone = Milestone::findOrFail($request->milestone_id);
 
         if ($milestone->batch_id !== $project->batch_id) {
              return back()->withErrors(['error' => 'Giai đoạn không hợp lệ.']);
@@ -122,6 +79,8 @@ class SubmissionController extends Controller
             // Processing File
             $file = $request->file('file');
             $originalExtension = $file->getClientOriginalExtension();
+            
+            $documentType = 'tài liệu'; // Default
             
             // Standardize Filename: [StudentCode]_[Milestone]_[Timestamp]
             $safeMilestoneName = \Illuminate\Support\Str::slug($milestone->name);
@@ -153,7 +112,7 @@ class SubmissionController extends Controller
                 ]);
             }
 
-            return redirect()->route('student.submissions.index')
+            return redirect()->route('student.project')
                 ->with('success', "Nộp {$documentType} thành công cho: {$milestone->name}!");
 
         } catch (\Exception $e) {
@@ -231,7 +190,7 @@ class SubmissionController extends Controller
 
             $submission->delete();
 
-            return redirect()->route('student.submissions.index')
+            return redirect()->route('student.project')
                 ->with('success', 'Xóa bài nộp thành công.');
 
         } catch (\Exception $e) {

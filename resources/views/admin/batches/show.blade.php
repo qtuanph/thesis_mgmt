@@ -38,181 +38,264 @@
         <div class="mt-3 text-muted fs-0875">{{ $batch->name }} — Xem chi tiết đợt đồ án và các mốc thời gian</div>
     </div>
 
-    <div class="row g-4 mb-4">
-        <!-- Batch Info -->
-        <div class="col-lg-8">
-            <div class="card-clean">
-                <div class="card-header-clean">
-                    <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án</div>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <p><strong>Mã đợt:</strong> {{ $batch->code }}</p>
-                            <p><strong>Tên đợt:</strong> {{ $batch->name }}</p>
-                            <p><strong>Học kỳ:</strong> {{ $batch->semester->name }}</p>
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs nav-tabs-clean mb-4" id="batchTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button"
+                role="tab">
+                <i class="bi bi-info-circle me-2"></i>Thông tin chung
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="lecturers-tab" data-bs-toggle="tab" data-bs-target="#lecturers" type="button"
+                role="tab">
+                <i class="bi bi-people me-2"></i>Danh sách GVHD
+                <span class="badge bg-secondary ms-2">{{ $batch->lecturers->count() }}</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="batchTabsContent">
+        <!-- INFO TAB -->
+        <div class="tab-pane fade show active" id="info" role="tabpanel">
+            <div class="row g-4 mb-4">
+                <!-- Batch Info -->
+                <div class="col-lg-8">
+                    <div class="card-clean">
+                        <div class="card-header-clean">
+                            <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án</div>
                         </div>
-                        <div class="col-md-6">
-                            <p><strong>Năm học:</strong> {{ $batch->semester->academic_year }}</p>
-                            <p><strong>Thời gian:</strong>
-                                {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} -
-                                {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}
-                            </p>
-                            <p><strong>Số milestones:</strong> {{ $batch->milestones->count() }}</p>
-                        </div>
-                    </div>
-
-                    @php
-                        $today = \Carbon\Carbon::now()->startOfDay();
-                        $startDate = \Carbon\Carbon::parse($batch->start_date)->startOfDay();
-                        $endDate = \Carbon\Carbon::parse($batch->end_date)->startOfDay();
-
-                        if ($today->gt($endDate)) {
-                            $status = 'Đã kết thúc';
-                            $statusClass = 'secondary';
-                        } elseif ($today->between($startDate, $endDate)) {
-                            $status = 'Đang diễn ra';
-                            $statusClass = 'success';
-                        } else {
-                            $status = 'Sắp tới';
-                            $statusClass = 'primary';
-                        }
-                    @endphp
-
-                    <div class="mt-3">
-                        <span class="badge bg-{{ $statusClass }} fs-6">{{ $status }}</span>
-                        @if($status === 'Đang diễn ra')
-                            <small class="text-muted ms-2">
-                                Còn {{ $today->diffInDays($endDate, false) }} ngày
-                            </small>
-                        @elseif($status === 'Sắp tới')
-                            <small class="text-muted ms-2">
-                                Bắt đầu sau {{ $startDate->diffInDays($today, false) }} ngày
-                            </small>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="col-lg-4">
-            <div class="card-clean">
-                <div class="card-header-clean">
-                    <div class="section-title"><i class="bi bi-lightning me-2"></i>Thao tác</div>
-                </div>
-                <div class="card-body">
-                    <div class="d-grid gap-2">
-                        <a href="{{ route('admin.batches.edit', $batch) }}" class="btn btn-outline-primary">
-                            <i class="bi bi-pencil me-2"></i>Chỉnh sửa thông tin
-                        </a>
-                        <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-primary">
-                            <i class="bi bi-flag me-2"></i>Quản lý Milestones
-                        </a>
-
-                        <!-- Nút Tạo lại thời gian Milestones -->
-                        @if($batch->milestones->count() > 0)
-                            <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal"
-                                data-bs-target="#regenerateModal">
-                                <i class="bi bi-arrow-clockwise me-2"></i>Tạo lại Milestones
-                            </button>
-                        @endif
-
-                        <hr class="my-2">
-
-                        <!-- Nút Xóa đợt (chỉ hiện nếu chưa có sinh viên) -->
-                        @php
-                            $studentCount = $batch->studentBatches()->count();
-                            $projectCount = $batch->projects()->count();
-                            $canDelete = $studentCount === 0 && $projectCount === 0;
-                        @endphp
-
-                        @if($canDelete)
-                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
-                                data-bs-target="#deleteModal">
-                                <i class="bi bi-trash me-2"></i>Xóa đợt đồ án
-                            </button>
-                        @else
-                            <div class="alert alert-warning mb-0 py-2 px-3 small">
-                                <i class="bi bi-info-circle me-1"></i>
-                                <strong>Không thể xóa:</strong><br>
-                                {{ $studentCount }} sinh viên • {{ $projectCount }} dự án
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Mã đợt:</strong> {{ $batch->code }}</p>
+                                    <p><strong>Tên đợt:</strong> {{ $batch->name }}</p>
+                                    <p><strong>Học kỳ:</strong> {{ $batch->semester->name }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Năm học:</strong> {{ $batch->semester->academic_year }}</p>
+                                    <p><strong>Thời gian:</strong>
+                                        {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} -
+                                        {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}
+                                    </p>
+                                    <p><strong>Số milestones:</strong> {{ $batch->milestones->count() }}</p>
+                                </div>
                             </div>
-                        @endif
+
+                            @php
+                                $today = \Carbon\Carbon::now()->startOfDay();
+                                $startDate = \Carbon\Carbon::parse($batch->start_date)->startOfDay();
+                                $endDate = \Carbon\Carbon::parse($batch->end_date)->startOfDay();
+
+                                if ($today->gt($endDate)) {
+                                    $status = 'Đã kết thúc';
+                                    $statusClass = 'secondary';
+                                } elseif ($today->between($startDate, $endDate)) {
+                                    $status = 'Đang diễn ra';
+                                    $statusClass = 'success';
+                                } else {
+                                    $status = 'Sắp tới';
+                                    $statusClass = 'primary';
+                                }
+                            @endphp
+
+                            <div class="mt-3">
+                                <span class="badge bg-{{ $statusClass }} fs-6">{{ $status }}</span>
+                                @if($status === 'Đang diễn ra')
+                                    <small class="text-muted ms-2">
+                                        Còn {{ $today->diffInDays($endDate, false) }} ngày
+                                    </small>
+                                @elseif($status === 'Sắp tới')
+                                    <small class="text-muted ms-2">
+                                        Bắt đầu sau {{ $startDate->diffInDays($today, false) }} ngày
+                                    </small>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Milestones List -->
+                    <div class="card-clean mt-4">
+                        <div class="card-header-clean">
+                            <div class="section-title"><i class="bi bi-flag me-2"></i>Danh sách Milestones
+                                ({{ $batch->milestones->count() }})</div>
+                        </div>
+                        <div class="card-body p-0">
+                            @if($batch->milestones->count() > 0)
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0 table-clean">
+                                        <thead>
+                                            <tr>
+                                                <th>STT</th>
+                                                <th>Tên Milestone</th>
+                                                <th>Mô tả</th>
+                                                <th>Thời gian</th>
+                                                <th>Trạng thái</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($batch->milestones->sortBy('start_date') as $index => $milestone)
+                                                @php
+                                                    $milestoneStart = \Carbon\Carbon::parse($milestone->start_date);
+                                                    $milestoneEnd = \Carbon\Carbon::parse($milestone->end_date);
+
+                                                    if ($today->gt($milestoneEnd)) {
+                                                        $milestoneStatus = 'Hoàn thành';
+                                                        $milestoneClass = 'success';
+                                                    } elseif ($today->between($milestoneStart, $milestoneEnd)) {
+                                                        $milestoneStatus = 'Đang diễn ra';
+                                                        $milestoneClass = 'primary';
+                                                    } else {
+                                                        $milestoneStatus = 'Chưa bắt đầu';
+                                                        $milestoneClass = 'secondary';
+                                                    }
+                                                @endphp
+                                                <tr>
+                                                    <td>{{ $index + 1 }}</td>
+                                                    <td>
+                                                        <div class="fw-semibold">{{ $milestone->name }}</div>
+                                                    </td>
+                                                    <td>
+                                                        <small class="text-muted text-prewrap">{{ $milestone->description }}</small>
+                                                    </td>
+                                                    <td>
+                                                        <small>
+                                                            {{ $milestoneStart->format('d/m/Y') }} -<br>
+                                                            {{ $milestoneEnd->format('d/m/Y') }}
+                                                        </small>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-{{ $milestoneClass }}">{{ $milestoneStatus }}</span>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div class="text-center py-5">
+                                    <i class="bi bi-flag text-muted icon-4rem"></i>
+                                    <h5 class="text-muted mt-3">Chưa có milestone nào</h5>
+                                    <p class="text-muted">Vui lòng truy cập Quản lý Milestones để thêm các mốc thời gian</p>
+                                    <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}"
+                                        class="btn btn-primary-clean">
+                                        <i class="bi bi-plus-circle me-2"></i>Thêm Milestones
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="col-lg-4">
+                    <div class="card-clean">
+                        <div class="card-header-clean">
+                            <div class="section-title"><i class="bi bi-lightning me-2"></i>Thao tác</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ route('admin.batches.edit', $batch) }}" class="btn btn-outline-primary">
+                                    <i class="bi bi-pencil me-2"></i>Chỉnh sửa thông tin
+                                </a>
+                                <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}"
+                                    class="btn btn-primary">
+                                    <i class="bi bi-flag me-2"></i>Quản lý Milestones
+                                </a>
+
+                                <!-- Nút Tạo lại thời gian Milestones -->
+                                @if($batch->milestones->count() > 0)
+                                    <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal"
+                                        data-bs-target="#regenerateModal">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>Tạo lại Milestones
+                                    </button>
+                                @endif
+
+                                <hr class="my-2">
+
+                                <!-- Nút Xóa đợt (chỉ hiện nếu chưa có sinh viên) -->
+                                @php
+                                    $studentCount = $batch->studentBatches()->count();
+                                    $projectCount = $batch->projects()->count();
+                                    $canDelete = $studentCount === 0 && $projectCount === 0;
+                                @endphp
+
+                                @if($canDelete)
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal">
+                                        <i class="bi bi-trash me-2"></i>Xóa đợt đồ án
+                                    </button>
+                                @else
+                                    <div class="alert alert-warning mb-0 py-2 px-3 small">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        <strong>Không thể xóa:</strong><br>
+                                        {{ $studentCount }} sinh viên • {{ $projectCount }} dự án
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Milestones List -->
-    <div class="card-clean">
-        <div class="card-header-clean">
-            <div class="section-title"><i class="bi bi-flag me-2"></i>Danh sách Milestones
-                ({{ $batch->milestones->count() }})</div>
-        </div>
-        <div class="card-body p-0">
-            @if($batch->milestones->count() > 0)
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0 table-clean">
-                        <thead>
-                            <tr>
-                                <th>STT</th>
-                                <th>Tên Milestone</th>
-                                <th>Mô tả</th>
-                                <th>Thời gian</th>
-                                <th>Trạng thái</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($batch->milestones->sortBy('start_date') as $index => $milestone)
-                                @php
-                                    $milestoneStart = \Carbon\Carbon::parse($milestone->start_date);
-                                    $milestoneEnd = \Carbon\Carbon::parse($milestone->end_date);
-
-                                    if ($today->gt($milestoneEnd)) {
-                                        $milestoneStatus = 'Hoàn thành';
-                                        $milestoneClass = 'success';
-                                    } elseif ($today->between($milestoneStart, $milestoneEnd)) {
-                                        $milestoneStatus = 'Đang diễn ra';
-                                        $milestoneClass = 'primary';
-                                    } else {
-                                        $milestoneStatus = 'Chưa bắt đầu';
-                                        $milestoneClass = 'secondary';
-                                    }
-                                @endphp
+        <!-- LECTURERS TAB -->
+        <div class="tab-pane fade" id="lecturers" role="tabpanel">
+            <div class="card-clean">
+                <div class="card-header-clean d-flex justify-content-between align-items-center">
+                    <div class="section-title"><i class="bi bi-people me-2"></i>Danh sách Giảng viên hướng dẫn</div>
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#addLecturerModal">
+                        <i class="bi bi-gear me-1"></i>Cài đặt danh sách
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 table-clean">
+                            <thead>
                                 <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>
-                                        <div class="fw-semibold">{{ $milestone->name }}</div>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted text-prewrap">{{ $milestone->description }}</small>
-                                    </td>
-                                    <td>
-                                        <small>
-                                            {{ $milestoneStart->format('d/m/Y') }} -<br>
-                                            {{ $milestoneEnd->format('d/m/Y') }}
-                                        </small>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-{{ $milestoneClass }}">{{ $milestoneStatus }}</span>
-                                    </td>
+                                    <th width="5%">STT</th>
+                                    <th>Giảng viên</th>
+                                    <th>Email</th>
+                                    <th>Ngành</th>
+                                    <th width="10%">Thao tác</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @forelse($batch->lecturers as $index => $lecturer)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>
+                                            <div class="fw-semibold">{{ $lecturer->display_name }}</div>
+                                            <div class="small text-muted">{{ $lecturer->username }}</div>
+                                        </td>
+                                        <td>{{ $lecturer->email }}</td>
+                                        <td>{{ $lecturer->major ?? '--' }}</td>
+                                        <td>
+                                            <form
+                                                action="{{ route('admin.batches.remove-lecturer', ['id' => $batch->id, 'lecturerId' => $lecturer->id]) }}"
+                                                method="POST" onsubmit="return confirm('Xóa giảng viên này khỏi đợt?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-light text-danger" title="Xóa">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">
+                                            <i class="bi bi-people icon-2rem mb-2"></i><br>
+                                            Chưa có giảng viên nào được thêm vào đợt này.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            @else
-                <div class="text-center py-5">
-                    <i class="bi bi-flag text-muted icon-4rem"></i>
-                    <h5 class="text-muted mt-3">Chưa có milestone nào</h5>
-                    <p class="text-muted">Vui lòng truy cập Quản lý Milestones để thêm các mốc thời gian</p>
-                    <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}" class="btn btn-primary-clean">
-                        <i class="bi bi-plus-circle me-2"></i>Thêm Milestones
-                    </a>
-                </div>
-            @endif
+            </div>
         </div>
     </div>
 
@@ -234,7 +317,8 @@
                     <p class="mb-3"><strong>Đợt:</strong> {{ $batch->name }}</p>
                     <p class="mb-3"><strong>Thời gian:</strong>
                         {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} -
-                        {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}</p>
+                        {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}
+                    </p>
 
                     <h6 class="fw-bold mb-2">Thao tác sẽ thực hiện:</h6>
                     <ul class="mb-0">
@@ -299,6 +383,70 @@
                     </form>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Add Lecturer Modal -->
+    <div class="modal fade" id="addLecturerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form action="{{ route('admin.batches.add-lecturer', $batch->id) }}" method="POST">
+                @csrf
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Thêm giảng viên vào đợt</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Chọn giảng viên</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="selectAllLecturers">
+                                    <label class="form-check-label fs-0875" for="selectAllLecturers">Chọn tất cả</label>
+                                </div>
+                            </div>
+
+                            <div class="border rounded-2 p-2" style="max-height: 300px; overflow-y: auto;">
+                                @if($availableLecturers->isEmpty())
+                                    <div class="text-center text-muted py-3">
+                                        <i class="bi bi-person-x display-6 d-block mb-2"></i>
+                                        Không có giảng viên nào khả dụng
+                                    </div>
+                                @else
+                                    @foreach($availableLecturers as $lecturer)
+                                        <div class="form-check mb-2 pb-2 border-bottom-soft last-no-border">
+                                            <input class="form-check-input lecturer-checkbox" type="checkbox" name="user_ids[]"
+                                                value="{{ $lecturer->id }}" id="lec_{{ $lecturer->id }}">
+                                            <label class="form-check-label w-100 pointer" for="lec_{{ $lecturer->id }}">
+                                                <div class="fw-semibold">{{ $lecturer->display_name }}</div>
+                                                <div class="text-muted fs-0875">{{ $lecturer->email }} |
+                                                    {{ $lecturer->major ?? 'N/A' }}
+                                                </div>
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                @endif
+                            </div>
+
+                            <script>
+                                document.getElementById('selectAllLecturers')?.addEventListener('change', function () {
+                                    const checkboxes = document.querySelectorAll('.lecturer-checkbox');
+                                    checkboxes.forEach(cb => cb.checked = this.checked);
+                                });
+                            </script>
+                            @if($availableLecturers->isEmpty())
+                                <div class="form-text text-danger mt-2">
+                                    <i class="bi bi-exclamation-circle me-1"></i>Hết giảng viên (tất cả đã được thêm).
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary" {{ $availableLecturers->isEmpty() ? 'disabled' : '' }}>Thêm</button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 

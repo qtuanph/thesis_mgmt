@@ -282,15 +282,7 @@
                             </div>
                         </div>
 
-                        <div class="status-item">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="status-label">Email</div>
-                                <span
-                                    class="badge-simple {{ $user->email_verified_at ? 'badge-verified' : 'badge-unverified' }}">
-                                    {{ $user->email_verified_at ? 'Đã xác thực' : 'Chưa xác thực' }}
-                                </span>
-                            </div>
-                        </div>
+
                     </div>
                 </div>
             </div>

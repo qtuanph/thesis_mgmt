@@ -37,21 +37,21 @@ class RegistrationController extends Controller
             'projects.supervisor2',
             'projects.batch',
         ]);
-        
+
         $studentBatch = $user->studentBatches()->with('batch.milestones')->first();
         $step = $request->query('step');
-        
+
         // Handle Step Navigation Requests
         if ($step == 1) {
-             return $this->showBatchSelection($user, $studentBatch);
+            return $this->showBatchSelection($user, $studentBatch);
         }
-        
+
         if ($step == 2 && $studentBatch) {
-             return $this->showSupervisorSelection($user, $studentBatch);
+            return $this->showSupervisorSelection($user, $studentBatch);
         }
 
         // Default Flow (Automatic redirection)
-        
+
         // 1. Completed / In Progress
         if ($user->projects && $user->projects->status !== 'draft') {
             $completedStatuses = ['in_progress', 'completed', 'graded', 'archived'];
@@ -90,9 +90,9 @@ class RegistrationController extends Controller
             'class' => 'required|string|max:50',
             'major' => 'required|string',
         ];
-        
+
         // Chỉ bắt buộc chọn batch nếu chưa đăng ký
-        if (!$isUpdateOnly) {
+        if (! $isUpdateOnly) {
             $rules['batch_id'] = 'required|exists:batches,id';
         }
 
@@ -111,9 +111,9 @@ class RegistrationController extends Controller
             'class' => $request->class,
             'major' => $request->major,
         ]);
-        
+
         if ($isUpdateOnly) {
-             return redirect()->route('student.register.index', ['step' => 1])
+            return redirect()->route('student.register.index', ['step' => 1])
                 ->with('success', 'Đã cập nhật thông tin cá nhân.');
         }
 
@@ -143,16 +143,7 @@ class RegistrationController extends Controller
                 'registered_at' => now(),
             ]);
 
-            // Create initial Aspiration record (Basis for Allocation)
-            \App\Models\Aspiration::firstOrCreate(
-                ['user_id' => $user->id, 'batch_id' => $request->batch_id],
-                [
-                    'lecturer_id_1' => null,
-                    'lecturer_id_2' => null,
-                    'note' => null,
-                    'status' => 'draft'
-                ]
-            );
+            // Aspiration & Project are automatically created by StudentBatch Observer
 
             Notification::create([
                 'user_id' => $user->id,
@@ -191,13 +182,26 @@ class RegistrationController extends Controller
         if (! $studentBatch) {
             return back()->withErrors(['error' => 'Bạn phải đăng ký đợt trước']);
         }
-        
+
         if ($user->projects && $user->projects->status !== 'draft') {
-             return back()->withErrors(['error' => 'Bạn đã có dự án chính thức, không thể thay đổi nguyện vọng tại đây.']);
+            return back()->withErrors(['error' => 'Bạn đã có dự án chính thức, không thể thay đổi nguyện vọng tại đây.']);
         }
 
         // Kiểm tra cửa sổ "Đăng ký nguyện vọng làm đồ án"
         $batch = $studentBatch->batch;
+
+        // Check if selected lecturers are in the batch (Strict Mode)
+        if ($request->supervisor_id1 || $request->supervisor_id2) {
+             $validIds = $batch->lecturers()->pluck('users.id')->toArray();
+             
+             if ($request->supervisor_id1 && !in_array($request->supervisor_id1, $validIds)) {
+                  return back()->withErrors(['supervisor_id1' => 'Giảng viên này không được phân công hướng dẫn trong đợt này.']);
+             }
+             if ($request->supervisor_id2 && !in_array($request->supervisor_id2, $validIds)) {
+                  return back()->withErrors(['supervisor_id2' => 'Giảng viên này không được phân công hướng dẫn trong đợt này.']);
+             }
+        }
+
         $registrationMilestone = $batch->milestones()->where('name', 'Đăng ký nguyện vọng làm đồ án')->first();
 
         if ($registrationMilestone) {
@@ -217,12 +221,12 @@ class RegistrationController extends Controller
                     'lecturer_id_1' => $request->supervisor_id1,
                     'lecturer_id_2' => $request->supervisor_id2,
                     'note' => $request->message,
-                    'status' => 'pending' // Mark as pending review/allocation
+                    'status' => 'pending', // Mark as pending review/allocation
                 ]
             );
-            
+
             $msg = 'Đã đăng ký nguyện vọng làm đồ án! Vui lòng chờ khoa phân công.';
-            
+
             // Redirect to Step 2 page explicitly
             return redirect()->route('student.register.index', ['step' => 2])
                 ->with('success', $msg);
@@ -230,7 +234,7 @@ class RegistrationController extends Controller
             return back()->withErrors(['error' => 'Lỗi đăng ký: '.$e->getMessage()]);
         }
     }
-    
+
     /**
      * Hiển thị form đăng ký đề tài.
      */
@@ -261,11 +265,15 @@ class RegistrationController extends Controller
         // Defensive check cho supervisor
         if ($project->supervisor_id1 && ! $project->supervisor1) {
             $supervisor1 = User::find($project->supervisor_id1);
-            if ($supervisor1) $project->setRelation('supervisor1', $supervisor1);
+            if ($supervisor1) {
+                $project->setRelation('supervisor1', $supervisor1);
+            }
         }
         if ($project->supervisor_id2 && ! $project->supervisor2) {
-             $supervisor2 = User::find($project->supervisor_id2);
-             if ($supervisor2) $project->setRelation('supervisor2', $supervisor2);
+            $supervisor2 = User::find($project->supervisor_id2);
+            if ($supervisor2) {
+                $project->setRelation('supervisor2', $supervisor2);
+            }
         }
 
         // Kiểm tra timeline "Phân công Giảng viên hướng dẫn" - Bước 2 & 3 đều trong milestone này
@@ -302,10 +310,10 @@ class RegistrationController extends Controller
             ->findOrFail($projectId);
 
         // Bắt buộc trong giai đoạn "Phân công Giảng viên hướng dẫn" (Bước 2 & 3 cùng milestone)
-        $assignmentWindow = \App\Models\Milestone::where('batch_id', $project->batch_id)
+        $assignmentWindow = Milestone::where('batch_id', $project->batch_id)
             ->where('name', 'Phân công Giảng viên hướng dẫn')
             ->first();
-            
+
         if ($assignmentWindow && ! $assignmentWindow->isActive()) {
             // Tạm thời comment out để test flow Skip Supervisor
             // $start = Carbon::parse($assignmentWindow->start_date)->format('d/m/Y');
@@ -393,68 +401,68 @@ class RegistrationController extends Controller
 
         if ($user->projects) {
             if ($user->projects->status === 'draft') {
-                 return redirect()->route('student.register.topic', ['project' => $user->projects->id])
-                     ->with('info', 'Bạn đã có dự án nháp. Vui lòng tiếp tục cập nhật thông tin.');
+                return redirect()->route('student.register.topic', ['project' => $user->projects->id])
+                    ->with('info', 'Bạn đã có dự án nháp. Vui lòng tiếp tục cập nhật thông tin.');
             }
+
             return back()->withErrors(['error' => 'Bạn đã có dự án chính thức, không thể tạo mới.']);
         }
 
         // Check timeline
         $batch = $studentBatch->batch;
         $milestone = $batch->milestones()->where('name', 'Đăng ký nguyện vọng làm đồ án')->first();
-        
+
         // Cho phép bỏ qua nếu milestone đã kết thúc (hoặc admin cấu hình - tạm thời check Ended)
         if (! ($milestone && $milestone->hasEnded())) {
-             return back()->withErrors(['error' => 'Chỉ có thể bỏ qua khi đã hết hạn đăng ký nguyện vọng.']);
+            return back()->withErrors(['error' => 'Chỉ có thể bỏ qua khi đã hết hạn đăng ký nguyện vọng.']);
         }
 
         try {
-            // Ensure Aspiration exists (for admin visibility)
-            \App\Models\Aspiration::firstOrCreate(
+            // Update Aspiration Note
+            \App\Models\Aspiration::updateOrCreate(
                 ['user_id' => $user->id, 'batch_id' => $studentBatch->batch_id],
                 [
-                    'lecturer_id_1' => null,
-                    'lecturer_id_2' => null,
                     'note' => 'Sinh viên bỏ qua chọn GVHD',
-                    'status' => 'draft'
+                    'status' => 'draft',
                 ]
             );
 
-            // Create Project without supervisor
-            $project = Project::create([
-                'student_id' => $user->id,
-                'batch_id' => $studentBatch->batch_id,
-                'title' => 'Chưa đặt tên đề tài', 
-                'description' => 'Chưa cập nhật mô tả',
-                'status' => 'draft',
-                'code' => $this->generateProjectCode($batch),
-                'supervisor_id1' => null,
-                'supervisor_id2' => null,
-            ]);
+            // Project already created by Observer
+            $project = $user->projects;
+
+            if (! $project) {
+                // Fallback if observer failed or data missing (should not happen)
+                $project = Project::firstOrCreate(
+                    ['student_id' => $user->id, 'batch_id' => $studentBatch->batch_id],
+                    [
+                        'title' => 'Chưa đặt tên đề tài',
+                        'status' => 'draft',
+                        'code' => Project::generateCode($batch, $user),
+                        'is_public' => false,
+                    ]
+                );
+            }
 
             return redirect()->route('student.register.topic', ['project' => $project->id])
                 ->with('success', 'Đã bỏ qua chọn GVHD. Hãy tiếp tục đăng ký đề tài.');
-
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Lỗi: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Lỗi: '.$e->getMessage()]);
         }
     }
 
     private function showSupervisorSelection($user, $studentBatch)
     {
         $batch = $studentBatch->batch;
-        
+
         // Check Aspiration Milestone (Đăng ký nguyện vọng) - displayed in Step 2
         $milestoneCheck = $this->checkMilestoneAccess($batch, 'Đăng ký nguyện vọng làm đồ án');
-        
+
         // Nếu đã hết hạn, cho phép Skip
         $canSkip = ($milestoneCheck['status'] === 'ended');
 
-        $lecturers = User::whereHas('roles', function ($q) {
-            $q->where('name', 'lecturer');
-        })
-            ->orderBy('display_name', 'asc')
-            ->get();
+        // Filter lecturers by Batch
+        $lecturers = $batch->lecturers()->withCount('projects')->orderBy('display_name', 'asc')->get();
+        // Fallback removed to enforce strict batch-lecturer logic per requirements.
 
         return view('student.registration.index', [
             'user' => $user,
@@ -463,7 +471,7 @@ class RegistrationController extends Controller
             'studentBatch' => $studentBatch,
             'registrationStep' => 'supervisor_selection',
             'milestoneAccess' => $milestoneCheck,
-            'canSkip' => $canSkip
+            'canSkip' => $canSkip,
         ]);
     }
 
@@ -476,14 +484,6 @@ class RegistrationController extends Controller
             'project' => $user->projects,
             'studentBatch' => $studentBatch,
         ]);
-    }
-
-    private function generateProjectCode($batch)
-    {
-        $year = now()->year;
-        $username = Auth::user()->username;
-
-        return "DATN-{$year}-".$username;
     }
 
     /**

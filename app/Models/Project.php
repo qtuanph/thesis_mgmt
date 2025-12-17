@@ -288,4 +288,14 @@ class Project extends Model
         
         return $colorMap[$this->status] ?? 'secondary';
     }
+    /**
+     * Helper to generate standardized Project Code
+     */
+    public static function generateCode($batch, $student)
+    {
+        $year = now()->year;
+        // Use batch code if available, else generic
+        $prefix = $batch && $batch->code ? $batch->code : "DATN-{$year}";
+        return "{$prefix}_{$student->username}";
+    }
 }

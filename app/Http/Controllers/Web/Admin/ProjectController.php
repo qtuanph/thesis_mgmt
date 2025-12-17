@@ -208,18 +208,20 @@ class ProjectController extends Controller
         ]);
 
         $project = Project::findOrFail($id);
+        $batch = $project->batch;
+        $batchLecturerIds = $batch->lecturers()->pluck('users.id')->toArray();
 
-        // Verify supervisors are lecturers
+        // Verify supervisors are lecturers AND in the batch
         if ($request->supervisor_id1) {
-            $supervisor1 = User::whereHas('roles', function ($q) {
-                $q->where('name', 'lecturer');
-            })->findOrFail($request->supervisor_id1);
+            if (!in_array($request->supervisor_id1, $batchLecturerIds)) {
+                return back()->withErrors(['supervisor_id1' => 'Giảng viên 1 không thuộc danh sách giảng viên của đợt này.']);
+            }
         }
 
         if ($request->supervisor_id2) {
-            $supervisor2 = User::whereHas('roles', function ($q) {
-                $q->where('name', 'lecturer');
-            })->findOrFail($request->supervisor_id2);
+             if (!in_array($request->supervisor_id2, $batchLecturerIds)) {
+                return back()->withErrors(['supervisor_id2' => 'Giảng viên 2 không thuộc danh sách giảng viên của đợt này.']);
+            }
         }
 
         $project->update([

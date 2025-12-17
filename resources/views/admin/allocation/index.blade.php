@@ -99,6 +99,8 @@
                         <tr>
                             <th class="ps-4">Sinh viên</th>
                             <th>Lớp/Ngành</th>
+                            <th>NV 1</th>
+                            <th>NV 2</th>
                             <th>GVHD 1 (Chính)</th>
                             <th>GVHD 2 (Phụ)</th>
                             <th>Trạng thái</th>
@@ -108,7 +110,7 @@
                     <tbody>
                         @if($students->isEmpty())
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
+                                <td colspan="8" class="text-center py-5 text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-3"></i>
                                     Chưa có sinh viên nào trong đợt này.
                                 </td>
@@ -117,7 +119,7 @@
                             @foreach($students as $student)
                                 @php
                                     $aspiration = $student->aspirations ? $student->aspirations->first() : null;
-                                    $project = $student->projects->first();
+                                    $project = $student->projects;
                                     $assigned = $project ? $project->supervisor1 : null;
                                     $assigned2 = $project ? $project->supervisor2 : null;
                                 @endphp
@@ -138,6 +140,12 @@
                                         <small class="text-muted">{{ $student->major }}</small>
                                     </td>
                                     <td>
+                                        <span class="small text-muted fw-bold">{{ $aspiration->lecturer1?->display_name ?? '-' }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="small text-muted">{{ $aspiration->lecturer2?->display_name ?? '-' }}</span>
+                                    </td>
+                                    <td>
                                         @if($assigned)
                                             <div class="d-flex align-items-center text-success">
                                                 <i class="bi bi-person-check-fill me-2"></i>
@@ -154,11 +162,11 @@
                                                 <span class="fw-bold fs-0875">{{ $assigned2->display_name }}</span>
                                             </div>
                                         @else
-                                            <span class="text-muted fs-0875">-</span>
+                                            <span class="text-muted fs-0875 fst-italic">Không có</span>
                                         @endif
                                     </td>
                                     <td>
-                                        @if($project)
+                                        @if($assigned || $assigned2)
                                             <span class="badge badge-verified">Đã phân công</span>
                                         @else 
                                             <span class="badge badge-unverified">Chưa phân công</span>

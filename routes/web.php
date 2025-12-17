@@ -246,6 +246,12 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     // Batches
     Route::get('batches/check-exists', [BatchController::class, 'checkBatchExists'])->name('batches.check-exists');
     Route::post('batches/{id}/regenerate-milestones', [BatchController::class, 'regenerateMilestones'])->name('batches.regenerate-milestones');
+    
+    // Lecturer Management in Batch
+    Route::post('batches/{id}/lecturers', [BatchController::class, 'updateLecturers'])->name('batches.add-lecturer');
+    Route::delete('batches/{id}/lecturers/{lecturerId}', [BatchController::class, 'removeLecturer'])->name('batches.remove-lecturer');
+    Route::get('batches/{id}/available-lecturers', [BatchController::class, 'getAvailableLecturers'])->name('batches.available-lecturers');
+
     Route::resource('batches', BatchController::class);
 
     // Allocation

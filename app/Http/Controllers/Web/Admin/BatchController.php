@@ -160,9 +160,20 @@ class BatchController extends Controller
      */
     public function show($id)
     {
-        $batch = Batch::with(['semester', 'milestones', 'projects'])->findOrFail($id);
+        $batch = Batch::with(['semester', 'milestones', 'projects', 'lecturers', 'studentBatches.student'])->findOrFail($id);
 
-        return view('admin.batches.show', compact('batch'));
+        // Fetch lecturers NOT in this batch for the "Add" modal
+        $assignedLecturerIds = $batch->lecturers->pluck('id')->toArray();
+
+        $availableLecturers = \App\Models\User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })
+            ->whereNotIn('id', $assignedLecturerIds)
+            ->where('active', true)
+            ->orderBy('display_name')
+            ->get();
+
+        return view('admin.batches.show', compact('batch', 'availableLecturers'));
     }
 
     /**
@@ -361,6 +372,62 @@ class BatchController extends Controller
             'can_register' => $canRegister,
             'batch' => $batch,
             'registration_deadline' => $registrationMilestone?->end_date,
+        ]);
+    }
+
+    /**
+     * ADMIN: Sync lecturers for batch (Add/Remove at once)
+     */
+    public function updateLecturers(Request $request, $batchId)
+    {
+        $request->validate([
+            'user_ids' => 'nullable|array',
+            'user_ids.*' => 'exists:users,id',
+        ]);
+
+        $batch = Batch::findOrFail($batchId);
+        
+        // Sync: This handles both adding new ones and removing unchecked ones
+        $batch->lecturers()->sync($request->user_ids ?? []);
+        
+        $count = count($request->user_ids ?? []);
+
+        return back()->with('success', "Đã cập nhật danh sách giảng viên ({$count} người cho đợt này).");
+    }
+
+    /**
+     * ADMIN: Remove lecturer from batch
+     */
+    public function removeLecturer($batchId, $lecturerId)
+    {
+        $batch = Batch::findOrFail($batchId);
+        $batch->lecturers()->detach($lecturerId);
+
+        return back()->with('success', 'Đã xóa giảng viên khỏi đợt.');
+    }
+
+    /**
+     * ADMIN: Get available lecturers for batch (AJAX)
+     */
+    public function getAvailableLecturers($batchId)
+    {
+        $batch = Batch::findOrFail($batchId);
+
+        // 1. Get IDs of lecturers already assigned to this batch
+        $assignedLecturerIds = $batch->lecturers()->pluck('users.id')->toArray();
+
+        // 2. Get all lecturers NOT in this list
+        $lecturers = \App\Models\User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })
+            ->whereNotIn('id', $assignedLecturerIds)
+            ->where('active', true)
+            ->select('id', 'username', 'display_name', 'email', 'major')
+            ->orderBy('display_name')
+            ->get();
+
+        return response()->json([
+            'lecturers' => $lecturers,
         ]);
     }
 }

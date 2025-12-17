@@ -300,3 +300,17 @@ CREATE TABLE supervisor_requests (
   FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
   FOREIGN KEY (supervisor_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- ===============================
+-- 11. GIẢNG VIÊN THUỘC ĐỢT (LECTURER BATCHES)
+-- ===============================
+CREATE TABLE lecturer_batches (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  batch_id INT NOT NULL,
+  user_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE(batch_id, user_id),
+  FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

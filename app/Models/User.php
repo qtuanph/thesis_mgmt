@@ -94,6 +94,15 @@ class User extends Authenticatable
     }
 
     /**
+     * THÊM: Quan hệ nhiều-nhiều với batches (Lecturer)
+     */
+    public function batches(): BelongsToMany
+    {
+        return $this->belongsToMany(Batch::class, 'lecturer_batches', 'user_id', 'batch_id')
+            ->withTimestamps();
+    }
+
+    /**
      * Quan hệ 1-n với thông báo
      */
     public function notifications(): HasMany

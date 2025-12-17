@@ -11,7 +11,7 @@
     <div class="page-actions">
 
         @if($project->status === 'draft')
-            <a href="{{ route('student.project.edit') }}" class="btn btn-secondary-clean">
+            <a href="{{ route('student.project.edit', $project->id) }}" class="btn btn-secondary-clean">
                 <i class="bi bi-pencil me-1"></i> Chỉnh sửa thông tin
             </a>
         @elseif(isset($canEditTopic) && $canEditTopic)
