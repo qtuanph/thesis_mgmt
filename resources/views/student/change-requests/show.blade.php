@@ -58,9 +58,9 @@
                                 <i class="bi bi-envelope me-1"></i>{{ $changeRequest->currentSupervisor->email }}
                             </div>
                         @endif
-                        @if($changeRequest->currentSupervisor->department)
+                        @if($changeRequest->currentSupervisor->major)
                             <div class="small text-muted">
-                                <i class="bi bi-building me-1"></i>{{ $changeRequest->currentSupervisor->department }}
+                                <i class="bi bi-building me-1"></i>{{ $changeRequest->currentSupervisor->major }}
                             </div>
                         @endif
                     </div>
@@ -76,9 +76,9 @@
                             <i class="bi bi-envelope me-1"></i>{{ $changeRequest->requestedSupervisor->email }}
                         </div>
                     @endif
-                    @if($changeRequest->requestedSupervisor->department)
+                    @if($changeRequest->requestedSupervisor->major)
                         <div class="small text-muted">
-                            <i class="bi bi-building me-1"></i>{{ $changeRequest->requestedSupervisor->department }}
+                            <i class="bi bi-building me-1"></i>{{ $changeRequest->requestedSupervisor->major }}
                         </div>
                     @endif
                 </div>

@@ -18,7 +18,8 @@ class PublicProject extends Model
         'student_name',
         'supervisor1_name',
         'supervisor2_name',
-        'department',
+        'major',
+        'student_class',
         'year',
         'final_grade',
         'file_path',
@@ -199,11 +200,11 @@ class PublicProject extends Model
     }
 
     /**
-     * Scope: By department
+     * Scope: By major
      */
-    public function scopeByDepartment($query, $department)
+    public function scopeByMajor($query, $major)
     {
-        return $query->where('department', $department);
+        return $query->where('major', $major);
     }
 
     /**

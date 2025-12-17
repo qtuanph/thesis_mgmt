@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Milestone;
+use App\Models\Project;
 use Carbon\Carbon;
 
 class ProjectController extends Controller
@@ -33,20 +34,76 @@ class ProjectController extends Controller
                            ->with('info', 'Bạn chưa có dự án. Hãy đăng ký đợt đồ án để bắt đầu.');
         }
         
-        // Get milestones for timeline
-        $milestones = $project->batch ? $project->batch->milestones()->orderBy('start_date', 'asc')->get() : collect();
+        // Get milestones for timeline (Restricted to Submission Types)
+        $targetMilestones = ['Nộp đề cương', 'Nộp đồ án', 'Nộp đồ án cuối cùng'];
+        $rawMilestones = $project->batch ? $project->batch->milestones()
+            ->whereIn('name', $targetMilestones)
+            ->orderBy('start_date', 'asc')
+            ->get() : collect();
         
+        // Available for dropdown (Same filter)
+        $availableMilestones = $project->batch ? $project->batch->milestones()
+            ->whereIn('name', $targetMilestones)
+            ->where('end_date', '>=', Carbon::today())
+            ->orderBy('start_date', 'asc')
+            ->get() : collect();
+
+        // Prepare Milestones Data for View (Status calc)
+        $milestones = $rawMilestones->map(function($milestone) use ($project) {
+            $submission = $project->submissions->firstWhere('milestone_id', $milestone->id);
+            
+            // Check Supervisor
+            $hasSupervisor = $project->supervisor1_id !== null || $project->supervisor1 !== null;
+
+            $status = 'not_started';
+            if ($submission) {
+                $submittedAt = \Carbon\Carbon::parse($submission->submitted_at);
+                $endDate = \Carbon\Carbon::parse($milestone->end_date);
+                $status = $submittedAt->gt($endDate) ? 'completed_late' : 'completed_on_time';
+            } else {
+                if ($milestone->isActive()) {
+                    $status = 'in_progress';
+                } elseif ($milestone->hasEnded()) {
+                    $status = 'overdue';
+                }
+            }
+
+            return [
+                'milestone' => $milestone,
+                'submission' => $submission,
+                'status' => $status,
+                'can_submit' => $hasSupervisor && $milestone->isActive() && !$submission
+            ];
+        });
+
+
         // Calculate project statistics
         $projectStats = [
             'total_submissions' => $project->submissions->count(),
             'graded_submissions' => $project->submissions->whereNotNull('grade')->count(),
-            'average_submission_grade' => $project->submissions->whereNotNull('grade')->avg('grade'),
+            'average_grade' => $project->submissions->whereNotNull('grade')->avg('grade'), 
             'completion_rate' => $this->calculateCompletionRate($project),
-            'next_deadline' => $this->getNextDeadline($milestones),
-            'missing_submissions' => $this->getMissingSubmissions($project, $milestones)
+            'next_deadline' => $this->getNextDeadline($rawMilestones), // Use raw models
+            'missing_submissions' => $this->getMissingSubmissions($project, $rawMilestones) // Use raw models
         ];
+
+        // Check if student can edit topic (Before "Submit Outline" deadline)
+        $canEditTopic = false;
+        if ($project->batch) {
+             // Check "Nộp đề cương chi tiết" first, then "Nộp đề cương"
+             $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương chi tiết')->first();
+             if (!$outlineMilestone) {
+                 $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương')->first();
+             }
+             
+             if ($outlineMilestone) {
+                 $canEditTopic = !$outlineMilestone->hasEnded();
+             } else {
+                 $canEditTopic = ($project->status === 'draft');
+             }
+        }
         
-        return view('student.project.index', compact('user', 'project', 'milestones', 'projectStats'));
+        return view('student.project.show', compact('user', 'project', 'milestones', 'projectStats', 'canEditTopic', 'availableMilestones'));
     }
 
     /**
@@ -127,6 +184,50 @@ class ProjectController extends Controller
         }
     }
 
+    public function updateTitle(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|min:10|max:255',
+            'description' => 'required|string|min:20'
+        ], [
+            'title.required' => 'Vui lòng nhập tên đề tài',
+            'title.min' => 'Tên đề tài quá ngắn',
+            'description.required' => 'Vui lòng nhập mô tả',
+            'description.min' => 'Mô tả quá ngắn'
+        ]);
+
+        $user = Auth::user();
+        $project = $user->projects;
+
+        if (!$project) {
+            return back()->with('error', 'Không tìm thấy dự án.');
+        }
+
+        // Check Milestone "Nộp đề cương chi tiết" (Preferred) or "Nộp đề cương"
+        $outlineMilestone = null;
+        if ($project->batch) {
+             $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương chi tiết')->first();
+             if (!$outlineMilestone) {
+                 $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương')->first();
+             }
+        }
+
+        if (!$outlineMilestone) {
+             if ($project->status == 'completed' || $project->status == 'graded') {
+                 return back()->with('error', 'Dự án đã kết thúc.');
+             }
+        } elseif ($outlineMilestone->hasEnded()) {
+            return back()->with('error', 'Đã hết thời hạn chỉnh sửa đề tài (Hạn nộp đề cương đã qua).');
+        }
+
+        $project->update([
+            'title' => $request->title,
+            'description' => $request->description
+        ]);
+
+        return back()->with('success', 'Cập nhật thông tin đề tài thành công.');
+    }
+
     /**
      * Display project details - ROUTE ĐÃ CHUYỂN SANG /project/show
      */
@@ -140,7 +241,7 @@ class ProjectController extends Controller
      */
     private function calculateCompletionRate($project)
     {
-        if (!$project->batch) return 0;
+         if (!$project->batch) return 0;
         
         $requiredMilestones = $project->batch->milestones()
                                           ->whereIn('name', [
@@ -160,31 +261,92 @@ class ProjectController extends Controller
                                               'Nộp đồ án cuối cùng'
                                           ]);
                                       })
+                                      ->distinct('milestone_id')
                                       ->count();
-        
+                                      
         return round(($completedSubmissions / $requiredMilestones) * 100);
     }
 
-    /**
-     * Get next upcoming deadline
-     */
     private function getNextDeadline($milestones)
     {
-        $today = Carbon::today();
+        foreach ($milestones as $milestone) {
+            if ($milestone->isActive()) {
+                return [
+                    'date' => $milestone->end_date,
+                    'name' => $milestone->name
+                ];
+            }
+        }
+        // Fallback: earliest future start date
+        $future = $milestones->where('start_date', '>', now())->first();
+        if ($future) {
+            return [
+                'date' => $future->end_date,
+                'name' => $future->name
+            ];
+        }
         
-        return $milestones->filter(function($milestone) use ($today) {
-            return $today->lte($milestone->end_date);
-        })->first();
+        return null;
     }
 
-    /**
-     * Get missing submissions
-     */
     private function getMissingSubmissions($project, $milestones)
     {
-        $requiredMilestones = ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
-        $submittedMilestones = $project->submissions->pluck('milestone.name')->toArray();
-        
-        return array_diff($requiredMilestones, $submittedMilestones);
+        // This logic is complex, for stats only
+        // Identifying milestones that ended but have no submission
+        $missing = collect();
+        foreach ($milestones as $milestone) {
+             // If submission required (e.g. contains "Nộp")
+             if (str_contains(strtolower($milestone->name), 'nộp')) {
+                 if ($milestone->hasEnded()) {
+                     $hasSub = $project->submissions()->where('milestone_id', $milestone->id)->exists();
+                     if (!$hasSub) {
+                         $missing->push($milestone);
+                     }
+                 }
+             }
+        }
+        return $missing;
+    }
+
+    private function getMilestoneStats($project)
+    {
+        // Just return milestones for now (with submission info if eagerly loaded)
+         return $project->batch ? $project->batch->milestones()->orderBy('start_date', 'asc')->get()->map(function($m) use ($project) {
+             // Attach submission info
+             $sub = $project->submissions->firstWhere('milestone_id', $m->id);
+             
+             // Determine status
+             $status = 'pending';
+             $can_submit = false;
+             
+             if ($m->hasEnded()) {
+                 $status = $sub ? ($sub->created_at->lt($m->end_date) ? 'completed_on_time' : 'completed_late') : 'overdue';
+             } elseif ($m->isActive()) {
+                 $status = $sub ? 'in_progress' : 'in_progress'; // Or submitted
+                 $can_submit = true;
+             } else {
+                 $status = 'not_started';
+             }
+             
+             return [
+                 'milestone' => $m,
+                 'submission' => $sub,
+                 'status' => $status,
+                 'can_submit' => $can_submit
+             ];
+         }) : collect();
+    }
+    
+    // Placeholder - helper methods
+    private function calculateProjectStats($project, $milestones) {
+        // Recalculate based on passed milestones
+         return [
+            'total_submissions' => $milestones->whereNotNull('submission')->count(),
+            'graded_submissions' => $milestones->filter(fn($m) => $m['submission'] && $m['submission']->grade !== null)->count(),
+            'average_submission_grade' => $milestones->filter(fn($m) => $m['submission'] && $m['submission']->grade !== null)->avg(fn($m) => $m['submission']->grade),
+            'completion_rate' => $this->calculateCompletionRate($project),
+            'next_deadline' => null, // Simplified
+            'missing_submissions' => collect() // Simplified
+        ];
     }
 }

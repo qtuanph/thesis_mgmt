@@ -118,8 +118,8 @@
                     @foreach($lecturers as $lecturer)
                         <option value="{{ $lecturer->id }}" {{ old('requested_supervisor_id') == $lecturer->id ? 'selected' : '' }}>
                             {{ $lecturer->display_name ?? $lecturer->username }}
-                            @if($lecturer->department)
-                                - {{ $lecturer->department }}
+                            @if($lecturer->major)
+                                - {{ $lecturer->major }}
                             @endif
                         </option>
                     @endforeach

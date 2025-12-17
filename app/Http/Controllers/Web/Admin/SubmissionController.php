@@ -12,94 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class SubmissionController extends Controller
 {
-    /**
-     * Hiển thị tất cả submissions với filtering và thống kê chính xác
-     */
-    public function index(Request $request)
-    {
-        $query = Submission::with(['project.student', 'project.supervisor1', 'milestone']);
-        
-        // Filter by feedback status
-        if ($request->filled('status')) {
-            if ($request->status === 'feedback') {
-                $query->whereNotNull('feedback');
-            } elseif ($request->status === 'no_feedback') {
-                $query->whereNull('feedback');
-            }
-        }
-        
-        // Filter by batch
-        if ($request->filled('batch_id')) {
-            $query->whereHas('project', function($q) use ($request) {
-                $q->where('batch_id', $request->batch_id);
-            });
-        }
-        
-        // Filter by milestone type
-        if ($request->filled('milestone_type')) {
-            $milestoneNames = $this->getMilestoneNamesByType($request->milestone_type);
-            $query->whereHas('milestone', function($q) use ($milestoneNames) {
-                $q->whereIn('name', $milestoneNames);
-            });
-        }
-        
-        // Search
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->whereHas('project.student', function($q2) use ($search) {
-                    $q2->where('username', 'LIKE', "%{$search}%")
-                       ->orWhere('display_name', 'LIKE', "%{$search}%");
-                });
-            });
-        }
-        
-        // Sử dụng một câu truy vấn duy nhất để lấy tất cả các số liệu, giúp tăng hiệu năng.
-        $statsQuery = clone $query;
-        $statsResult = $statsQuery->selectRaw("
-                count(*) as total,
-                count(case when feedback is not null then 1 end) as with_feedback,
-                count(case when feedback is null then 1 end) as no_feedback
-            ")->first();
-
-        $stats = [
-            'total'           => $statsResult->total,
-            'with_feedback'   => $statsResult->with_feedback,
-            'no_feedback'     => $statsResult->no_feedback,
-            'graded_projects' => Project::whereNotNull('final_grade')->count(), // Con số này là tổng quan, không phụ thuộc bộ lọc
-        ];
-        
-        // Phân trang kết quả cuối cùng
-        $submissions = $query->orderBy('submitted_at', 'desc')->paginate(15);
-        
-        $batches = Batch::with('semester')
-                           ->orderBy('start_date', 'desc')
-                           ->get();
-        
-        $milestoneTypes = [
-            'proposal' => 'Đề cương',
-            'progress' => 'Báo cáo tiến độ', 
-            'final'    => 'Đồ án cuối cùng'
-        ];
-        
-        return view('admin.submissions.index', compact('submissions', 'stats', 'batches', 'milestoneTypes'));
-    }
-
-    /**
-     * Xem chi tiết submission
-     */
-    public function show($id)
-    {
-        $submission = Submission::with([
-            'project.student',
-            'project.supervisor1', 
-            'project.supervisor2',
-            'project.batch.semester',
-            'milestone'
-        ])->findOrFail($id);
-        
-        return view('admin.submissions.show', compact('submission'));
-    }
+    // Index and Show methods removed as they are now handled in Project Details
 
     /**
      * Download file submission
@@ -222,18 +135,7 @@ class SubmissionController extends Controller
         }
     }
 
-    /**
-     * Get milestone names by type
-     */
-    private function getMilestoneNamesByType($type)
-    {
-        return match ($type) {
-            'proposal' => ['Nộp đề cương'],
-            'progress' => ['Nộp báo cáo tiến độ'],
-            'final' => ['Nộp đồ án cuối cùng'],
-            default => ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'],
-        };
-    }
+
 
     // Standard RESTful methods
     public function create() { abort(403, 'Admin không thể tạo submission.'); }

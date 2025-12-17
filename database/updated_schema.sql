@@ -25,11 +25,14 @@ CREATE TABLE users (
   dob DATE,
   password VARCHAR(255) NOT NULL,
   phone VARCHAR(20),
-  department VARCHAR(100),
+  major VARCHAR(100),                          -- Ngành (cho cả SV và GV)
+  class VARCHAR(50),                           -- Lớp quản lý (chỉ cho SV)
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_users_active (active)
+  INDEX idx_users_active (active),
+  INDEX idx_users_major (major),
+  INDEX idx_users_class (class)
 );
 
 CREATE TABLE user_roles (
@@ -94,6 +97,23 @@ CREATE TABLE milestones (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE CASCADE
+);
+
+CREATE TABLE aspirations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  batch_id INT NOT NULL,
+  lecturer_id_1 INT,
+  lecturer_id_2 INT,
+  note VARCHAR(255),
+  status VARCHAR(20) DEFAULT 'pending',        -- pending, approved, rejected
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE(user_id, batch_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE CASCADE,
+  FOREIGN KEY (lecturer_id_1) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (lecturer_id_2) REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- ===============================

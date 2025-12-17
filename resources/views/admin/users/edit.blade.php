@@ -97,11 +97,27 @@
                         </div>
                     </div>
 
-                    <div class="mb-4">
-                        <div class="form-floating">
-                            <input type="text" class="form-control" id="department" name="department" 
-                                   value="{{ old('department', $user->department) }}" placeholder="Khoa/Phòng ban">
-                            <label for="department">Khoa/Phòng ban</label>
+                    <!-- Major & Class Information -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <select class="form-select" id="major" name="major">
+                                    <option value="">-- Chọn ngành --</option>
+                                    @foreach(\App\Models\User::MAJORS as $m)
+                                        <option value="{{ $m }}" {{ old('major', $user->major) == $m ? 'selected' : '' }}>{{ $m }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="major">Ngành (Major) <span class="text-danger">*</span></label>
+                                <div class="form-text">Ví dụ: Công nghệ thông tin</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="class" name="class" 
+                                       value="{{ old('class', $user->class) }}" placeholder="Lớp (chỉ sinh viên)" maxlength="50">
+                                <label for="class">Lớp (chỉ sinh viên)</label>
+                                <div class="form-text">Ví dụ: 63CNTT.NB</div>
+                            </div>
                         </div>
                     </div>
 

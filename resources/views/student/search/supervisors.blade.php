@@ -64,7 +64,7 @@
                         <i class="bi bi-person-fill text-primary icon-3rem d-block mb-2"></i>
                         
                         <h6 class="fw-bold mb-2">{{ $supervisor->display_name ?? $supervisor->username }}</h6>
-                        <p class="text-muted small mb-3">{{ $supervisor->department ?? 'Khoa Công nghệ thông tin' }}</p>
+                        <p class="text-muted small mb-3">{{ $supervisor->major ?? 'Khoa Công nghệ thông tin' }}</p>
                         
                         <div class="row g-2 mb-3">
                             <div class="col-6">

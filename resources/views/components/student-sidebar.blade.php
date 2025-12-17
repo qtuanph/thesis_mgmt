@@ -31,13 +31,7 @@
             </a>
         </div>
 
-        <!-- Project single link (no submenu) -->
-        <div class="app-nav-item">
-            <a href="{{ route('student.submissions.index') }}" class="app-nav-link @yield('nav-submissions', '')">
-                <i class="bi bi-file-earmark-text"></i>
-                <span>Quản lý Đồ án</span>
-            </a>
-        </div>
+
 
         <div class="app-nav-item">
             <a href="{{ route('student.project') }}" class="app-nav-link @yield('nav-project', '')">
@@ -98,18 +92,18 @@
 </div>
 
 <script>
-function toggleStudentSidebar(){
-  const sidebar=document.getElementById('studentSidebar');
-  const main=document.getElementById('studentMainContent');
-  const icon=document.getElementById('studentToggleIcon');
-  sidebar.classList.toggle('collapsed');
-  main.classList.toggle('expanded');
-  icon.className = sidebar.classList.contains('collapsed') ? 'bi bi-chevron-right' : 'bi bi-list';
-}
-function toggleStudentSubmenu(id){
-  const submenu=document.getElementById(id);
-  const toggle=document.getElementById('studentProjectToggle');
-  submenu.classList.toggle('show');
-  toggle.classList.toggle('rotated');
-}
+    function toggleStudentSidebar() {
+        const sidebar = document.getElementById('studentSidebar');
+        const main = document.getElementById('studentMainContent');
+        const icon = document.getElementById('studentToggleIcon');
+        sidebar.classList.toggle('collapsed');
+        main.classList.toggle('expanded');
+        icon.className = sidebar.classList.contains('collapsed') ? 'bi bi-chevron-right' : 'bi bi-list';
+    }
+    function toggleStudentSubmenu(id) {
+        const submenu = document.getElementById(id);
+        const toggle = document.getElementById('studentProjectToggle');
+        submenu.classList.toggle('show');
+        toggle.classList.toggle('rotated');
+    }
 </script>

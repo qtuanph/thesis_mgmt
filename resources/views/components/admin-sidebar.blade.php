@@ -52,13 +52,14 @@
                     <i class="bi bi-folder"></i>
                     <span>Danh sách Đồ án</span>
                 </a>
-                <a href="{{ route('admin.submissions.index') }}" class="admin-nav-link @yield('nav-submissions', '')">
-                    <i class="bi bi-file-earmark-arrow-up"></i>
-                    <span>Quản lý Nộp bài</span>
-                </a>
-                <a href="{{ route('admin.public-library.index') }}" class="admin-nav-link @yield('nav-public-library', '')">
+                <a href="{{ route('admin.public-library.index') }}"
+                    class="admin-nav-link @yield('nav-public-library', '')">
                     <i class="bi bi-globe"></i>
                     <span>Thư viện Công khai</span>
+                </a>
+                <a href="{{ route('admin.allocation.index') }}" class="admin-nav-link @yield('nav-allocation', '')">
+                    <i class="bi bi-diagram-3-fill"></i>
+                    <span>Phân công đồ án</span>
                 </a>
             </div>
         </div>
@@ -75,9 +76,9 @@
                     <i class="bi bi-person-lines-fill"></i>
                     <span>Danh sách Users</span>
                 </a>
-                <a href="{{ route('admin.users.create') }}" class="admin-nav-link @yield('nav-users-create', '')">
-                    <i class="bi bi-person-plus"></i>
-                    <span>Tạo User mới</span>
+                <a href="{{ route('admin.users.import') }}" class="admin-nav-link @yield('nav-users-import', '')">
+                    <i class="bi bi-file-earmark-spreadsheet"></i>
+                    <span>Import danh sách</span>
                 </a>
             </div>
         </div>
@@ -110,7 +111,8 @@
                     <i class="bi bi-question-circle"></i>
                     <span>Yêu cầu Hỗ trợ</span>
                 </a>
-                <a href="{{ route('admin.change-requests.index') }}" class="admin-nav-link @yield('nav-change-requests', '')">
+                <a href="{{ route('admin.change-requests.index') }}"
+                    class="admin-nav-link @yield('nav-change-requests', '')">
                     <i class="bi bi-arrow-left-right"></i>
                     <span>Yêu cầu Đổi GVHD</span>
                 </a>
@@ -129,7 +131,8 @@
                     <i class="bi bi-speedometer2"></i>
                     <span>Tổng quan</span>
                 </a>
-                <a href="{{ route('admin.reports.submissions') }}" class="admin-nav-link @yield('nav-reports-submissions', '')">
+                <a href="{{ route('admin.reports.submissions') }}"
+                    class="admin-nav-link @yield('nav-reports-submissions', '')">
                     <i class="bi bi-file-earmark-bar-graph"></i>
                     <span>Báo cáo Nộp bài</span>
                 </a>
@@ -137,11 +140,13 @@
                     <i class="bi bi-award"></i>
                     <span>Báo cáo Điểm số</span>
                 </a>
-                <a href="{{ route('admin.reports.students') }}" class="admin-nav-link @yield('nav-reports-students', '')">
+                <a href="{{ route('admin.reports.students') }}"
+                    class="admin-nav-link @yield('nav-reports-students', '')">
                     <i class="bi bi-people"></i>
                     <span>Báo cáo Sinh viên</span>
                 </a>
-                <a href="{{ route('admin.reports.public-library') }}" class="admin-nav-link @yield('nav-reports-public', '')">
+                <a href="{{ route('admin.reports.public-library') }}"
+                    class="admin-nav-link @yield('nav-reports-public', '')">
                     <i class="bi bi-building"></i>
                     <span>Thư viện Công khai</span>
                 </a>

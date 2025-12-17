@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Auth;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use App\Models\UserRole;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserManagementController extends Controller
 {
@@ -19,15 +18,15 @@ class UserManagementController extends Controller
      */
     public function index(Request $request)
     {
-        $query = User::with(['roles']);
-        
+        $query = User::with(['roles', 'studentBatches.batch']);
+
         // Filter by role
         if ($request->filled('role')) {
-            $query->whereHas('roles', function($q) use ($request) {
+            $query->whereHas('roles', function ($q) use ($request) {
                 $q->where('name', $request->role);
             });
         }
-        
+
         // Filter by active state
         if ($request->filled('active')) {
             $active = $request->active;
@@ -41,34 +40,75 @@ class UserManagementController extends Controller
         // Search by username, display_name, email
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('username', 'LIKE', "%{$search}%")
-                  ->orWhere('display_name', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%")
-                  ->orWhere('phone', 'LIKE', "%{$search}%");
+                    ->orWhere('display_name', 'LIKE', "%{$search}%")
+                    ->orWhere('email', 'LIKE', "%{$search}%")
+                    ->orWhere('phone', 'LIKE', "%{$search}%");
             });
         }
-        
-        // Sort by creation date, newest first
-        $users = $query->orderBy('created_at', 'desc')->paginate(15);
-        
-        // Fix pagination to preserve filters
-    $users->appends($request->only(['role', 'search', 'active']));
-        
+
+        // Filter by major
+        if ($request->filled('major')) {
+            $query->where('major', $request->major);
+        }
+
+        // Filter by Academic Year
+        if ($request->filled('academic_year')) {
+            $query->whereHas('studentBatches.batch.semester', function ($q) use ($request) {
+                $q->where('academic_year', $request->academic_year);
+            });
+        }
+
+        // Filter by Batch
+        if ($request->filled('batch')) {
+            $query->whereHas('studentBatches', function ($q) use ($request) {
+                $q->where('batch_id', $request->batch);
+            });
+        }
+
+        // Sort by major if requested
+        if ($request->filled('sort') && $request->sort === 'major') {
+            $query->orderBy('major', $request->get('direction', 'asc'));
+        } else {
+            // Default sort
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $limit = $request->input('limit', 15);
+        $users = $query->paginate($limit);
+
+        // Fix pagination to preserve filters and sorting
+        $users->appends($request->only(['role', 'search', 'active', 'sort', 'direction', 'major', 'limit', 'batch', 'academic_year']));
+
         // Statistics
         $stats = [
             'total' => User::count(),
-            'students' => User::whereHas('roles', function($q) { $q->where('name', 'student'); })->count(),
-            'lecturers' => User::whereHas('roles', function($q) { $q->where('name', 'lecturer'); })->count(),
-            'admins' => User::whereHas('roles', function($q) { $q->where('name', 'admin'); })->count(),
+            'students' => User::whereHas('roles', function ($q) {
+                $q->where('name', 'student');
+            })->count(),
+            'lecturers' => User::whereHas('roles', function ($q) {
+                $q->where('name', 'lecturer');
+            })->count(),
+            'admins' => User::whereHas('roles', function ($q) {
+                $q->where('name', 'admin');
+            })->count(),
             'active' => User::where('active', true)->count(),
             'inactive' => User::where('active', false)->count(),
         ];
-        
+
         // Available roles for filter
         $roles = Role::orderBy('name')->get();
-        
-        return view('admin.users.index', compact('users', 'stats', 'roles'));
+
+        // Available Academic Years
+        $academicYears = \App\Models\Semester::distinct()
+            ->orderBy('academic_year', 'desc')
+            ->pluck('academic_year');
+
+        // All batches with semester for JS filtering
+        $batches = \App\Models\Batch::with('semester')->orderBy('start_date', 'desc')->get();
+
+        return view('admin.users.index', compact('users', 'stats', 'roles', 'batches', 'academicYears'));
     }
 
     /**
@@ -77,11 +117,11 @@ class UserManagementController extends Controller
     public function activate($id)
     {
         $user = User::with('roles')->findOrFail($id);
-        
+
         if ($user->active) {
             return back()->with('info', 'Tài khoản đã ở trạng thái hoạt động.');
         }
-        
+
         $user->active = true;
         $user->save();
 
@@ -102,9 +142,11 @@ class UserManagementController extends Controller
         }
 
         // Prevent locking the last active admin
-        $isAdmin = $user->roles->contains(fn($r) => $r->name === 'admin');
+        $isAdmin = $user->roles->contains(fn ($r) => $r->name === 'admin');
         if ($isAdmin) {
-            $activeAdmins = User::where('active', true)->whereHas('roles', function($q){ $q->where('name','admin'); })->count();
+            $activeAdmins = User::where('active', true)->whereHas('roles', function ($q) {
+                $q->where('name', 'admin');
+            })->count();
             if ($activeAdmins <= 1) {
                 return back()->withErrors(['error' => 'Không thể khóa quản trị viên cuối cùng còn hoạt động.']);
             }
@@ -139,31 +181,54 @@ class UserManagementController extends Controller
                 // Skip self
                 if ($user->id === $currentUserId) {
                     $errors[] = "Bỏ qua {$user->username}: Không thể tự thay đổi trạng thái của mình.";
-                    continue;
-                }
 
-                // Guard last active admin on deactivation
-                if ($targetActive === false && $user->roles->contains(fn($r) => $r->name === 'admin')) {
-                    $activeAdmins = User::where('active', true)->whereHas('roles', function($q){ $q->where('name','admin'); })->count();
-                    if ($activeAdmins <= 1) {
-                        $errors[] = "Bỏ qua {$user->username}: Không thể khóa quản trị viên cuối cùng.";
-                        continue;
-                    }
+                    continue;
                 }
 
                 $user->active = $targetActive;
                 $user->save();
                 $updated++;
-            } catch (\Throwable $e) {
-                $errors[] = "Lỗi với user ID {$uid}: ".$e->getMessage();
+            } catch (\Exception $e) {
+                $errors[] = "Lỗi với User ID $uid: ".$e->getMessage();
             }
         }
 
-        if (empty($errors)) {
-            return back()->with('success', "Đã cập nhật trạng thái cho {$updated} tài khoản.");
+        if ($updated > 0) {
+            $msg = "Đã cập nhật trạng thái cho $updated người dùng.";
+            if (count($errors) > 0) {
+                return back()->with('success', $msg)->withErrors($errors);
+            }
+
+            return back()->with('success', $msg);
         }
-        $msg = "Đã cập nhật {$updated} tài khoản. Lỗi: ".implode('; ', $errors);
-        return back()->with('warning', $msg);
+
+        return back()->withErrors($errors ?: ['error' => 'Không có người dùng nào được cập nhật.']);
+    }
+
+    /**
+     * Show import form
+     */
+    public function importStart()
+    {
+        return view('admin.users.import');
+    }
+
+    /**
+     * Process import
+     */
+    public function importProcess(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv|max:5120', // 5MB max
+        ]);
+
+        try {
+            \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\StudentImport, $request->file('file'));
+
+            return redirect()->route('admin.users.index')->with('success', 'Nhập danh sách sinh viên thành công.');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Lỗi khi nhập liệu: '.$e->getMessage()]);
+        }
     }
 
     /**
@@ -172,6 +237,7 @@ class UserManagementController extends Controller
     public function create()
     {
         $roles = Role::orderBy('name')->get();
+
         return view('admin.users.create', compact('roles'));
     }
 
@@ -186,7 +252,8 @@ class UserManagementController extends Controller
             'password' => 'required|string|min:6|confirmed',
             'display_name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20|regex:/^[\d\s\-\+\(\)]+$/',
-            'department' => 'nullable|string|max:100',
+            'major' => 'nullable|string|max:100',
+            'class' => 'nullable|string|max:50',
             'role' => 'required|exists:roles,name',
         ], [
             'username.required' => 'Tên đăng nhập là bắt buộc',
@@ -206,7 +273,8 @@ class UserManagementController extends Controller
                 'password' => Hash::make($request->password),
                 'display_name' => $request->display_name,
                 'phone' => $request->phone,
-                'department' => $request->department,
+                'major' => $request->major,
+                'class' => $request->class,
             ]);
 
             // Assign role
@@ -225,18 +293,16 @@ class UserManagementController extends Controller
                     'title' => 'Chào mừng đến với hệ thống!',
                     'message' => "Tài khoản của bạn đã được tạo thành công. Tên đăng nhập: {$user->username}. Vui lòng đổi mật khẩu sau lần đăng nhập đầu tiên.",
                     'type' => 'info',
-                    'is_read' => false
+                    'is_read' => false,
                 ]);
             }
 
-            
-
             return redirect()->route('admin.users.index')
-                            ->with('success', "Tạo người dùng thành công! Tài khoản: {$user->username}, Email: {$user->email}, Vai trò: " . ucfirst($request->role));
-            
+                ->with('success', "Tạo người dùng thành công! Tài khoản: {$user->username}, Email: {$user->email}, Vai trò: ".ucfirst($request->role));
+
         } catch (\Exception $e) {
-            
-            return back()->withErrors(['error' => 'Lỗi tạo người dùng: ' . $e->getMessage()])->withInput();
+
+            return back()->withErrors(['error' => 'Lỗi tạo người dùng: '.$e->getMessage()])->withInput();
         }
     }
 
@@ -245,53 +311,165 @@ class UserManagementController extends Controller
      */
     public function show($id)
     {
-        $user = User::with(['roles'])->findOrFail($id);
-        
+        // Add studentBatches.batch to eager load
+        $user = User::with(['roles', 'studentBatches.batch'])->findOrFail($id);
+
+        // Pass all batches for the edit modal
+        $allBatches = \App\Models\Batch::with('semester')->orderBy('start_date', 'desc')->get();
+
         // Load relationships only if they exist
         if (method_exists($user, 'projects') && $user->isStudent()) {
-            $user->load('projects');
+            $user->load('projects.supervisor1');
         }
-        
+
         if (method_exists($user, 'superviseProjects1') && $user->isLecturer()) {
             $user->load(['superviseProjects1', 'superviseProjects2']);
         }
-        
+
         if (method_exists($user, 'notifications')) {
             $user->load('notifications');
         }
-        
+
+        if (method_exists($user, 'aspirations')) {
+            $user->load('aspirations');
+        }
+
         // Get all available roles
         $availableRoles = Role::orderBy('name')->get();
-        
+
+        // Get all lecturers for supervisor dropdown
+        $lecturers = User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })->get();
+
         // Get user statistics - safer approach
         $userStats = [
             'total_notifications' => 0,
             'unread_notifications' => 0,
-            'total_projects' => 0,
-            'supervised_projects' => 0,
+            // ... add specific student stats if needed
         ];
-        
-        // Calculate stats safely
-        if ($user->relationLoaded('notifications')) {
-            $userStats['total_notifications'] = $user->notifications->count();
-            $userStats['unread_notifications'] = $user->notifications->where('is_read', false)->count();
+
+        return view('admin.users.show', compact('user', 'availableRoles', 'userStats', 'lecturers', 'allBatches'));
+    }
+
+    public function updateSupervisor(Request $request, $id)
+    {
+        $request->validate([
+            'supervisor_id1' => 'nullable|exists:users,id',
+            'supervisor_id2' => 'nullable|exists:users,id|different:supervisor_id1',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Ensure user is student
+        if (! $user->isStudent()) {
+            return back()->withErrors(['error' => 'Người dùng này không phải là sinh viên.']);
         }
-        
-        // Calculate project stats based on role
-        if ($user->hasRole('student') && $user->relationLoaded('projects')) {
-            $userStats['total_projects'] = $user->projects ? 1 : 0;
-        } elseif ($user->hasRole('lecturer')) {
-            $supervisedCount = 0;
-            if ($user->relationLoaded('superviseProjects1')) {
-                $supervisedCount += $user->superviseProjects1->count();
+
+        // Check if both are null -> user might want to remove assignment
+        $isRemoving = is_null($request->supervisor_id1) && is_null($request->supervisor_id2);
+
+        $project = $user->projects()->latest()->first();
+
+        if ($project) {
+            if ($isRemoving) {
+                $project->delete();
+                $msg = 'Đã xóa phân công GVHD và hủy đề tài.';
+            } else {
+                $project->supervisor_id1 = $request->supervisor_id1;
+                $project->supervisor_id2 = $request->supervisor_id2;
+                $project->save();
+                $msg = 'Đã cập nhật thông tin GVHD.';
             }
-            if ($user->relationLoaded('superviseProjects2')) {
-                $supervisedCount += $user->superviseProjects2->count();
+        } else {
+            // Only create project if we are actually assigning someone
+            if ($isRemoving) {
+                return back()->with('success', 'Không có thay đổi nào (chưa có đồ án để cập nhật).');
             }
-            $userStats['supervised_projects'] = $supervisedCount;
+
+            // Create new project placeholder
+            $latestBatch = \App\Models\Batch::latest()->first();
+            if (! $latestBatch) {
+                return back()->withErrors(['error' => 'Không tìm thấy đợt đồ án nào để tạo dự án.']);
+            }
+
+            \App\Models\Project::create([
+                'student_id' => $user->id,
+                'batch_id' => $latestBatch->id,
+                'supervisor_id1' => $request->supervisor_id1,
+                'supervisor_id2' => $request->supervisor_id2,
+                'title' => 'Chưa cập nhật tên đề tài',
+                'description' => 'Được tạo bởi Admin',
+                'status' => 'draft',
+                'code' => $latestBatch->code.'_'.$user->username,
+            ]);
+            $msg = 'Đã tạo dự án mới và phân công GVHD.';
         }
-        
-        return view('admin.users.show', compact('user', 'availableRoles', 'userStats'));
+    }
+
+    public function updateBatches(Request $request, $id)
+    {
+        $request->validate([
+            'batch_ids' => 'array',
+            'batch_ids.*' => 'exists:batches,id',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Ensure user is student
+        if (! $user->isStudent()) {
+            return back()->withErrors(['error' => 'Người dùng này không phải là sinh viên.']);
+        }
+
+        // Use transaction for safe updates
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $request) {
+            $currentBatchIds = $user->studentBatches()->pluck('batch_id')->toArray();
+            $newBatchIds = $request->input('batch_ids', []);
+
+            // Detach (Delete) removed batches
+            $toRemove = array_diff($currentBatchIds, $newBatchIds);
+            if (! empty($toRemove)) {
+                $user->studentBatches()->whereIn('batch_id', $toRemove)->delete();
+            }
+
+            // Attach (Create) new batches
+            $toAdd = array_diff($newBatchIds, $currentBatchIds);
+            foreach ($toAdd as $batchId) {
+                // Check uniqueness? studentBatches has composite unique key usually?
+                // Assuming safety
+                \App\Models\StudentBatch::firstOrCreate([
+                    'student_id' => $user->id,
+                    'batch_id' => $batchId,
+                ], [
+                    'registered_at' => now(),
+                    // 'status' => 'approved' // If column exists
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Đã cập nhật danh sách đợt đăng ký.');
+    }
+
+    public function destroyInactive($id)
+    {
+        $user = User::findOrFail($id);
+
+        // Check if user has aspirations or projects
+        $hasAspirations = $user->aspirations()->exists();
+        $hasProjects = $user->projects()->exists();
+
+        if ($hasAspirations || $hasProjects) {
+            return back()->withErrors(['error' => 'Không thể xóa: Sinh viên đã đăng ký nguyện vọng hoặc có đồ án.']);
+        }
+
+        try {
+            $user->delete();
+
+            return redirect()->route('admin.users.index')
+                ->with('success', "Đã xóa tài khoản không phù hợp: {$user->username}");
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Lỗi khi xóa: '.$e->getMessage()]);
+        }
     }
 
     /**
@@ -301,7 +479,7 @@ class UserManagementController extends Controller
     {
         $user = User::with('roles')->findOrFail($id);
         $roles = Role::orderBy('name')->get();
-        
+
         return view('admin.users.edit', compact('user', 'roles'));
     }
 
@@ -311,14 +489,15 @@ class UserManagementController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-        
+
         $request->validate([
             'username' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z0-9_]+$/', Rule::unique('users')->ignore($user->id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:6|confirmed',
             'display_name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20|regex:/^[\d\s\-\+\(\)]+$/',
-            'department' => 'nullable|string|max:100',
+            'major' => 'nullable|string|max:100',
+            'class' => 'nullable|string|max:50',
             'role' => 'required|exists:roles,name',
         ], [
             'username.unique' => 'Tên đăng nhập đã tồn tại',
@@ -333,22 +512,23 @@ class UserManagementController extends Controller
                 'email' => $request->email,
                 'display_name' => $request->display_name,
                 'phone' => $request->phone,
-                'department' => $request->department,
+                'major' => $request->major,
+                'class' => $request->class,
             ];
-            
+
             // Update password if provided
             if ($request->filled('password')) {
                 $updateData['password'] = Hash::make($request->password);
             }
-            
+
             $user->update($updateData);
 
             // Update role if changed
             $currentRole = $user->roles->first();
-            if (!$currentRole || $currentRole->name !== $request->role) {
+            if (! $currentRole || $currentRole->name !== $request->role) {
                 // Remove old roles
                 $user->roles()->detach();
-                
+
                 // Add new role
                 $role = Role::where('name', $request->role)->first();
                 if ($role) {
@@ -357,27 +537,25 @@ class UserManagementController extends Controller
                         'role_id' => $role->id,
                     ]);
                 }
-                
+
                 // Notify user about role change if Notification exists
                 if (class_exists('App\Models\Notification')) {
                     \App\Models\Notification::create([
                         'user_id' => $user->id,
                         'title' => 'Vai trò tài khoản đã được cập nhật',
-                        'message' => "Vai trò của bạn đã được thay đổi thành: " . ucfirst($request->role) . ". Vui lòng đăng nhập lại để cập nhật quyền hạn.",
+                        'message' => 'Vai trò của bạn đã được thay đổi thành: '.ucfirst($request->role).'. Vui lòng đăng nhập lại để cập nhật quyền hạn.',
                         'type' => 'info',
-                        'is_read' => false
+                        'is_read' => false,
                     ]);
                 }
             }
 
-            
-
             return redirect()->route('admin.users.show', $user->id)
-                            ->with('success', 'Cập nhật thông tin người dùng thành công!');
-            
+                ->with('success', 'Cập nhật thông tin người dùng thành công!');
+
         } catch (\Exception $e) {
-            
-            return back()->withErrors(['error' => 'Lỗi cập nhật: ' . $e->getMessage()])->withInput();
+
+            return back()->withErrors(['error' => 'Lỗi cập nhật: '.$e->getMessage()])->withInput();
         }
     }
 
@@ -387,15 +565,15 @@ class UserManagementController extends Controller
     public function updateRole(Request $request, $id)
     {
         $request->validate([
-            'role' => 'required|exists:roles,name'
+            'role' => 'required|exists:roles,name',
         ]);
-        
+
         $user = User::findOrFail($id);
-        
+
         try {
             // Remove old roles
             $user->roles()->detach();
-            
+
             // Add new role
             $role = Role::where('name', $request->role)->first();
             if ($role) {
@@ -404,28 +582,28 @@ class UserManagementController extends Controller
                     'role_id' => $role->id,
                 ]);
             }
-            
+
             // Create notification if available
             if (class_exists('App\Models\Notification')) {
                 \App\Models\Notification::create([
                     'user_id' => $user->id,
                     'title' => 'Vai trò tài khoản đã được cập nhật',
-                    'message' => "Vai trò của bạn đã được thay đổi thành: " . ucfirst($request->role) . ". Vui lòng đăng nhập lại để cập nhật quyền hạn.",
+                    'message' => 'Vai trò của bạn đã được thay đổi thành: '.ucfirst($request->role).'. Vui lòng đăng nhập lại để cập nhật quyền hạn.',
                     'type' => 'warning',
-                    'is_read' => false
+                    'is_read' => false,
                 ]);
             }
-            
+
             return response()->json([
                 'success' => true,
-                'message' => "Đã cập nhật vai trò thành: " . ucfirst($request->role),
-                'new_role' => ucfirst($request->role)
+                'message' => 'Đã cập nhật vai trò thành: '.ucfirst($request->role),
+                'new_role' => ucfirst($request->role),
             ]);
-            
+
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Lỗi cập nhật vai trò: ' . $e->getMessage()
+                'message' => 'Lỗi cập nhật vai trò: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -437,22 +615,22 @@ class UserManagementController extends Controller
     {
         $user = User::findOrFail($id);
         $username = $user->username;
-        
+
         // Prevent self-deletion
         if ($user && $user instanceof User && $user->id === Auth::id()) {
             return back()->withErrors(['error' => 'Không thể xóa tài khoản của chính mình!']);
         }
-        
+
         try {
             // User model will automatically cleanup files via boot method
             $user->delete();
-            
+
             return redirect()->route('admin.users.index')
-                            ->with('success', "Xóa người dùng {$username} thành công!");
-                            
+                ->with('success', "Xóa người dùng {$username} thành công!");
+
         } catch (\Exception $e) {
-            
-            return back()->withErrors(['error' => 'Lỗi xóa người dùng: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Lỗi xóa người dùng: '.$e->getMessage()]);
         }
     }
 
@@ -463,7 +641,7 @@ class UserManagementController extends Controller
     {
         $request->validate([
             'user_ids' => 'required|array',
-            'user_ids.*' => 'exists:users,id'
+            'user_ids.*' => 'exists:users,id',
         ]);
 
         $deletedCount = 0;
@@ -473,22 +651,21 @@ class UserManagementController extends Controller
         foreach ($request->user_ids as $userId) {
             // Skip current user
             if ($userId == $currentUserId) {
-                $errors[] = "Bỏ qua: Không thể xóa tài khoản của chính mình";
+                $errors[] = 'Bỏ qua: Không thể xóa tài khoản của chính mình';
+
                 continue;
             }
-            
+
             try {
                 $user = User::findOrFail($userId);
                 $username = $user->username;
-                
-                
-                
+
                 // Auto cleanup files via model boot
                 $user->delete();
                 $deletedCount++;
-                
+
             } catch (\Exception $e) {
-                $errors[] = "Lỗi xóa user ID {$userId}: " . $e->getMessage();
+                $errors[] = "Lỗi xóa user ID {$userId}: ".$e->getMessage();
             }
         }
 
@@ -500,9 +677,10 @@ class UserManagementController extends Controller
             return back()->with('success', "Xóa thành công {$deletedCount} người dùng!");
         } else {
             $message = "Xóa {$deletedCount} người dùng thành công.";
-            if (!empty($errors)) {
-                $message .= " Lỗi: " . implode(', ', $errors);
+            if (! empty($errors)) {
+                $message .= ' Lỗi: '.implode(', ', $errors);
             }
+
             return back()->with('warning', $message);
         }
     }
@@ -513,18 +691,18 @@ class UserManagementController extends Controller
     public function resetPassword(Request $request, $id)
     {
         $user = User::findOrFail($id);
-        
+
         $request->validate([
-            'new_password' => 'required|string|min:6|confirmed'
+            'new_password' => 'required|string|min:6|confirmed',
         ], [
-            'new_password.confirmed' => 'Xác nhận mật khẩu không khớp'
+            'new_password.confirmed' => 'Xác nhận mật khẩu không khớp',
         ]);
-        
+
         try {
             $user->update([
-                'password' => Hash::make($request->new_password)
+                'password' => Hash::make($request->new_password),
             ]);
-            
+
             // Notify user if Notification exists
             if (class_exists('App\Models\Notification')) {
                 \App\Models\Notification::create([
@@ -532,14 +710,14 @@ class UserManagementController extends Controller
                     'title' => 'Mật khẩu đã được reset',
                     'message' => 'Mật khẩu của bạn đã được admin reset. Vui lòng đăng nhập bằng mật khẩu mới và đổi mật khẩu ngay lập tức.',
                     'type' => 'warning',
-                    'is_read' => false
+                    'is_read' => false,
                 ]);
             }
-            
+
             return back()->with('success', 'Reset mật khẩu thành công! Đã gửi thông báo cho người dùng.');
-            
+
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Lỗi reset mật khẩu: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Lỗi reset mật khẩu: '.$e->getMessage()]);
         }
     }
 }

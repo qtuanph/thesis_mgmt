@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
@@ -25,9 +25,17 @@ class User extends Authenticatable
         'display_name',
         'password',
         'phone',
-        'department',
+        'major',
+        'class',
         'active',
     ];
+
+    public const MAJORS = \App\Constants\Major::ALL;
+
+    public static function getMajorNames()
+    {
+        return \App\Constants\Major::getNames();
+    }
 
     /**
      * Các trường nhạy cảm sẽ ẩn khi trả về JSON
@@ -91,6 +99,14 @@ class User extends Authenticatable
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Quan hệ 1-n với nguyện vọng
+     */
+    public function aspirations(): HasMany
+    {
+        return $this->hasMany(Aspiration::class);
     }
 
     /**
@@ -158,7 +174,7 @@ class User extends Authenticatable
     {
         $projects1 = $this->superviseProjects1 ?? collect();
         $projects2 = $this->superviseProjects2 ?? collect();
-        
+
         return $projects1->merge($projects2)->unique('id');
     }
 
@@ -209,21 +225,21 @@ class User extends Authenticatable
     }
 
     /**
-     * Helper method để format department thành "Lớp - Ngành"
+     * Helper method để format "Lớp - Ngành" từ class và major
      */
     public function getFormattedDepartmentAttribute()
     {
-        if (!$this->department) {
-            return 'Chưa cập nhật';
+        // Nếu có cả class và major (sinh viên)
+        if ($this->class && $this->major) {
+            return $this->class.' - '.$this->major;
         }
-        
-        // Nếu đã có format "Lớp - Ngành" thì return luôn
-        if (strpos($this->department, ' - ') !== false) {
-            return $this->department;
+
+        // Nếu chỉ có major (giảng viên/admin)
+        if ($this->major) {
+            return $this->major;
         }
-        
-        // Nếu chỉ có 1 chuỗi, coi như là tên lớp
-        return $this->department . ' - Công nghệ thông tin';
+
+        return 'Chưa cập nhật';
     }
 
     /**
@@ -244,7 +260,7 @@ class User extends Authenticatable
      */
     public function cleanupUserFiles()
     {
-    // logging removed: user cleanup started
+        // logging removed: user cleanup started
 
         // 1. Xóa submissions files của student
         if ($this->projects) {
@@ -295,14 +311,13 @@ class User extends Authenticatable
         if ($this->projects) {
             $projectCode = $this->projects->code;
             $projectFolders = Storage::disk('public')->directories('submissions');
-            
+
             foreach ($projectFolders as $batchFolder) {
-                $projectPath = $batchFolder . '/' . $projectCode;
-                    if (Storage::disk('public')->exists($projectPath)) {
+                $projectPath = $batchFolder.'/'.$projectCode;
+                if (Storage::disk('public')->exists($projectPath)) {
                     Storage::disk('public')->deleteDirectory($projectPath);
                 }
             }
         }
     }
 }
-

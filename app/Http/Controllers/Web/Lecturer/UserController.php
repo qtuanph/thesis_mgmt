@@ -61,7 +61,7 @@ class UserController extends Controller
 
         $allSupervisedProjects = $user->getAllSupervisedProjectsAttribute();
 
-        return view('lecturer.students', compact('allSupervisedProjects', 'user'));
+        return view('lecturer.students.index', compact('allSupervisedProjects', 'user'));
     }
 
     /**
@@ -87,7 +87,7 @@ class UserController extends Controller
             'total_students'     => $allSupervisedProjects->count(),
         ];
 
-        return view('lecturer.profile', compact('user', 'profileData'));
+        return view('lecturer.profile.index', compact('user', 'profileData'));
     }
 
     /**

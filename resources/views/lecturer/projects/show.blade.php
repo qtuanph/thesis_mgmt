@@ -124,20 +124,6 @@
     <div class="col-md-3">
         <div class="card-clean h-100">
             <div class="card-body text-center">
-                <div class="icon-2rem text-warning mb-2">
-                    <i class="bi bi-star"></i>
-                </div>
-                <h5 class="fw-semibold mb-1">
-                    {{ $projectStats['average_grade'] ? number_format($projectStats['average_grade'], 1) : 'N/A' }}
-                </h5>
-                <p class="text-muted mb-0">Điểm TB bài nộp</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-3">
-        <div class="card-clean h-100">
-            <div class="card-body text-center">
                 <div class="icon-2rem text-info mb-2">
                     <i class="bi bi-calendar-event"></i>
                 </div>
@@ -146,6 +132,8 @@
             </div>
         </div>
     </div>
+    
+
 </div>
 
 <!-- Timeline & Submissions -->
@@ -161,9 +149,8 @@
                         <th width="25%">Milestone</th>
                         <th width="15%">Thời hạn</th>
                         <th width="15%">Trạng thái</th>
-                        <th width="20%">Bài nộp</th>
-                        <th width="10%">Điểm</th>
-                        <th width="15%">Thao tác</th>
+                        <th width="25%">Bài nộp</th>
+                        <th width="20%">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -217,13 +204,7 @@
                                     <span class="text-muted">Chưa nộp</span>
                                 @endif
                             </td>
-                            <td>
-                                @if($submission && $submission->grade !== null)
-                                    <span class="badge bg-info">{{ number_format($submission->grade, 1) }}/10</span>
-                                @else
-                                    <span class="text-muted">-</span>
-                                @endif
-                            </td>
+
                             <td>
                                 @if($submission)
                                     <div class="btn-group btn-group-sm">
@@ -232,7 +213,7 @@
                                             <i class="bi bi-download"></i>
                                         </a>
                                         <button class="btn btn-secondary-clean" 
-                                                onclick="showFeedbackModal({{ $submission->id }}, '{{ $submission->feedback }}', {{ $submission->grade }})"
+                                                onclick="showFeedbackModal({{ $submission->id }}, '{{ $submission->feedback }}')"
                                                 title="Phản hồi">
                                             <i class="bi bi-chat-text"></i>
                                         </button>
@@ -285,9 +266,6 @@
                     <div class="mb-2">
                         <strong>Lần nộp gần nhất:</strong> 
                         {{ $projectStats['latest_submission'] ? $projectStats['latest_submission']->format('d/m/Y H:i') : 'Chưa có' }}
-                    </div>
-                    <div class="mb-2">
-                        <strong>Bài đã chấm:</strong> {{ $projectStats['graded_submissions'] }}/{{ $projectStats['total_submissions'] }}
                     </div>
                     <div class="mb-3">
                         <strong>Tình trạng:</strong>
@@ -349,7 +327,7 @@
 </div>
 
 <script>
-function showFeedbackModal(submissionId, currentFeedback, currentGrade) {
+function showFeedbackModal(submissionId, currentFeedback) {
     const modal = new bootstrap.Modal(document.getElementById('feedbackModal'));
     const form = document.getElementById('feedbackForm');
     const feedbackInput = document.getElementById('feedbackInput');

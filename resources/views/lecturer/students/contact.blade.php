@@ -74,7 +74,7 @@
                     <label class="form-label fw-semibold text-muted small">KHOA/LỚP</label>
                     <div class="p-3 bg-light rounded-3 border">
                         <i class="bi bi-building me-2 text-success"></i>
-                        {{ $student->department ?? 'Khoa Công nghệ thông tin' }}
+                        {{ $student->formatted_department ?? 'Khoa Công nghệ thông tin' }}
                     </div>
                 </div>
 

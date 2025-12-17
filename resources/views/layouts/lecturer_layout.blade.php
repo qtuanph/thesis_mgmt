@@ -27,7 +27,7 @@
                 </h5>
                 <small class="text-muted">
                     @if(isset($user))
-                        Giảng viên - {{ $user->department ?? 'Khoa Công nghệ thông tin' }}
+                        Giảng viên - {{ $user->major ?? 'Khoa Công nghệ thông tin' }}
                     @else
                         @yield('user-role', 'Giảng viên - Khoa Công nghệ thông tin')
                     @endif

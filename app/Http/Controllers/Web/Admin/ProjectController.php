@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Project;
 use App\Models\Batch;
-use App\Models\User;
-use App\Models\PublicProject;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\DB;
-use App\Models\Notification;
 use App\Models\Milestone;
+use App\Models\Notification;
+use App\Models\Project;
+use App\Models\PublicProject;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
 class ProjectController extends Controller
@@ -23,64 +23,64 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $query = Project::with(['student', 'supervisor1', 'supervisor2', 'batch.semester', 'submissions.milestone']);
-        
+
         // Filter by batch if specified
         if ($request->has('batch_id') && $request->batch_id) {
             $query->where('batch_id', $request->batch_id);
         }
-        
+
         // Filter by status if specified
         if ($request->has('status') && $request->status) {
             $query->where('status', $request->status);
         }
-        
+
         // Filter by supervisor
         if ($request->has('supervisor_id') && $request->supervisor_id) {
-            $query->where(function($q) use ($request) {
+            $query->where(function ($q) use ($request) {
                 $q->where('supervisor_id1', $request->supervisor_id)
-                  ->orWhere('supervisor_id2', $request->supervisor_id);
+                    ->orWhere('supervisor_id2', $request->supervisor_id);
             });
         }
-        
+
         // Search by student name or project title
         if ($request->has('search') && $request->search) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('code', 'LIKE', "%{$search}%")
-                  ->orWhereHas('student', function($q2) use ($search) {
-                      $q2->where('display_name', 'LIKE', "%{$search}%")
-                         ->orWhere('username', 'LIKE', "%{$search}%");
-                  });
+                    ->orWhere('code', 'LIKE', "%{$search}%")
+                    ->orWhereHas('student', function ($q2) use ($search) {
+                        $q2->where('display_name', 'LIKE', "%{$search}%")
+                            ->orWhere('username', 'LIKE', "%{$search}%");
+                    });
             });
         }
-        
+
         $projects = $query->orderBy('created_at', 'desc')->paginate(15);
-        
+
         // Get filter options
         $batches = Batch::with('semester')->orderBy('start_date', 'desc')->get();
-        $supervisors = User::whereHas('roles', function($q) {
+        $supervisors = User::whereHas('roles', function ($q) {
             $q->where('name', 'lecturer');
         })->orderBy('display_name', 'asc')->get();
-        
+
         $statuses = [
             'draft' => 'Nháp',
             'in_progress' => 'Đang thực hiện',
             'submitted' => 'Đã nộp',
             'graded' => 'Đã chấm điểm',
             'completed' => 'Hoàn thành',
-            'archived' => 'Lưu trữ'
+            'archived' => 'Lưu trữ',
         ];
-        
+
         // Enhanced statistics
         $stats = [
             'total' => Project::count(),
             'in_progress' => Project::where('status', 'in_progress')->count(),
             'completed' => Project::where('status', 'completed')->count(),
             'graded' => Project::whereNotNull('final_grade')->count(),
-            'with_submissions' => Project::whereHas('submissions')->count()
+            'with_submissions' => Project::whereHas('submissions')->count(),
         ];
-        
+
         return view('admin.projects.index', compact('projects', 'batches', 'supervisors', 'statuses', 'stats'));
     }
 
@@ -91,24 +91,24 @@ class ProjectController extends Controller
     {
         $project = Project::with([
             'student',
-            'supervisor1', 
+            'supervisor1',
             'supervisor2',
             'batch.semester',
             'submissions.milestone',
-            'submissions' => function($query) {
+            'submissions' => function ($query) {
                 $query->orderBy('submitted_at', 'desc');
-            }
+            },
         ])->findOrFail($id);
-        
+
         // Calculate project statistics
         $projectStats = [
             'total_submissions' => $project->submissions->count(),
             'graded_submissions' => $project->submissions->whereNotNull('grade')->count(),
             'average_grade' => $project->submissions->whereNotNull('grade')->avg('grade'),
             'latest_submission' => $project->submissions->first()?->submitted_at,
-            'completion_rate' => $this->calculateCompletionRate($project)
+            'completion_rate' => $this->calculateCompletionRate($project),
         ];
-        
+
         return view('admin.projects.show', compact('project', 'projectStats'));
     }
 
@@ -124,41 +124,43 @@ class ProjectController extends Controller
         ]);
 
         $project = Project::findOrFail($id);
-        
+
         // KIỂM TRA MILESTONE "Cập nhật điểm"
-    $gradingMilestone = Milestone::where('batch_id', $project->batch_id)
-                    ->whereIn('name', ['Cập nhật điểm', 'Cập nhật điểm từ hội đồng'])
-                    ->first();
-        
+        $gradingMilestone = Milestone::where('batch_id', $project->batch_id)
+            ->whereIn('name', ['Cập nhật điểm', 'Cập nhật điểm từ hội đồng'])
+            ->first();
+
         if ($gradingMilestone) {
             if ($gradingMilestone->notStarted()) {
                 $start = Carbon::parse($gradingMilestone->start_date)->format('d/m/Y');
+
                 return back()->withErrors([
-                    'final_grade' => "⏳ Chưa đến thời gian chấm điểm! Milestone 'Cập nhật điểm' sẽ bắt đầu sau {$gradingMilestone->daysUntilStart()} ngày (từ {$start})"
+                    'final_grade' => "⏳ Chưa đến thời gian chấm điểm! Milestone 'Cập nhật điểm' sẽ bắt đầu sau {$gradingMilestone->daysUntilStart()} ngày (từ {$start})",
                 ])->withInput();
             }
-            
+
             if ($gradingMilestone->hasEnded()) {
                 $end = Carbon::parse($gradingMilestone->end_date)->format('d/m/Y');
+
                 return back()->withErrors([
-                    'final_grade' => "❌ Đã hết thời gian chấm điểm! Milestone 'Cập nhật điểm' đã kết thúc ngày {$end}"
+                    'final_grade' => "❌ Đã hết thời gian chấm điểm! Milestone 'Cập nhật điểm' đã kết thúc ngày {$end}",
                 ])->withInput();
             }
         }
-        
+
         // KIỂM TRA ĐỦ 3 BÀI NỘP TRƯỚC KHI CHẤM ĐIỂM
-        if (!$project->canBeGraded()) {
+        if (! $project->canBeGraded()) {
             $missingSubmissions = $project->missing_submissions;
             $missingText = implode(', ', $missingSubmissions);
-            
+
             return back()->withErrors([
-                'final_grade' => "❌ Không thể chấm điểm! Sinh viên chưa nộp đủ bài. Còn thiếu: {$missingText}. Vui lòng thông báo sinh viên nộp đầy đủ trước khi chấm điểm."
+                'final_grade' => "❌ Không thể chấm điểm! Sinh viên chưa nộp đủ bài. Còn thiếu: {$missingText}. Vui lòng thông báo sinh viên nộp đầy đủ trước khi chấm điểm.",
             ])->withInput();
         }
-        
+
         // ROUND ĐẾN 2 CHỮ SỐ THẬP PHÂN
         $finalGrade = round(floatval($request->final_grade), 2);
-        
+
         $project->update([
             'final_grade' => $finalGrade,
         ]);
@@ -174,7 +176,7 @@ class ProjectController extends Controller
             'type' => 'success',
             'related_id' => $project->id,
             'related_type' => 'project',
-            'is_read' => false
+            'is_read' => false,
         ]);
 
         // THÔNG BÁO CHO GIẢNG VIÊN HƯỚNG DẪN
@@ -187,12 +189,12 @@ class ProjectController extends Controller
                 'type' => 'info',
                 'related_id' => $project->id,
                 'related_type' => 'project',
-                'is_read' => false
+                'is_read' => false,
             ]);
         }
 
         return redirect()->route('admin.projects.show', $id)
-                        ->with('success', 'Cập nhật điểm thành công! Điểm: ' . $finalGrade . '/10. Đã thông báo cho sinh viên và giảng viên hướng dẫn.');
+            ->with('success', 'Cập nhật điểm thành công! Điểm: '.$finalGrade.'/10. Đã thông báo cho sinh viên và giảng viên hướng dẫn.');
     }
 
     /**
@@ -202,31 +204,31 @@ class ProjectController extends Controller
     {
         $request->validate([
             'supervisor_id1' => 'nullable|exists:users,id',
-            'supervisor_id2' => 'nullable|exists:users,id|different:supervisor_id1'
+            'supervisor_id2' => 'nullable|exists:users,id|different:supervisor_id1',
         ]);
 
         $project = Project::findOrFail($id);
-        
+
         // Verify supervisors are lecturers
         if ($request->supervisor_id1) {
-            $supervisor1 = User::whereHas('roles', function($q) {
+            $supervisor1 = User::whereHas('roles', function ($q) {
                 $q->where('name', 'lecturer');
             })->findOrFail($request->supervisor_id1);
         }
-        
+
         if ($request->supervisor_id2) {
-            $supervisor2 = User::whereHas('roles', function($q) {
+            $supervisor2 = User::whereHas('roles', function ($q) {
                 $q->where('name', 'lecturer');
             })->findOrFail($request->supervisor_id2);
         }
-        
+
         $project->update([
             'supervisor_id1' => $request->supervisor_id1,
-            'supervisor_id2' => $request->supervisor_id2
+            'supervisor_id2' => $request->supervisor_id2,
         ]);
 
         return redirect()->route('admin.projects.show', $id)
-                        ->with('success', 'Cập nhật giảng viên hướng dẫn thành công!');
+            ->with('success', 'Cập nhật giảng viên hướng dẫn thành công!');
     }
 
     /**
@@ -235,218 +237,205 @@ class ProjectController extends Controller
     public function moveToPublic(Request $request, $id)
     {
         try {
-            
-            
+
             $project = Project::with([
                 'student',
                 'supervisor1',
                 'supervisor2',
                 'batch.semester',
-                'submissions.milestone'
+                'submissions.milestone',
             ])->findOrFail($id);
-            
-            
-            
+
             // ==================== VALIDATION ====================
-            
+
             // 1. KIỂM TRA ĐÃ TỒN TẠI TRONG PUBLIC CHƯA
             if (PublicProject::where('project_id', $project->id)->exists()) {
-                
+
                 return back()->with('warning', '⚠️ Dự án này đã có trong thư viện công khai rồi!');
             }
-            
+
             // 2. KIỂM TRA ĐIỂM SỐ
             if ($project->final_grade === null) {
-                
+
                 return back()->with('error', '❌ Không thể chuyển! Dự án chưa được chấm điểm.');
             }
-            
+
             if ($project->final_grade < 7.0) {
-                
+
                 return back()->with('error', "❌ Không thể chuyển! Điểm số phải >= 7.0 (hiện tại: {$project->final_grade}/10)");
             }
-            
+
             // 3. KIỂM TRA FILE TÀI LIỆU
             if ($project->submissions->count() === 0) {
-                
+
                 return back()->with('error', '❌ Không thể chuyển! Dự án chưa có bài nộp nào.');
             }
-            
+
             // Thu thập tất cả các file từ submissions
             $submissionFiles = [];
             foreach ($project->submissions as $submission) {
                 if ($submission->file_path) {
                     // Bỏ 'private/' prefix vì local disk root = storage/app/private
                     $checkPath = str_replace('private/', '', $submission->file_path);
-                    
+
                     if (Storage::disk('local')->exists($checkPath)) {
                         $submissionFiles[] = [
                             'path' => $submission->file_path, // Giữ nguyên path có 'private/' để dùng sau
                             'milestone' => $submission->milestone ? $submission->milestone->name : 'Khác',
-                            'original_name' => $submission->original_file_name ?? basename($submission->file_path)
+                            'original_name' => $submission->original_file_name ?? basename($submission->file_path),
                         ];
                     }
                 }
             }
-            
+
             if (empty($submissionFiles)) {
                 return back()->with('error', '❌ Không thể chuyển! Không tìm thấy file tài liệu hợp lệ. Sinh viên cần nộp bài có file đính kèm.');
             }
-            
-            
-            
+
             // 4. KIỂM TRA is_public FLAG
-            if (!$project->is_public) {
+            if (! $project->is_public) {
                 return back()->with('error', '❌ Không thể chuyển! Sinh viên chưa đồng ý công khai dự án này.');
             }
 
             // ==================== TẠO FILE ZIP ====================
-            
+
             // Tạo file ZIP chứa tất cả submissions
             $zipFileName = "public/projects/{$project->student->username}_{$project->code}_{$project->id}.zip";
-            $zipPath = storage_path('app/' . $zipFileName);
-            
+            $zipPath = storage_path('app/'.$zipFileName);
+
             // Tạo thư mục nếu chưa tồn tại
             $zipDir = dirname($zipPath);
-            if (!file_exists($zipDir)) {
+            if (! file_exists($zipDir)) {
                 mkdir($zipDir, 0755, true);
-                
+
             }
-            
+
             // Xóa file ZIP cũ nếu tồn tại
             if (file_exists($zipPath)) {
                 unlink($zipPath);
-                
+
             }
-            
-            $zip = new ZipArchive();
-            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {
-                
+
+            $zip = new ZipArchive;
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+
                 return back()->with('error', '❌ Lỗi tạo file ZIP!');
             }
-            
+
             // Thêm từng file vào ZIP
             $addedFiles = 0;
             foreach ($submissionFiles as $index => $fileInfo) {
-                $filePath = storage_path('app/' . $fileInfo['path']);
+                $filePath = storage_path('app/'.$fileInfo['path']);
                 if (file_exists($filePath)) {
                     // Đặt tên file trong ZIP theo milestone
-                    $zipEntryName = sprintf("%d_%s_%s", 
-                        $index + 1, 
+                    $zipEntryName = sprintf('%d_%s_%s',
+                        $index + 1,
                         str_replace(['/', '\\', ':'], '_', $fileInfo['milestone']), // Loại bỏ ký tự đặc biệt
                         $fileInfo['original_name']
                     );
                     $zip->addFile($filePath, $zipEntryName);
                     $addedFiles++;
-                    
+
                 } else {
-                    
+
                 }
             }
-            
+
             $zip->close();
-            
+
             if ($addedFiles === 0) {
                 // Xóa file ZIP rỗng
                 if (file_exists($zipPath)) {
                     unlink($zipPath);
                 }
+
                 return back()->with('error', '❌ Không thể tạo file ZIP! Không có file hợp lệ.');
             }
-            
-            
 
             // ==================== TẠO PUBLIC PROJECT ====================
-            
+
             DB::beginTransaction();
-            
+
             try {
-            
-            // CHUẨN BỊ DỮ LIỆU
-            $publicProjectData = [
-                'project_id' => $project->id,
-                'title' => $project->title,
-                'description' => $project->description ?? 'Đồ án tốt nghiệp',
-                'student_name' => $project->student->display_name ?? $project->student->username,
-                'supervisor1_name' => $project->supervisor1 ? ($project->supervisor1->display_name ?? $project->supervisor1->username) : null,
-                'supervisor2_name' => $project->supervisor2 ? ($project->supervisor2->display_name ?? $project->supervisor2->username) : null,
-                'department' => $project->student->department ?? 'Khoa Công nghệ Thông tin',
-                'year' => $project->batch && $project->batch->semester ? $project->batch->semester->academic_year : date('Y'),
-                'final_grade' => $project->final_grade,
-                'file_path' => $zipFileName, // Lưu đường dẫn file ZIP
-                'views_count' => 0,
-                'downloads_count' => 0,
-                'added_at' => now()
-            ];
-            
-            
-            
-            // TẠO RECORD
-            $publicProject = PublicProject::create($publicProjectData);
-            
-            
-            
-            // CẬP NHẬT STATUS
-            $project->update(['status' => 'archived']);
-            
-            
-            
-            // THÔNG BÁO CHO SINH VIÊN
-            Notification::create([
-                'user_id' => $project->student_id,
-                'title' => '🎉 Đồ án được chuyển sang thư viện công khai',
-                'message' => "Chúc mừng! Đồ án '{$project->title}' của bạn đã được chuyển sang thư viện công khai với điểm số {$project->final_grade}/10. Đồ án của bạn sẽ được các sinh viên khác tham khảo.",
-                'type' => 'success',
-                'related_id' => $publicProject->id,
-                'related_type' => 'public_project',
-                'is_read' => false
-            ]);
-            
-            // THÔNG BÁO CHO GIẢNG VIÊN
-            if ($project->supervisor1) {
+
+                // CHUẨN BỊ DỮ LIỆU
+                $publicProjectData = [
+                    'project_id' => $project->id,
+                    'title' => $project->title,
+                    'description' => $project->description ?? 'Đồ án tốt nghiệp',
+                    'student_name' => $project->student->display_name ?? $project->student->username,
+                    'supervisor1_name' => $project->supervisor1 ? ($project->supervisor1->display_name ?? $project->supervisor1->username) : null,
+                    'supervisor2_name' => $project->supervisor2 ? ($project->supervisor2->display_name ?? $project->supervisor2->username) : null,
+                    'major' => $project->student->major ?? 'Công nghệ thông tin',
+                    'student_class' => $project->student->class,
+                    'year' => $project->batch && $project->batch->semester ? $project->batch->semester->academic_year : date('Y'),
+                    'final_grade' => $project->final_grade,
+                    'file_path' => $zipFileName, // Lưu đường dẫn file ZIP
+                    'views_count' => 0,
+                    'downloads_count' => 0,
+                    'added_at' => now(),
+                ];
+
+                // TẠO RECORD
+                $publicProject = PublicProject::create($publicProjectData);
+
+                // CẬP NHẬT STATUS
+                $project->update(['status' => 'archived']);
+
+                // THÔNG BÁO CHO SINH VIÊN
                 Notification::create([
-                    'user_id' => $project->supervisor1->id,
-                    'title' => 'Đồ án sinh viên được công khai',
-                    'message' => "Đồ án '{$project->title}' của sinh viên {$project->student->username} mà bạn hướng dẫn đã được chuyển sang thư viện công khai.",
-                    'type' => 'info',
+                    'user_id' => $project->student_id,
+                    'title' => '🎉 Đồ án được chuyển sang thư viện công khai',
+                    'message' => "Chúc mừng! Đồ án '{$project->title}' của bạn đã được chuyển sang thư viện công khai với điểm số {$project->final_grade}/10. Đồ án của bạn sẽ được các sinh viên khác tham khảo.",
+                    'type' => 'success',
                     'related_id' => $publicProject->id,
                     'related_type' => 'public_project',
-                    'is_read' => false
+                    'is_read' => false,
                 ]);
-            }
-            
-            DB::commit();
-            
-            
 
-            return redirect()->route('admin.projects.show', $id)
-                            ->with('success', "✅ Đã chuyển dự án '{$project->title}' sang thư viện công khai thành công! 
+                // THÔNG BÁO CHO GIẢNG VIÊN
+                if ($project->supervisor1) {
+                    Notification::create([
+                        'user_id' => $project->supervisor1->id,
+                        'title' => 'Đồ án sinh viên được công khai',
+                        'message' => "Đồ án '{$project->title}' của sinh viên {$project->student->username} mà bạn hướng dẫn đã được chuyển sang thư viện công khai.",
+                        'type' => 'info',
+                        'related_id' => $publicProject->id,
+                        'related_type' => 'public_project',
+                        'is_read' => false,
+                    ]);
+                }
+
+                DB::commit();
+
+                return redirect()->route('admin.projects.show', $id)
+                    ->with('success', "✅ Đã chuyển dự án '{$project->title}' sang thư viện công khai thành công! 
                                 <br><strong>Thông tin:</strong>
                                 <br>• Điểm số: {$project->final_grade}/10
                                 <br>• Sinh viên: {$project->student->username}
-                                <br>• Đã gộp {$addedFiles} file vào: " . basename($zipFileName) . "
-                                <br>• Kích thước: " . round(filesize($zipPath) / 1024 / 1024, 2) . " MB
-                                <br><br>Đồ án sẽ hiển thị trong thư viện công khai cho mọi người xem.");
-                                
+                                <br>• Đã gộp {$addedFiles} file vào: ".basename($zipFileName).'
+                                <br>• Kích thước: '.round(filesize($zipPath) / 1024 / 1024, 2).' MB
+                                <br><br>Đồ án sẽ hiển thị trong thư viện công khai cho mọi người xem.');
+
             } catch (\Exception $e) {
                 DB::rollback();
-                
+
                 // Xóa file ZIP nếu có lỗi
                 if (isset($zipPath) && file_exists($zipPath)) {
                     unlink($zipPath);
                 }
-                
-                
-                return back()->with('error', '❌ Lỗi chuyển sang public: ' . $e->getMessage() . '<br><br><small>Chi tiết lỗi đã được ghi vào log. Vui lòng liên hệ developer nếu lỗi tiếp diễn.</small>');
+
+                return back()->with('error', '❌ Lỗi chuyển sang public: '.$e->getMessage().'<br><br><small>Chi tiết lỗi đã được ghi vào log. Vui lòng liên hệ developer nếu lỗi tiếp diễn.</small>');
             }
-                            
+
         } catch (\Exception $e) {
             // Outer catch for validation errors before DB transaction
             // Xóa file ZIP nếu đã tạo
             if (isset($zipPath) && file_exists($zipPath)) {
                 unlink($zipPath);
             }
-            return back()->with('error', '❌ Lỗi: ' . $e->getMessage());
+
+            return back()->with('error', '❌ Lỗi: '.$e->getMessage());
         }
     }
 
@@ -461,7 +450,7 @@ class ProjectController extends Controller
                     $originalPath = $submission->file_path;
                     $fileName = basename($originalPath);
                     $publicPath = "public_projects/{$publicProject->id}/{$fileName}";
-                    
+
                     // Copy file
                     Storage::disk('local')->copy($originalPath, $publicPath);
 
@@ -488,20 +477,22 @@ class ProjectController extends Controller
     {
         $requiredMilestones = $project->batch->milestones()->whereIn('name', [
             'Nộp đề cương',
-            'Nộp báo cáo tiến độ', 
-            'Nộp đồ án cuối cùng'
+            'Nộp báo cáo tiến độ',
+            'Nộp đồ án cuối cùng',
         ])->count();
-        
-        if ($requiredMilestones == 0) return 0;
-        
-        $completedSubmissions = $project->submissions()->whereHas('milestone', function($q) {
+
+        if ($requiredMilestones == 0) {
+            return 0;
+        }
+
+        $completedSubmissions = $project->submissions()->whereHas('milestone', function ($q) {
             $q->whereIn('name', [
                 'Nộp đề cương',
                 'Nộp báo cáo tiến độ',
-                'Nộp đồ án cuối cùng'
+                'Nộp đồ án cuối cùng',
             ]);
         })->count();
-        
+
         return round(($completedSubmissions / $requiredMilestones) * 100);
     }
 
@@ -511,15 +502,15 @@ class ProjectController extends Controller
     public function sendWarningNotifications(Request $request, $id)
     {
         $project = Project::findOrFail($id);
-        
+
         if ($project->canBeGraded()) {
             return back()->withErrors(['error' => 'Sinh viên đã nộp đủ bài, không cần cảnh báo']);
         }
 
         $missingSubmissions = $project->missing_submissions;
         $nextDeadline = $project->next_deadline;
-        
-        if (!$nextDeadline) {
+
+        if (! $nextDeadline) {
             return back()->withErrors(['error' => 'Không có deadline sắp tới để gửi cảnh báo']);
         }
 
@@ -527,14 +518,15 @@ class ProjectController extends Controller
         Notification::create([
             'user_id' => $project->student_id,
             'title' => '⚠️ CẢNH BÁO: Chưa nộp đủ bài đồ án',
-            'message' => "Bạn chưa nộp đủ bài để được chấm điểm! Còn thiếu: " . implode(', ', $missingSubmissions) . 
-                        ". Hạn nộp gần nhất: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')}. " .
-                        "Vui lòng nộp bài đầy đủ để tránh ảnh hưởng đến kết quả học tập.",
+            'message' => 'Bạn chưa nộp đủ bài để được chấm điểm! Còn thiếu: '.implode(', ', $missingSubmissions).
+                        ". Hạn nộp gần nhất: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')}. ".
+                        'Vui lòng nộp bài đầy đủ để tránh ảnh hưởng đến kết quả học tập.',
             'type' => 'warning', // ĐÚNG TYPE - không dùng 'danger'
             'related_id' => $project->id,
             'related_type' => 'project',
-            'is_read' => false
+            'is_read' => false,
         ]);
+
         return back()->with('success', 'Đã gửi thông báo cảnh báo đến sinh viên về các bài nộp còn thiếu!');
     }
 
@@ -545,11 +537,11 @@ class ProjectController extends Controller
     {
         $request->validate([
             'batch_id' => 'nullable|exists:batches,id',
-            'days_before_deadline' => 'required|integer|min:1|max:30'
+            'days_before_deadline' => 'required|integer|min:1|max:30',
         ]);
 
         $query = Project::with(['student', 'submissions.milestone', 'batch.milestones'])
-                       ->where('status', '!=', 'graded');
+            ->where('status', '!=', 'graded');
 
         if ($request->batch_id) {
             $query->where('batch_id', $request->batch_id);
@@ -560,7 +552,7 @@ class ProjectController extends Controller
 
         foreach ($projects as $project) {
             // Chỉ gửi cảnh báo cho những project chưa nộp đủ và có deadline sắp tới
-            if (!$project->canBeGraded() && $project->hasUpcomingDeadlines()) {
+            if (! $project->canBeGraded() && $project->hasUpcomingDeadlines()) {
                 $missingSubmissions = $project->missing_submissions;
                 $nextDeadline = $project->next_deadline;
 
@@ -568,14 +560,14 @@ class ProjectController extends Controller
                     Notification::create([
                         'user_id' => $project->student_id,
                         'title' => '📢 NHẮC NHỞ: Sắp hết hạn nộp bài đồ án',
-                        'message' => "Chú ý! Bạn chưa nộp: " . implode(', ', $missingSubmissions) . 
-                                    ". Hạn nộp: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')} " .
-                                    "(còn " . Carbon::today()->diffInDays($nextDeadline->end_date, false) . " ngày). " .
-                                    "Hãy nộp bài ngay để không bị trễ hạn!",
+                        'message' => 'Chú ý! Bạn chưa nộp: '.implode(', ', $missingSubmissions).
+                                    ". Hạn nộp: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')} ".
+                                    '(còn '.Carbon::today()->diffInDays($nextDeadline->end_date, false).' ngày). '.
+                                    'Hãy nộp bài ngay để không bị trễ hạn!',
                         'type' => 'warning', // ĐÚNG TYPE - không dùng 'danger'
                         'related_id' => $project->id,
                         'related_type' => 'project',
-                        'is_read' => false
+                        'is_read' => false,
                     ]);
 
                     $warningsSent++;

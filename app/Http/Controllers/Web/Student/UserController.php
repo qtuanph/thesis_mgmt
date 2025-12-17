@@ -47,11 +47,21 @@ class UserController extends Controller
 
         // Get ALL milestones for the student's batch (full journey timeline)
         $milestones = collect();
+        // Get ALL milestones for the student's batch (full journey timeline)
+        $milestones = collect();
         if ($user->projects && $user->projects->batch) {
             $milestones = $user->projects->batch
                 ->milestones()
                 ->orderBy('start_date', 'asc')
                 ->get();
+        } elseif ($user->studentBatches->isNotEmpty()) {
+             // Fallback: If only registered batch
+             $batch = $user->studentBatches->first()->batch;
+             if ($batch) {
+                 $milestones = $batch->milestones()
+                    ->orderBy('start_date', 'asc')
+                    ->get();
+             }
         }
 
         // FIX: Statistics với methods có sẵn trong Project model

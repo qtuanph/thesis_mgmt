@@ -81,7 +81,8 @@ class PublicLibraryController extends Controller
             'student_name' => 'required|string|max:255',
             'supervisor1_name' => 'nullable|string|max:255',
             'supervisor2_name' => 'nullable|string|max:255',
-            'department' => 'nullable|string|max:100',
+            'major' => 'nullable|string|max:100',
+            'student_class' => 'nullable|string|max:50',
             'year' => 'nullable|string|max:50',
             'final_grade' => 'nullable|numeric|min:0|max:10',
         ]);

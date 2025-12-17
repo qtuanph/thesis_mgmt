@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{User, Project};
-use Illuminate\Http\{Request, RedirectResponse};
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 class UserController extends Controller
 {
@@ -19,18 +19,18 @@ class UserController extends Controller
     {
         $user = Auth::user();
         $user->load('roles');
-        
+
         // Thống kê tổng quan
         $stats = [
             'total_users' => User::count(),
-            'total_students' => User::whereHas('roles', function($q) { 
-                $q->where('name', 'student'); 
+            'total_students' => User::whereHas('roles', function ($q) {
+                $q->where('name', 'student');
             })->count(),
-            'total_lecturers' => User::whereHas('roles', function($q) { 
-                $q->where('name', 'lecturer'); 
+            'total_lecturers' => User::whereHas('roles', function ($q) {
+                $q->where('name', 'lecturer');
             })->count(),
-            'total_admins' => User::whereHas('roles', function($q) { 
-                $q->where('name', 'admin'); 
+            'total_admins' => User::whereHas('roles', function ($q) {
+                $q->where('name', 'admin');
             })->count(),
         ];
 
@@ -42,7 +42,7 @@ class UserController extends Controller
             'grade_c' => Project::whereNotNull('final_grade')->where('final_grade', '>=', 5.0)->where('final_grade', '<', 7.0)->count(),
             'grade_d' => Project::whereNotNull('final_grade')->where('final_grade', '>', 0)->where('final_grade', '<', 5.0)->count(),
             'grade_f' => Project::where('final_grade', 0)->count(),
-            'passing_rate' => 0
+            'passing_rate' => 0,
         ];
 
         // Tính tỷ lệ đậu
@@ -61,7 +61,7 @@ class UserController extends Controller
     {
         $user = Auth::user();
         $user->load('roles');
-        
+
         $profileData = [
             'role_name' => $user->roles()->first()?->name ?? 'admin',
         ];
@@ -77,23 +77,23 @@ class UserController extends Controller
         $request->validate([
             'display_name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20|regex:/^[\d\s\-\+\(\)]+$/',
-            'email' => 'required|email|max:255|unique:users,email,' . Auth::id(),
-            'department' => 'nullable|string|max:100',
+            'email' => 'required|email|max:255|unique:users,email,'.Auth::id(),
+            'major' => 'nullable|string|max:100',
         ], [
             'email.unique' => 'Email này đã được sử dụng bởi tài khoản khác',
             'phone.regex' => 'Số điện thoại không đúng định dạng',
         ]);
 
         $user = Auth::user();
-        
-        // Admin có thể update thêm department
-        $allowedFields = ['display_name', 'phone', 'email', 'department'];
+
+        // Admin/Lecturer có thể update thêm major
+        $allowedFields = ['display_name', 'phone', 'email', 'major'];
         $updateData = $request->only($allowedFields);
 
         $user->update($updateData);
 
         return redirect()->route('admin.profile')
-                        ->with('success', 'Cập nhật thông tin thành công!');
+            ->with('success', 'Cập nhật thông tin thành công!');
     }
 
     /**
@@ -103,16 +103,16 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $username = $user->username;
-        
+
         try {
             // User model sẽ tự động cleanup files qua boot method
             $user->delete();
 
             return redirect()->route('admin.users.index')
-                            ->with('success', "Xóa người dùng {$username} thành công! Tất cả files đã được dọn dẹp.");
+                ->with('success', "Xóa người dùng {$username} thành công! Tất cả files đã được dọn dẹp.");
 
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Lỗi xóa người dùng: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Lỗi xóa người dùng: '.$e->getMessage()]);
         }
     }
 
@@ -123,23 +123,23 @@ class UserController extends Controller
     {
         $request->validate([
             'user_ids' => 'required|array',
-            'user_ids.*' => 'exists:users,id'
+            'user_ids.*' => 'exists:users,id',
         ]);
 
         $deletedCount = 0;
         $errors = [];
 
         foreach ($request->user_ids as $userId) {
-                try {
+            try {
                 $user = User::findOrFail($userId);
                 $username = $user->username;
-                
+
                 // Auto cleanup files via model boot
                 $user->delete();
                 $deletedCount++;
-                
+
             } catch (\Exception $e) {
-                $errors[] = "Lỗi xóa user ID {$userId}: " . $e->getMessage();
+                $errors[] = "Lỗi xóa user ID {$userId}: ".$e->getMessage();
             }
         }
 
@@ -150,15 +150,38 @@ class UserController extends Controller
         if (empty($errors)) {
             return back()->with('success', "Xóa thành công {$deletedCount} người dùng và tất cả files!");
         } else {
-            return back()->with('warning', "Xóa {$deletedCount} người dùng thành công. Lỗi: " . implode(', ', $errors));
+            return back()->with('warning', "Xóa {$deletedCount} người dùng thành công. Lỗi: ".implode(', ', $errors));
         }
     }
 
     // Standard RESTful methods (không sử dụng cho profile)
-    public function index() { return redirect()->route('admin.dashboard'); }
-    public function create() { abort(403); }
-    public function store(Request $request) { abort(403); }
-    public function show(string $id) { abort(403); }
-    public function edit(string $id) { abort(403); }
-    public function update(Request $request, string $id) { abort(403); }
+    public function index()
+    {
+        return redirect()->route('admin.dashboard');
+    }
+
+    public function create()
+    {
+        abort(403);
+    }
+
+    public function store(Request $request)
+    {
+        abort(403);
+    }
+
+    public function show(string $id)
+    {
+        abort(403);
+    }
+
+    public function edit(string $id)
+    {
+        abort(403);
+    }
+
+    public function update(Request $request, string $id)
+    {
+        abort(403);
+    }
 }
