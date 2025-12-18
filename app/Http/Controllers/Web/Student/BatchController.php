@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Student;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,18 +15,21 @@ class BatchController extends Controller
      */
     public function getAvailableBatches()
     {
+        // Lấy các batch có semester ĐANG DIỄN RA
         $allBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                 ->whereHas('semester', function($q) {
-                                    $q->where('end_date', '>=', Carbon::today());
+                                    $q->where('start_date', '<=', Carbon::today())
+                                      ->where('end_date', '>=', Carbon::today());
                                 })
-                                ->where('end_date', '>=', Carbon::today())
+                                // Không cần check start_date của batch quá chặt, miễn là semester đang chạy
+                                ->where('end_date', '>=', Carbon::today()) 
                                 ->orderBy('start_date', 'asc')
                                 ->get();
 
-        // Lọc chỉ những đợt ĐANG TRONG thời gian đăng ký (milestone "Chọn đợt làm đồ án" đang active)
+        // Lọc chỉ những đợt ĐANG TRONG thời gian đăng ký (milestone "Đăng ký nguyện vọng làm đồ án" đang active)
         $availableBatches = $allBatches->filter(function($batch) {
             $registrationMilestone = $batch->milestones()
-                                          ->where('name', 'Chọn đợt làm đồ án')
+                                          ->where('name', MilestoneName::REGISTRATION)
                                           ->first();
             return $registrationMilestone && $registrationMilestone->isActive();
         })->values(); // Reset array keys
@@ -44,7 +48,7 @@ class BatchController extends Controller
         $batch = \App\Models\Batch::with('milestones')->findOrFail($batchId);
         
         $registrationMilestone = $batch->milestones()
-                                      ->where('name', 'Chọn đợt làm đồ án')
+                                      ->where('name', MilestoneName::REGISTRATION)
                                       ->first();
 
         $canRegister = $registrationMilestone && $registrationMilestone->isActive();
@@ -66,7 +70,8 @@ class BatchController extends Controller
         
         $availableBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                 ->whereHas('semester', function($q) {
-                                    $q->where('end_date', '>=', Carbon::today());
+                                    $q->where('start_date', '<=', Carbon::today())
+                                      ->where('end_date', '>=', Carbon::today());
                                 })
                                 ->orderBy('start_date', 'asc')
                                 ->get();
@@ -105,7 +110,7 @@ class BatchController extends Controller
 
         // Check if student can register
         $registrationMilestone = $batch->milestones()
-                                      ->where('name', 'Chọn đợt làm đồ án')
+                                      ->where('name', MilestoneName::REGISTRATION)
                                       ->first();
         
         $canRegister = $registrationMilestone && $registrationMilestone->isActive();

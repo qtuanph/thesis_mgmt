@@ -229,7 +229,7 @@
                                     <div class="alert alert-warning mb-0 py-2 px-3 small">
                                         <i class="bi bi-info-circle me-1"></i>
                                         <strong>Không thể xóa:</strong><br>
-                                        {{ $studentCount }} sinh viên • {{ $projectCount }} dự án
+                                        {{ $studentCount }} sinh viên • {{ $projectCount }} đồ án
                                     </div>
                                 @endif
                             </div>

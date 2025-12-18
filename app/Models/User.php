@@ -62,7 +62,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Quan hệ 1-1 với dự án (student)
+     * Quan hệ 1-1 với đồ án (student)
      */
     public function projects(): HasOne
     {
@@ -70,7 +70,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Quan hệ 1-n với dự án giám sát 1 (lecturer) - SUPERVISOR 1
+     * Quan hệ 1-n với đồ án giám sát 1 (lecturer) - SUPERVISOR 1
      */
     public function superviseProjects1(): HasMany
     {
@@ -78,7 +78,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Quan hệ 1-n với dự án giám sát 2 (lecturer) - SUPERVISOR 2
+     * Quan hệ 1-n với đồ án giám sát 2 (lecturer) - SUPERVISOR 2
      */
     public function superviseProjects2(): HasMany
     {
@@ -177,7 +177,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Helper method để lấy tất cả dự án giám sát (cả supervisor 1 và 2)
+     * Helper method để lấy tất cả đồ án giám sát (cả supervisor 1 và 2)
      */
     public function getAllSupervisedProjectsAttribute()
     {

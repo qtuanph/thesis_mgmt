@@ -115,7 +115,7 @@ class ChangeRequestController extends Controller
             Notification::create([
                 'user_id' => $changeRequest->new_supervisor_id,
                 'title' => 'Được phân công làm GVHD mới',
-                'message' => "Bạn được phân công làm {$changeRequest->supervisor_type_display} cho sinh viên {$changeRequest->student->display_name} - Dự án: {$project->title}",
+                'message' => "Bạn được phân công làm {$changeRequest->supervisor_type_display} cho sinh viên {$changeRequest->student->display_name} - Đồ án: {$project->title}",
                 'type' => 'info',
                 'related_id' => $changeRequest->project_id,
                 'related_type' => 'project',
@@ -127,7 +127,7 @@ class ChangeRequestController extends Controller
                 Notification::create([
                     'user_id' => $changeRequest->old_supervisor_id,
                     'title' => 'Thay đổi phân công GVHD',
-                    'message' => "Bạn đã được thay thế khỏi vị trí {$changeRequest->supervisor_type_display} cho dự án {$project->title} của sinh viên {$changeRequest->student->display_name}",
+                    'message' => "Bạn đã được thay thế khỏi vị trí {$changeRequest->supervisor_type_display} cho đồ án {$project->title} của sinh viên {$changeRequest->student->display_name}",
                     'type' => 'warning',
                     'related_id' => $changeRequest->project_id,
                     'related_type' => 'project',
@@ -138,7 +138,7 @@ class ChangeRequestController extends Controller
             DB::commit();
 
             return redirect()->route('admin.change-requests.index')
-                            ->with('success', 'Đã phê duyệt yêu cầu đổi GVHD và cập nhật dự án thành công!');
+                            ->with('success', 'Đã phê duyệt yêu cầu đổi GVHD và cập nhật đồ án thành công!');
                             
         } catch (\Exception $e) {
             DB::rollback();

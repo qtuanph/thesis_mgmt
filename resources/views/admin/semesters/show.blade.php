@@ -1,132 +1,64 @@
-@extends('layouts.admin_layout')
-
-@section('page-title', 'Chi tiết Học kỳ - Admin')
-@section('nav-semesters', 'active')
-
-@section('dashboard-content')
-
-<div class="page-header">
-    <div class="d-flex justify-content-between align-items-center">
-        <div>
-            <h1 class="mb-0">Chi tiết học kỳ</h1>
-            <div class="breadcrumb-text">Quản trị / Học kỳ / Chi tiết</div>
-        </div>
-        <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary-clean">
-            <i class="bi bi-arrow-left me-1"></i>Quay lại
-        </a>
-    </div>
-    <div class="mt-3 text-muted fs-0875">{{ $semester->name }} — Xem chi tiết học kỳ và các đợt đồ án</div>
-</div>
-
-<div class="row g-4 mb-4">
-    <!-- Semester Info -->
-    <div class="col-lg-8">
-        <div class="card-clean">
-            <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin học kỳ</div>
+<!-- Show Semester Modal -->
+<div class="modal fade" id="showSemesterModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Chi tiết học kỳ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="card-body">
-                <div class="row">
+            <div class="modal-body p-4">
+                <div class="row mb-4">
                     <div class="col-md-6">
-                        <p><strong>Mã học kỳ:</strong> {{ $semester->code }}</p>
-                        <p><strong>Tên học kỳ:</strong> {{ $semester->name }}</p>
-                        <p><strong>Loại học kỳ:</strong> {{ $semester->semester }}</p>
+                        <p><strong>Mã học kỳ:</strong> <span id="showCode"></span></p>
+                        <p><strong>Tên học kỳ:</strong> <span id="showName"></span></p>
+                        <p><strong>Loại học kỳ:</strong> <span id="showSemester"></span></p>
                     </div>
                     <div class="col-md-6">
-                        <p><strong>Năm học:</strong> {{ $semester->academic_year }}</p>
-                        <p><strong>Thời gian:</strong> {{ \Carbon\Carbon::parse($semester->start_date)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($semester->end_date)->format('d/m/Y') }}</p>
-                        <p><strong>Số đợt đồ án:</strong> {{ $semester->batches->count() }}</p>
+                        <p><strong>Năm học:</strong> <span id="showAcademicYear"></span></p>
+                        <p><strong>Thời gian:</strong> <span id="showDates"></span></p>
+                        <p><strong>Số đợt đồ án:</strong> <span id="showBatchCount" class="badge bg-info"></span></p>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Quick Actions -->
-    <div class="col-lg-4">
-        <div class="card-clean">
-            <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-lightning me-2"></i>Thao tác</div>
-            </div>
-            <div class="card-body">
-                <div class="d-grid gap-2">
-                    <a href="{{ route('admin.semesters.edit', $semester) }}" class="btn btn-secondary-clean">
-                        <i class="bi bi-pencil me-2"></i>Chỉnh sửa học kỳ
-                    </a>
-                    <a href="{{ route('admin.batches.create') }}?semester_id={{ $semester->id }}" class="btn btn-primary-clean">
-                        <i class="bi bi-plus-circle me-2"></i>Tạo đợt đồ án mới
-                    </a>
-                    <a href="{{ route('admin.semesters.index') }}" class="btn btn-secondary-clean">
-                        <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
-                    </a>
+                <hr>
+
+                <h6 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-2"></i>Danh sách đợt đồ án</h6>
+                <div class="table-responsive">
+                    @php
+                        $currentSemester = $semesters->first();
+                    @endphp
+                    @if($currentSemester && $currentSemester->batches->count() > 0)
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Mã đợt</th>
+                                    <th>Tên đợt</th>
+                                    <th>Thời gian</th>
+                                    <th>Milestones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalBatchesBody">
+                                <!-- Will be populated by JavaScript based on clicked semester -->
+                            </tbody>
+                        </table>
+                    @else
+                        <p class="text-muted text-center" id="noBatchesMessage">Chưa có đợt đồ án nào</p>
+                    @endif
                 </div>
             </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Đóng</button>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Batches List -->
-<div class="card-clean">
-    <div class="card-header-clean">
-        <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Danh sách đợt đồ án ({{ $semester->batches->count() }})</div>
-    </div>
-    <div class="card-body p-0">
-        @if($semester->batches->count() > 0)
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 table-clean">
-                    <thead>
-                        <tr>
-                            <th>Mã đợt</th>
-                            <th>Tên đợt</th>
-                            <th>Thời gian</th>
-                            <th>Milestones</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($semester->batches as $batch)
-                        <tr>
-                            <td>
-                                <div class="fw-semibold text-success">{{ $batch->code }}</div>
-                            </td>
-                            <td>{{ $batch->name }}</td>
-                            <td>
-                                <small class="text-muted">
-                                    {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} - 
-                                    {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}
-                                </small>
-                            </td>
-                            <td>
-                                <span class="badge bg-info">{{ $batch->milestones->count() }} mốc</span>
-                            </td>
-                            <td>
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{{ route('admin.batches.show', $batch) }}" 
-                                       class="btn btn-secondary-clean">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="{{ route('admin.batches.edit', $batch) }}" 
-                                       class="btn btn-secondary-clean">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div class="text-center py-5">
-                <i class="bi bi-diagram-3 text-muted icon-4rem"></i>
-                <h5 class="text-muted mt-3">Chưa có đợt đồ án</h5>
-                <p class="text-muted">Hãy tạo đợt đồ án đầu tiên cho học kỳ này</p>
-                <a href="{{ route('admin.batches.create') }}?semester_id={{ $semester->id }}" class="btn btn-primary-clean">
-                    <i class="bi bi-plus-circle me-2"></i>Tạo đợt đồ án
-                </a>
-            </div>
-        @endif
-    </div>
-</div>
-
-@endsection
+<!-- Hidden template for batch rows -->
+<template id="batchRowTemplate">
+    <tr>
+        <td class="batch-code"></td>
+        <td class="batch-name"></td>
+        <td class="batch-dates"></td>
+        <td class="batch-milestones"></td>
+    </tr>
+</template>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Constants\MilestoneName;
 use App\Exports\AllocationExport;
 use App\Http\Controllers\Controller;
 use App\Models\Batch;
@@ -63,7 +64,7 @@ class AllocationController extends Controller
             ];
         }
 
-        $allocationMilestone = $batch ? $batch->milestones()->where('name', 'LIKE', '%Phân công%')->first() : null;
+        $allocationMilestone = $batch ? $batch->milestones()->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)->first() : null;
         $canAllocate = ! $allocationMilestone || $allocationMilestone->isActive(); // If no milestone defined, allow allocation
 
         return view('admin.allocation.index', compact('batches', 'batch', 'students', 'lecturers', 'stats', 'canAllocate', 'allocationMilestone'));
@@ -106,7 +107,7 @@ class AllocationController extends Controller
         $students = User::whereHas('studentBatches', fn ($q) => $q->where('batch_id', $batchId))
             ->with([
                 'projects' => fn ($q) => $q->where('batch_id', $batchId),
-                'aspirations' => fn ($q) => $q->where('batch_id', $batchId),
+                'aspirations' => fn ($q) => $q->where('batch_id', $batchId)->whereIn('status', ['pending', 'draft']),
             ])
             ->get()
             ->sortBy(function ($student) {
@@ -284,7 +285,7 @@ class AllocationController extends Controller
             $students = User::whereHas('studentBatches', fn ($q) => $q->where('batch_id', $batchId))
                 ->with([
                     'projects' => fn ($q) => $q->where('batch_id', $batchId),
-                    'aspirations' => fn ($q) => $q->where('batch_id', $batchId),
+                    'aspirations' => fn ($q) => $q->where('batch_id', $batchId)->whereIn('status', ['pending', 'draft']),
                 ])
                 ->get()
                 ->sortBy(function ($student) {

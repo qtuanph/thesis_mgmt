@@ -216,7 +216,7 @@ class ChangeRequest extends Model
         Notification::create([
             'user_id' => $this->new_supervisor_id,
             'title' => 'Được phân công làm GVHD',
-            'message' => "Bạn được phân công làm {$this->supervisor_type_display} cho sinh viên {$this->student->display_name} - Dự án: {$this->project->title}",
+            'message' => "Bạn được phân công làm {$this->supervisor_type_display} cho sinh viên {$this->student->display_name} - Đồ án: {$this->project->title}",
             'type' => 'info',
             'related_id' => $this->project_id,
             'related_type' => 'project',
@@ -228,7 +228,7 @@ class ChangeRequest extends Model
             Notification::create([
                 'user_id' => $this->old_supervisor_id,
                 'title' => 'Thay đổi phân công GVHD',
-                'message' => "Bạn đã được thay thế khỏi vị trí {$this->supervisor_type_display} cho dự án {$this->project->title}",
+                'message' => "Bạn đã được thay thế khỏi vị trí {$this->supervisor_type_display} cho đồ án {$this->project->title}",
                 'type' => 'warning',
                 'related_id' => $this->project_id,
                 'related_type' => 'project',

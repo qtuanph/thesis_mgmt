@@ -18,7 +18,17 @@ class UserManagementController extends Controller
      */
     public function index(Request $request)
     {
-        $query = User::with(['roles', 'studentBatches.batch']);
+        // Redirect to student tab if no role specified
+        if (! $request->filled('role')) {
+            return redirect()->route('admin.users.index', ['role' => 'student']);
+        }
+
+        // Eager load relationships based on role
+        if ($request->role == 'lecturer') {
+            $query = User::with(['roles', 'batches']);
+        } else {
+            $query = User::with(['roles', 'studentBatches.batch']);
+        }
 
         // Filter by role
         if ($request->filled('role')) {
@@ -124,7 +134,12 @@ class UserManagementController extends Controller
         // All batches with semester for JS filtering
         $batches = \App\Models\Batch::with('semester')->orderBy('start_date', 'desc')->get();
 
-        return view('admin.users.index', compact('users', 'stats', 'roles', 'batches', 'academicYears'));
+        // Get current batch (based on current date)
+        $currentBatch = \App\Models\Batch::where('start_date', '<=', now())
+            ->where('end_date', '>=', now())
+            ->first();
+
+        return view('admin.users.index', compact('users', 'stats', 'roles', 'batches', 'academicYears', 'currentBatch'));
     }
 
     /**
@@ -230,6 +245,116 @@ class UserManagementController extends Controller
     }
 
     /**
+     * Download student import template
+     */
+    public function downloadStudentTemplate()
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // Set headers
+        $headers = ['STT', 'KHOA', 'KHOA_HOC', 'MSV', 'HO_VA_TEN', 'HO', 'TEN', 'LOP', 'EMAIL'];
+        $sheet->fromArray($headers, null, 'A1');
+
+        // Style header row
+        $headerStyle = [
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '4472C4']],
+            'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER],
+        ];
+        $sheet->getStyle('A1:I1')->applyFromArray($headerStyle);
+
+        // Add sample data
+        $sampleData = [
+            [1, 'CNTT', '60', '2051063001', 'Nguyễn Văn A', 'Nguyễn Văn', 'A', 'DHKTPM16A', 'nguyenvana@example.com'],
+            [2, 'CNTT', '60', '2051063002', 'Trần Thị B', 'Trần Thị', 'B', 'DHKTPM16B', 'tranthib@example.com'],
+            [3, 'CNTT', '59', '1951063003', 'Lê Văn C', 'Lê Văn', 'C', 'DHATTT16A', 'levanc@example.com'],
+        ];
+        $sheet->fromArray($sampleData, null, 'A2');
+
+        // Auto-size columns
+        foreach (range('A', 'I') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Add borders
+        $styleArray = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                ],
+            ],
+        ];
+        $sheet->getStyle('A1:I4')->applyFromArray($styleArray);
+
+        // Download
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $filename = 'mau_import_sinh_vien_'.date('YmdHis').'.xlsx';
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.$filename.'"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit;
+    }
+
+    /**
+     * Download lecturer import template
+     */
+    public function downloadLecturerTemplate()
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // Set headers
+        $headers = ['STT', 'MA_GV', 'HO_VA_TEN', 'HO', 'TEN', 'EMAIL', 'LINH_VUC', 'BO_MON'];
+        $sheet->fromArray($headers, null, 'A1');
+
+        // Style header row
+        $headerStyle = [
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '70AD47']],
+            'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER],
+        ];
+        $sheet->getStyle('A1:H1')->applyFromArray($headerStyle);
+
+        // Add sample data
+        $sampleData = [
+            [1, 'GV001', 'TS. Nguyễn Văn X', 'Nguyễn Văn', 'X', 'nguyenvanx@example.com', 'Trí tuệ nhân tạo', 'Công nghệ phần mềm'],
+            [2, 'GV002', 'PGS.TS. Trần Thị Y', 'Trần Thị', 'Y', 'tranthiy@example.com', 'An toàn thông tin', 'Hệ thống thông tin'],
+            [3, 'GV003', 'ThS. Lê Văn Z', 'Lê Văn', 'Z', 'levanz@example.com', 'Khoa học dữ liệu', 'Khoa học máy tính'],
+        ];
+        $sheet->fromArray($sampleData, null, 'A2');
+
+        // Auto-size columns
+        foreach (range('A', 'H') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Add borders
+        $styleArray = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                ],
+            ],
+        ];
+        $sheet->getStyle('A1:H4')->applyFromArray($styleArray);
+
+        // Download
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $filename = 'mau_import_giang_vien_'.date('YmdHis').'.xlsx';
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.$filename.'"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit;
+    }
+
+    /**
      * Show the form for creating a new user
      */
     public function create()
@@ -310,7 +435,7 @@ class UserManagementController extends Controller
     public function show($id)
     {
         // Add studentBatches.batch to eager load
-        $user = User::with(['roles', 'studentBatches.batch'])->findOrFail($id);
+        $user = User::with(['roles', 'studentBatches.batch', 'batches'])->findOrFail($id);
 
         // Pass all batches for the edit modal
         $allBatches = \App\Models\Batch::with('semester')->orderBy('start_date', 'desc')->get();
@@ -347,7 +472,14 @@ class UserManagementController extends Controller
             // ... add specific student stats if needed
         ];
 
-        return view('admin.users.show', compact('user', 'availableRoles', 'userStats', 'lecturers', 'allBatches'));
+        // Determine which view to return based on user role
+        if ($user->isStudent()) {
+            return view('admin.users.student_show', compact('user', 'availableRoles', 'userStats', 'lecturers', 'allBatches'));
+        } elseif ($user->isLecturer()) {
+            return view('admin.users.lecturer_show', compact('user', 'availableRoles', 'userStats', 'lecturers', 'allBatches'));
+        } else {
+            return view('admin.users.admin_show', compact('user', 'availableRoles', 'userStats', 'lecturers', 'allBatches'));
+        }
     }
 
     public function updateSupervisor(Request $request, $id)
@@ -388,7 +520,7 @@ class UserManagementController extends Controller
             // Create new project placeholder
             $latestBatch = \App\Models\Batch::latest()->first();
             if (! $latestBatch) {
-                return back()->withErrors(['error' => 'Không tìm thấy đợt đồ án nào để tạo dự án.']);
+                return back()->withErrors(['error' => 'Không tìm thấy đợt đồ án nào để tạo đồ án.']);
             }
 
             \App\Models\Project::create([
@@ -401,7 +533,7 @@ class UserManagementController extends Controller
                 'status' => 'draft',
                 'code' => \App\Models\Project::generateCode($latestBatch, $user),
             ]);
-            $msg = 'Đã tạo dự án mới và phân công GVHD.';
+            $msg = 'Đã tạo đồ án mới và phân công GVHD.';
         }
     }
 
@@ -516,6 +648,7 @@ class UserManagementController extends Controller
                 'phone' => $request->phone,
                 'major' => $request->major,
                 'class' => $request->class,
+                'active' => $request->has('active') ? true : false,
             ];
 
             // Update password if provided

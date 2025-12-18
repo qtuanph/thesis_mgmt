@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\Milestone;
@@ -253,13 +254,13 @@ class ProjectController extends Controller
             // 1. KIỂM TRA ĐÃ TỒN TẠI TRONG PUBLIC CHƯA
             if (PublicProject::where('project_id', $project->id)->exists()) {
 
-                return back()->with('warning', '⚠️ Dự án này đã có trong thư viện công khai rồi!');
+                return back()->with('warning', '⚠️ Đồ án này đã có trong thư viện công khai rồi!');
             }
 
             // 2. KIỂM TRA ĐIỂM SỐ
             if ($project->final_grade === null) {
 
-                return back()->with('error', '❌ Không thể chuyển! Dự án chưa được chấm điểm.');
+                return back()->with('error', '❌ Không thể chuyển! Đồ án chưa được chấm điểm.');
             }
 
             if ($project->final_grade < 7.0) {
@@ -270,7 +271,7 @@ class ProjectController extends Controller
             // 3. KIỂM TRA FILE TÀI LIỆU
             if ($project->submissions->count() === 0) {
 
-                return back()->with('error', '❌ Không thể chuyển! Dự án chưa có bài nộp nào.');
+                return back()->with('error', '❌ Không thể chuyển! Đồ án chưa có bài nộp nào.');
             }
 
             // Thu thập tất cả các file từ submissions
@@ -296,7 +297,7 @@ class ProjectController extends Controller
 
             // 4. KIỂM TRA is_public FLAG
             if (! $project->is_public) {
-                return back()->with('error', '❌ Không thể chuyển! Sinh viên chưa đồng ý công khai dự án này.');
+                return back()->with('error', '❌ Không thể chuyển! Sinh viên chưa đồng ý công khai đồ án này.');
             }
 
             // ==================== TẠO FILE ZIP ====================
@@ -411,7 +412,7 @@ class ProjectController extends Controller
                 DB::commit();
 
                 return redirect()->route('admin.projects.show', $id)
-                    ->with('success', "✅ Đã chuyển dự án '{$project->title}' sang thư viện công khai thành công! 
+                    ->with('success', "✅ Đã chuyển đồ án '{$project->title}' sang thư viện công khai thành công! 
                                 <br><strong>Thông tin:</strong>
                                 <br>• Điểm số: {$project->final_grade}/10
                                 <br>• Sinh viên: {$project->student->username}
@@ -478,9 +479,9 @@ class ProjectController extends Controller
     private function calculateCompletionRate($project)
     {
         $requiredMilestones = $project->batch->milestones()->whereIn('name', [
-            'Nộp đề cương',
+            MilestoneName::PROPOSAL_SUBMISSION,
             'Nộp báo cáo tiến độ',
-            'Nộp đồ án cuối cùng',
+            MilestoneName::THESIS_SUBMISSION,
         ])->count();
 
         if ($requiredMilestones == 0) {
@@ -489,9 +490,9 @@ class ProjectController extends Controller
 
         $completedSubmissions = $project->submissions()->whereHas('milestone', function ($q) {
             $q->whereIn('name', [
-                'Nộp đề cương',
+                MilestoneName::PROPOSAL_SUBMISSION,
                 'Nộp báo cáo tiến độ',
-                'Nộp đồ án cuối cùng',
+                MilestoneName::THESIS_SUBMISSION,
             ]);
         })->count();
 

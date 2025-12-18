@@ -85,7 +85,7 @@
                 <div class="col-md-6">
                     <div class="input-group">
                         <input type="text" name="search" class="form-control" 
-                               placeholder="Tìm kiếm theo tên sinh viên hoặc mã dự án..." 
+                               placeholder="Tìm kiếm theo tên sinh viên hoặc mã đồ án..." 
                                value="{{ request('search') }}">
                         <button class="btn btn-secondary-clean" type="submit">
                             <i class="bi bi-search"></i>
@@ -146,7 +146,7 @@
                         <tr>
                             <th width="5%"></th>
                             <th width="15%">Sinh viên</th>
-                            <th width="20%">Dự án</th>
+                            <th width="20%">Đồ án</th>
                             <th width="15%">Loại GVHD</th>
                             <th width="15%">GVHD cũ → mới</th>
                             <th width="10%">Ngày yêu cầu</th>
@@ -270,7 +270,7 @@
                 <div class="modal-body">
                     <div class="alert alert-success">
                         <i class="bi bi-info-circle me-2"></i>
-                        Bạn có chắc muốn phê duyệt yêu cầu này? Hệ thống sẽ tự động cập nhật GVHD cho dự án.
+                        Bạn có chắc muốn phê duyệt yêu cầu này? Hệ thống sẽ tự động cập nhật GVHD cho đồ án.
                     </div>
                     
                     <div class="mb-3">

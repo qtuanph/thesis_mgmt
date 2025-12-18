@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\Milestone;
@@ -13,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class BatchController extends Controller
@@ -54,7 +56,10 @@ class BatchController extends Controller
             ['path' => request()->url()]
         );
 
-        return view('admin.batches.index', compact('paginatedBatches'));
+        // Get semesters for create modal
+        $semesters = Semester::orderBy('start_date', 'desc')->get();
+
+        return view('admin.batches.index', compact('paginatedBatches', 'semesters'));
     }
 
     /**
@@ -123,12 +128,12 @@ class BatchController extends Controller
     private function createDefaultMilestones(Batch $batch): void
     {
         $milestones = [
-            ['name' => 'Đăng ký nguyện vọng làm đồ án', 'description' => 'Sinh viên đăng ký nguyện vọng làm đồ án'],
-            ['name' => 'Phân công giảng viên hướng dẫn', 'description' => 'Khoa phân công giảng viên hướng dẫn'],
-            ['name' => 'Nộp đề cương', 'description' => 'Sinh viên nộp đề cương đồ án'],
-            ['name' => 'Nộp đồ án', 'description' => 'Sinh viên nộp toàn bộ tài liệu đồ án'],
-            ['name' => 'Phản biện', 'description' => 'Giảng viên phản biện chấm và nhận xét'],
-            ['name' => 'Bảo vệ đồ án', 'description' => 'Bảo vệ đồ án trước hội đồng'],
+            ['name' => MilestoneName::REGISTRATION, 'description' => 'Sinh viên đăng ký nguyện vọng làm đồ án'],
+            ['name' => MilestoneName::SUPERVISOR_ASSIGNMENT, 'description' => 'Khoa phân công giảng viên hướng dẫn'],
+            ['name' => MilestoneName::PROPOSAL_SUBMISSION, 'description' => 'Sinh viên nộp đề cương đồ án'],
+            ['name' => MilestoneName::THESIS_SUBMISSION, 'description' => 'Sinh viên nộp toàn bộ tài liệu đồ án'],
+            ['name' => MilestoneName::DEFENSE_REVIEW, 'description' => 'Giảng viên phản biện chấm và nhận xét'],
+            ['name' => MilestoneName::THESIS_DEFENSE, 'description' => 'Bảo vệ đồ án trước hội đồng'],
         ];
 
         $start = Carbon::parse($batch->start_date);
@@ -161,16 +166,16 @@ class BatchController extends Controller
     public function show($id)
     {
         $batch = Batch::with([
-            'semester', 
-            'milestones', 
-            'projects', 
+            'semester',
+            'milestones',
+            'projects',
             'lecturers' => function ($query) use ($id) {
                 $query->withCount([
-                    'superviseProjects1 as count_1' => fn($q) => $q->where('batch_id', $id),
-                    'superviseProjects2 as count_2' => fn($q) => $q->where('batch_id', $id)
+                    'superviseProjects1 as count_1' => fn ($q) => $q->where('batch_id', $id),
+                    'superviseProjects2 as count_2' => fn ($q) => $q->where('batch_id', $id),
                 ]);
-            }, 
-            'studentBatches.student'
+            },
+            'studentBatches.student',
         ])->findOrFail($id);
 
         // Fetch lecturers NOT in this batch for the "Add" modal
@@ -204,7 +209,6 @@ class BatchController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $request->validate([
-            'name' => 'required|string|max:255',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
         ], [
@@ -215,15 +219,19 @@ class BatchController extends Controller
 
         try {
             $batch->update([
-                'name' => $request->name,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
             ]);
 
+            // Auto-regenerate milestones with new dates
+            $batch->milestones()->delete();
+            $this->createDefaultMilestones($batch);
+
             return redirect()->route('admin.batches.index')
                 ->with('success', "Cập nhật đợt đồ án thành công. 
                                 Đợt đã cập nhật: {$batch->name} ({$batch->code})
-                                Thời gian mới: ".Carbon::parse($batch->start_date)->format('d/m/Y').' - '.Carbon::parse($batch->end_date)->format('d/m/Y'));
+                                Thời gian mới: ".Carbon::parse($batch->start_date)->format('d/m/Y').' - '.Carbon::parse($batch->end_date)->format('d/m/Y').'
+                                Đã tự động tạo lại 6 mốc thời gian.');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Lỗi cập nhật: '.$e->getMessage()])->withInput();
         }
@@ -243,10 +251,10 @@ class BatchController extends Controller
             ]);
         }
 
-        // Kiểm tra xem đã có dự án chưa
+        // Kiểm tra xem đã có đồ án chưa
         if ($batch->projects_count > 0) {
             return back()->withErrors([
-                'error' => "Không thể xóa đợt này vì đã có {$batch->projects_count} dự án. Vui lòng xóa dự án trước.",
+                'error' => "Không thể xóa đợt này vì đã có {$batch->projects_count} đồ án. Vui lòng xóa đồ án trước.",
             ]);
         }
 
@@ -397,10 +405,10 @@ class BatchController extends Controller
         ]);
 
         $batch = Batch::findOrFail($batchId);
-        
+
         // Sync: This handles both adding new ones and removing unchecked ones
         $batch->lecturers()->sync($request->user_ids ?? []);
-        
+
         $count = count($request->user_ids ?? []);
 
         return back()->with('success', "Đã cập nhật danh sách giảng viên ({$count} người cho đợt này).");
@@ -440,5 +448,129 @@ class BatchController extends Controller
         return response()->json([
             'lecturers' => $lecturers,
         ]);
+    }
+
+    /**
+     * Bulk register students to batch
+     */
+    public function bulkRegisterStudents(Request $request, int $id)
+    {
+        $request->validate([
+            'student_ids' => 'required|array|min:1',
+            'student_ids.*' => 'exists:users,id',
+        ]);
+
+        $batch = Batch::findOrFail($id);
+        $studentIds = $request->student_ids;
+
+        $successCount = 0;
+        $skipCount = 0;
+        $errors = [];
+
+        foreach ($studentIds as $userId) {
+            // Get user and check if student
+            $user = \App\Models\User::with('roles')->find($userId);
+
+            if (! $user) {
+                $skipCount++;
+
+                continue;
+            }
+
+            // Skip if not a student
+            $isStudent = $user->roles->contains('name', 'student');
+            if (! $isStudent) {
+                $skipCount++;
+
+                continue;
+            }
+
+            // Check if already registered
+            $existing = \App\Models\StudentBatch::where('student_id', $userId)
+                ->where('batch_id', $id)
+                ->first();
+
+            if ($existing) {
+                $skipCount++;
+
+                continue;
+            }
+
+            // Register student
+            \App\Models\StudentBatch::create([
+                'student_id' => $userId,
+                'batch_id' => $id,
+            ]);
+
+            $successCount++;
+        }
+
+        $message = "Đăng ký thành công {$successCount} sinh viên vào đợt {$batch->code}";
+        if ($skipCount > 0) {
+            $message .= " (Bỏ qua {$skipCount} người dùng: đã đăng ký hoặc không phải sinh viên)";
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /**
+     * Bulk unregister students from all batches
+     */
+    public function bulkUnregister(Request $request)
+    {
+        $request->validate([
+            'student_ids' => 'required|array|min:1',
+            'student_ids.*' => 'exists:users,id',
+        ]);
+
+        $studentIds = $request->student_ids;
+        $deletedCount = 0;
+
+        DB::beginTransaction();
+        try {
+            foreach ($studentIds as $userId) {
+                // Find all batches this student is registered for
+                $batchIds = \App\Models\StudentBatch::where('student_id', $userId)->pluck('batch_id');
+
+                if ($batchIds->isEmpty()) {
+                    continue;
+                }
+
+                // 1. Delete associated Projects
+                // Note: This will delete the project record. Ensure your database is set to cascade delete related submissions/files
+                // or handle them here if needed. For now, we follow user request to "delete project".
+                \App\Models\Project::where('student_id', $userId)->whereIn('batch_id', $batchIds)->delete();
+
+                // 2. Delete associated Aspirations
+                \App\Models\Aspiration::where('user_id', $userId)->whereIn('batch_id', $batchIds)->delete();
+
+                // 3. Delete StudentBatch records
+                $deleted = \App\Models\StudentBatch::where('student_id', $userId)->delete();
+                $deletedCount += $deleted;
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Lỗi khi hủy đăng ký: '.$e->getMessage());
+        }
+
+        $message = 'Đã hủy đăng ký và xóa dữ liệu liên quan (Đồ án, Nguyện vọng) cho '.count($studentIds).' sinh viên';
+
+        return back()->with('success', $message);
+    }
+
+    /**
+     * Export students list to Excel
+     */
+    public function exportStudents(int $id)
+    {
+        $batch = Batch::with('semester')->findOrFail($id);
+        $fileName = "Danh_sach_SV_{$batch->code}_".date('Y-m-d').'.xlsx';
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\StudentsExport($id),
+            $fileName
+        );
     }
 }

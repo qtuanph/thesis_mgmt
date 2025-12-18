@@ -62,12 +62,6 @@
     <div class="mb-4">
         <ul class="nav nav-pills nav-fill bg-white p-1 rounded-3 shadow-sm border border-soft">
             <li class="nav-item">
-                <a class="nav-link {{ !request('role') ? 'active bg-primary-clean text-white' : 'text-muted' }}"
-                    href="{{ route('admin.users.index', request()->except(['role', 'page'])) }}">
-                    <i class="bi bi-grid me-2"></i>Tất cả
-                </a>
-            </li>
-            <li class="nav-item">
                 <a class="nav-link {{ request('role') == 'student' ? 'active bg-primary-clean text-white' : 'text-muted' }}"
                     href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['role' => 'student'])) }}">
                     <i class="bi bi-mortarboard me-2"></i>Sinh viên
@@ -260,12 +254,25 @@
                     @if($users->count() > 0)
                         <!-- Bulk Actions Bar -->
                         <div id="bulkActionsBar" class="p-3 bg-body-tertiary border-bottom-soft d-none">
-                            <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div class="text-muted fs-0875">
                                     <span id="selectedCount">0</span> người dùng được chọn
                                 </div>
-                                <div class="d-flex gap-2">
-                                    {{-- Bulk Actions --}}
+                                <div class="d-flex gap-2 flex-wrap">
+                                    {{-- Batch Registration (Students only) --}}
+                                    @if(request('role') == 'student')
+                                        <select class="form-select form-select-sm" id="batchSelector" style="width: auto;">
+                                            <option value="">-- Chọn đợt --</option>
+                                            @foreach($batches as $batch)
+                                                <option value="{{ $batch->id }}">{{ $batch->code }} - {{ $batch->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="button" class="btn btn-success btn-sm" onclick="submitBulkRegister()">
+                                            <i class="bi bi-person-plus me-1"></i>Đăng ký vào đợt
+                                        </button>
+                                    @endif
+
+                                    {{-- Other Bulk Actions --}}
                                     <button type="button" class="btn btn-secondary-clean btn-sm"
                                         onclick="submitBulkActive(0)">Khóa</button>
                                     <button type="button" class="btn btn-primary-clean btn-sm" onclick="submitBulkActive(1)">Mở
@@ -288,21 +295,23 @@
                                         </th>
                                         <th>Người dùng</th>
 
-                                        @if(!request('role') || request('role') == 'admin')
+                                        @if(request('role') == 'admin')
                                             <th>Vai trò</th>
                                         @endif
 
-                                        @if(!request('role') || request('role') == 'student')
+                                        @if(request('role') == 'student')
                                             <th>
                                                 <a href="{{ request()->fullUrlWithQuery(['sort' => 'major', 'direction' => request('direction') === 'asc' ? 'desc' : 'asc']) }}"
                                                     class="text-decoration-none text-muted">
                                                     Ngành <i class="bi bi-arrow-down-up small ms-1"></i>
                                                 </a>
                                             </th>
-                                            <th>Đợt ĐK</th>
+                                            <th>Đợt hiện tại</th>
                                         @endif
 
                                         @if(request('role') == 'lecturer')
+                                            <th>Chuyên ngành</th>
+                                            <th>Đợt hiện tại</th>
                                             <th>Số lượng hướng dẫn</th>
                                         @endif
 
@@ -338,7 +347,7 @@
                                                 </div>
                                             </td>
 
-                                            @if(!request('role') || request('role') == 'admin')
+                                            @if(request('role') == 'admin')
                                                 <td>
                                                     @if($user->roles && $user->roles->count() > 0)
                                                         @foreach($user->roles as $role)
@@ -350,30 +359,57 @@
                                                 </td>
                                             @endif
 
-                                            @if(!request('role') || request('role') == 'student')
+                                            @if(request('role') == 'student')
                                                 <td>
                                                     <span title="{{ $user->major }}" data-bs-toggle="tooltip" class="small">
                                                         {{ \App\Constants\Major::getAbbreviation($user->major) }}
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    @if($user->studentBatches && $user->studentBatches->isNotEmpty())
-                                                        @foreach($user->studentBatches as $sb)
-                                                            <div class="badge bg-white text-dark border border-secondary-subtle mb-1"
-                                                                title="{{ $sb->batch->name ?? '' }}" data-bs-toggle="tooltip">
-                                                                {{ $sb->batch->code ?? Illuminate\Support\Str::limit($sb->batch->name, 15) }}
-                                                            </div>
-                                                        @endforeach
+                                                    @php
+                                                        // Find current batch for this student
+                                                        $studentCurrentBatch = isset($currentBatch) ? $user->studentBatches->first(function($sb) use ($currentBatch) {
+                                                            return $currentBatch && $sb->batch_id == $currentBatch->id;
+                                                        }) : null;
+                                                    @endphp
+                                                    @if($studentCurrentBatch && $studentCurrentBatch->batch)
+                                                        <div class="badge bg-success text-white"
+                                                            title="{{ $studentCurrentBatch->batch->name }}" data-bs-toggle="tooltip">
+                                                            {{ $studentCurrentBatch->batch->code }}
+                                                        </div>
                                                     @else
-                                                        <span class="text-muted small">-</span>
+                                                        <span class="text-muted small">Chưa đăng ký</span>
                                                     @endif
                                                 </td>
                                             @endif
 
                                             @if(request('role') == 'lecturer')
                                                 <td>
-                                                    {{-- Placeholder for load count, can be added later in controller if needed --}}
-                                                    <span class="text-muted small">-</span>
+                                                    <span title="{{ $user->major }}" data-bs-toggle="tooltip" class="small">
+                                                        {{ $user->major ?? '-' }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @php
+                                                        // Find current batch for this lecturer
+                                                        $lecturerCurrentBatch = isset($currentBatch) ? $user->batches->first(function($batch) use ($currentBatch) {
+                                                            return $currentBatch && $batch->id == $currentBatch->id;
+                                                        }) : null;
+                                                    @endphp
+                                                    @if($lecturerCurrentBatch)
+                                                        <div class="badge bg-info text-white"
+                                                            title="{{ $lecturerCurrentBatch->name }}" data-bs-toggle="tooltip">
+                                                            {{ $lecturerCurrentBatch->code }}
+                                                        </div>
+                                                    @else
+                                                        <span class="text-muted small">Không tham gia</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @php
+                                                        $superviseCount = $user->superviseProjects1()->count() + $user->superviseProjects2()->count();
+                                                    @endphp
+                                                    <span class="badge bg-secondary">{{ $superviseCount }}</span>
                                                 </td>
                                             @endif
 
@@ -408,10 +444,21 @@
                                                         class="btn btn-outline-secondary btn-sm" title="Xem chi tiết">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
-                                                    <a href="{{ route('admin.users.edit', $user->id) }}"
-                                                        class="btn btn-outline-primary btn-sm" title="Sửa thông tin">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" title="Sửa thông tin"
+                                                        data-bs-toggle="modal" data-bs-target="#editUserModal"
+                                                        onclick="openEditModal(
+                                                            {{ $user->id }},
+                                                            '{{ $user->username }}',
+                                                            '{{ $user->email }}',
+                                                            '{{ $user->display_name }}',
+                                                            '{{ $user->phone }}',
+                                                            '{{ $user->major }}',
+                                                            '{{ $user->class }}',
+                                                            {{ $user->active ? 1 : 0 }},
+                                                            '{{ $user->roles->first()->name ?? 'student' }}'
+                                                        )">
                                                         <i class="bi bi-pencil-square"></i>
-                                                    </a>
+                                                    </button>
                                                     @if($user->id !== auth()->id())
                                                         @if($user->active)
                                                             <form method="POST" action="{{ route('admin.users.deactivate', $user->id) }}"
@@ -616,6 +663,72 @@
                     updateSelectedCount();
                 }
 
+                function submitBulkRegister() {
+                    const batchId = document.getElementById('batchSelector').value;
+                    const checkboxes = document.querySelectorAll('.user-checkbox:checked');
+
+                    if (checkboxes.length === 0) {
+                        alert('Vui lòng chọn ít nhất 1 sinh viên!');
+                        return;
+                    }
+
+                    // If no batch selected, unregister students from all batches
+                    if (!batchId) {
+                        if (!confirm(`Bạn có chắc muốn HỦY ĐĂNG KÝ ${checkboxes.length} sinh viên khỏi tất cả các đợt?`)) {
+                            return;
+                        }
+                        
+                        // Create form for bulk unregister
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '/admin/batches/bulk-unregister';
+                        
+                        // CSRF token
+                        const csrfInput = document.createElement('input');
+                        csrfInput.type = 'hidden';
+                        csrfInput.name = '_token';
+                        csrfInput.value = '{{ csrf_token() }}';
+                        form.appendChild(csrfInput);
+                        
+                        // Add student IDs
+                        checkboxes.forEach(checkbox => {
+                            const input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = 'student_ids[]';
+                            input.value = checkbox.value;
+                            form.appendChild(input);
+                        });
+                        
+                        document.body.appendChild(form);
+                        form.submit();
+                        return;
+                    }
+
+                    // Create form and submit for registration
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = `/admin/batches/${batchId}/bulk-register`;
+
+                    // CSRF token
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = '_token';
+                    csrfInput.value = '{{ csrf_token() }}';
+                    form.appendChild(csrfInput);
+
+                    // Add student IDs
+                    checkboxes.forEach(checkbox => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'student_ids[]';
+                        input.value = checkbox.value;
+                        form.appendChild(input);
+                    });
+
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+
                 function submitBulkDelete() {
                     const form = document.getElementById('bulkDeleteForm');
                     if (!form) return;
@@ -630,5 +743,7 @@
                     form.submit();
                 }
             </script>
+
+    @include('admin.users.edit_modal')
 
 @endsection

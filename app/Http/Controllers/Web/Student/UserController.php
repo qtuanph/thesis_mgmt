@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Student;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +32,8 @@ class UserController extends Controller
         // Get available batches for registration - CHỈ HIỂN THỊ ĐỢT ĐANG CÓ THỂ ĐĂNG KÝ
         $allBatches = \App\Models\Batch::with(['semester', 'milestones'])
                                            ->whereHas('semester', function($q) {
-                                               $q->where('end_date', '>=', Carbon::today());
+                                               $q->where('start_date', '<=', Carbon::today())
+                                                 ->where('end_date', '>=', Carbon::today());
                                            })
                                            ->where('end_date', '>=', Carbon::today())
                                            ->orderBy('start_date', 'asc')
@@ -40,7 +42,7 @@ class UserController extends Controller
         // Lọc chỉ những đợt ĐANG TRONG thời gian đăng ký
         $availableBatches = $allBatches->filter(function($batch) {
             $registrationMilestone = $batch->milestones()
-                                          ->where('name', 'Chọn đợt làm đồ án')
+                                          ->where('name', MilestoneName::REGISTRATION)
                                           ->first();
             return $registrationMilestone && $registrationMilestone->isActive();
         })->take(3);

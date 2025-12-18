@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Student;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\Milestone;
 use App\Models\Notification;
@@ -49,24 +50,25 @@ class SubmissionController extends Controller
         $project = $user->projects;
 
         if (! $project) {
-            return back()->with('error', 'Bạn chưa có dự án.');
+            return back()->with('error', 'Bạn chưa có đồ án.');
         }
 
         // Check if supervisor is assigned
-        if (!$project->supervisor1) {
-             return back()->with('error', 'Chưa có giảng viên hướng dẫn. Bạn không thể nộp bài.');
+        if (! $project->supervisor1) {
+            return back()->with('error', 'Chưa có giảng viên hướng dẫn. Bạn không thể nộp bài.');
         }
 
         $milestone = Milestone::findOrFail($request->milestone_id);
 
         if ($milestone->batch_id !== $project->batch_id) {
-             return back()->withErrors(['error' => 'Giai đoạn không hợp lệ.']);
+            return back()->withErrors(['error' => 'Giai đoạn không hợp lệ.']);
         }
-        
+
         // Check timeline access
         if (! $milestone->isActive()) {
             $start = Carbon::parse($milestone->start_date)->format('d/m/Y');
             $end = Carbon::parse($milestone->end_date)->format('d/m/Y');
+
             return back()->withErrors(['error' => "❌ Không thể nộp bài! Thời gian nộp {$milestone->name} là từ {$start} đến {$end}"]);
         }
 
@@ -79,13 +81,13 @@ class SubmissionController extends Controller
             // Processing File
             $file = $request->file('file');
             $originalExtension = $file->getClientOriginalExtension();
-            
+
             $documentType = 'tài liệu'; // Default
-            
+
             // Standardize Filename: [StudentCode]_[Milestone]_[Timestamp]
             $safeMilestoneName = \Illuminate\Support\Str::slug($milestone->name);
-            $standardFileName = "{$user->username}_{$safeMilestoneName}." . $originalExtension;
-            
+            $standardFileName = "{$user->username}_{$safeMilestoneName}.".$originalExtension;
+
             $filePath = $file->storeAs('submissions/'.$project->code, $standardFileName);
 
             // Create submission
@@ -205,13 +207,13 @@ class SubmissionController extends Controller
     {
         switch ($type) {
             case 'proposal':
-                return ['Nộp đề cương'];
+                return [MilestoneName::PROPOSAL_SUBMISSION];
             case 'progress':
                 return ['Nộp báo cáo tiến độ'];
             case 'final':
-                return ['Nộp đồ án cuối cùng'];
+                return [MilestoneName::THESIS_SUBMISSION];
             default:
-                return ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
+                return [MilestoneName::PROPOSAL_SUBMISSION, 'Nộp báo cáo tiến độ', MilestoneName::THESIS_SUBMISSION];
         }
     }
 

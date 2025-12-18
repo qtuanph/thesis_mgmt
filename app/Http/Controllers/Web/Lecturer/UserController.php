@@ -95,7 +95,23 @@ class UserController extends Controller
      */
     public function updateProfile(Request $request)
     {
-        abort(403, 'Chỉ quản trị viên mới có quyền cập nhật hồ sơ giảng viên.');
+        $user = Auth::user();
+        
+        $request->validate([
+            'display_name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'major' => 'nullable|string|max:100', // Lĩnh vực nghiên cứu
+            'class' => 'nullable|string|max:100', // Bộ môn
+        ]);
+
+        $user->update([
+            'display_name' => $request->display_name,
+            'phone' => $request->phone,
+            'major' => $request->major,
+            'class' => $request->class,
+        ]);
+
+        return back()->with('success', 'Cập nhật thông tin thành công!');
     }
 
     /**

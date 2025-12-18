@@ -49,10 +49,10 @@
                 </h6>
                 <div class="row g-2 small">
                     <div class="col-md-6">
-                        <strong>Tên dự án:</strong> {{ $user->projects->title }}
+                        <strong>Tên đồ án:</strong> {{ $user->projects->title }}
                     </div>
                     <div class="col-md-6">
-                        <strong>Mã dự án:</strong> {{ $user->projects->code }}
+                        <strong>Mã đồ án:</strong> {{ $user->projects->code }}
                     </div>
                     @if($user->projects->supervisor1)
                         <div class="col-md-6">
@@ -78,7 +78,7 @@
                             <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor1" required>
                             <div>
                                 <div class="fw-semibold">Đổi GVHD chính</div>
-                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn chính của dự án</div>
+                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn chính của đồ án</div>
                                 <div class="small text-muted mt-1">Hiện tại: {{ $user->projects->supervisor1->display_name ?? $user->projects->supervisor1->username }}</div>
                             </div>
                         </label>
@@ -89,7 +89,7 @@
                             <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor2" required>
                             <div>
                                 <div class="fw-semibold">Đổi GVHD phụ</div>
-                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn phụ của dự án</div>
+                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn phụ của đồ án</div>
                                 <div class="small text-muted mt-1">Hiện tại: {{ $user->projects->supervisor2->display_name ?? $user->projects->supervisor2->username }}</div>
                             </div>
                         </label>
@@ -100,7 +100,7 @@
                             <input class="form-check-input mt-1" type="radio" name="request_type" value="add_supervisor2" required>
                             <div>
                                 <div class="fw-semibold">Thêm GVHD phụ</div>
-                                <div class="text-muted small">Thêm giảng viên hướng dẫn phụ mới cho dự án</div>
+                                <div class="text-muted small">Thêm giảng viên hướng dẫn phụ mới cho đồ án</div>
                                 <div class="small text-success mt-1"><i class="bi bi-plus-circle me-1"></i>Hiện chưa có GVHD phụ</div>
                             </div>
                         </label>
@@ -155,7 +155,7 @@
                 <ul class="mb-0 small">
                     <li>Yêu cầu sẽ được gửi đến admin để xem xét</li>
                     <li>Thời gian xử lý: 1-2 ngày làm việc</li>
-                    <li>Nếu được duyệt, GVHD trong dự án sẽ tự động cập nhật</li>
+                    <li>Nếu được duyệt, GVHD trong đồ án sẽ tự động cập nhật</li>
                     <li>Chỉ có thể có 1 yêu cầu đang chờ xử lý tại một thời điểm</li>
                     <li>Bạn có thể hủy yêu cầu nếu còn ở trạng thái "Chờ xử lý"</li>
                 </ul>

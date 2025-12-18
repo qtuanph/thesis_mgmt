@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Student;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\Milestone;
 use App\Models\Project;
@@ -31,11 +32,11 @@ class ProjectController extends Controller
 
         if (! $project) {
             return redirect()->route('student.register.index')
-                ->with('info', 'Bạn chưa có dự án. Hãy đăng ký đợt đồ án để bắt đầu.');
+                ->with('info', 'Bạn chưa có đồ án. Hãy đăng ký đợt đồ án để bắt đầu.');
         }
 
         // Get milestones for timeline (Restricted to Submission Types)
-        $targetMilestones = ['Nộp đề cương', 'Nộp đồ án', 'Nộp đồ án cuối cùng'];
+        $targetMilestones = [MilestoneName::PROPOSAL_SUBMISSION, MilestoneName::THESIS_SUBMISSION, MilestoneName::THESIS_SUBMISSION];
         $rawMilestones = $project->batch ? $project->batch->milestones()
             ->whereIn('name', $targetMilestones)
             ->orderBy('start_date', 'asc')
@@ -90,9 +91,9 @@ class ProjectController extends Controller
         $canEditTopic = false;
         if ($project->batch) {
             // Check "Nộp đề cương chi tiết" first, then "Nộp đề cương"
-            $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương chi tiết')->first();
+            $outlineMilestone = $project->batch->milestones()->where('name', MilestoneName::PROPOSAL_SUBMISSION)->first();
             if (! $outlineMilestone) {
-                $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương')->first();
+                $outlineMilestone = $project->batch->milestones()->where('name', MilestoneName::PROPOSAL_SUBMISSION)->first();
             }
 
             if ($outlineMilestone) {
@@ -115,14 +116,14 @@ class ProjectController extends Controller
 
         if (! $project) {
             return redirect()->route('student.register.index')
-                ->with('error', 'Bạn chưa có dự án để chỉnh sửa.');
+                ->with('error', 'Bạn chưa có đồ án để chỉnh sửa.');
         }
 
         // Cho phép chỉnh sửa nếu còn trong giai đoạn "Nộp đề cương" (để SV có thể đổi tên/mô tả)
         $proposalWindowActive = false;
         if ($project->batch_id) {
             $proposal = Milestone::where('batch_id', $project->batch_id)
-                ->where('name', 'Nộp đề cương')
+                ->where('name', MilestoneName::PROPOSAL_SUBMISSION)
                 ->first();
             $proposalWindowActive = $proposal ? $proposal->isActive() : false;
         }
@@ -151,14 +152,14 @@ class ProjectController extends Controller
 
         if (! $project) {
             return redirect()->route('student.project')
-                ->with('error', 'Không thể cập nhật dự án này.');
+                ->with('error', 'Không thể cập nhật đồ án này.');
         }
 
         // Chỉ cho phép cập nhật nếu còn ở draft hoặc đang trong giai đoạn "Nộp đề cương"
         $proposalWindowActive = false;
         if ($project->batch_id) {
             $proposal = Milestone::where('batch_id', $project->batch_id)
-                ->where('name', 'Nộp đề cương')
+                ->where('name', MilestoneName::PROPOSAL_SUBMISSION)
                 ->first();
             $proposalWindowActive = $proposal ? $proposal->isActive() : false;
         }
@@ -176,7 +177,7 @@ class ProjectController extends Controller
             ]);
 
             return redirect()->route('student.project')
-                ->with('success', 'Cập nhật thông tin dự án thành công!');
+                ->with('success', 'Cập nhật thông tin đồ án thành công!');
 
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Lỗi cập nhật: '.$e->getMessage()])->withInput();
@@ -199,21 +200,21 @@ class ProjectController extends Controller
         $project = $user->projects;
 
         if (! $project) {
-            return back()->with('error', 'Không tìm thấy dự án.');
+            return back()->with('error', 'Không tìm thấy đồ án.');
         }
 
         // Check Milestone "Nộp đề cương chi tiết" (Preferred) or "Nộp đề cương"
         $outlineMilestone = null;
         if ($project->batch) {
-            $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương chi tiết')->first();
+            $outlineMilestone = $project->batch->milestones()->where('name', MilestoneName::PROPOSAL_SUBMISSION)->first();
             if (! $outlineMilestone) {
-                $outlineMilestone = $project->batch->milestones()->where('name', 'Nộp đề cương')->first();
+                $outlineMilestone = $project->batch->milestones()->where('name', MilestoneName::PROPOSAL_SUBMISSION)->first();
             }
         }
 
         if (! $outlineMilestone) {
             if ($project->status == 'completed' || $project->status == 'graded') {
-                return back()->with('error', 'Dự án đã kết thúc.');
+                return back()->with('error', 'Đồ án đã kết thúc.');
             }
         } elseif ($outlineMilestone->hasEnded()) {
             return back()->with('error', 'Đã hết thời hạn chỉnh sửa đề tài (Hạn nộp đề cương đã qua).');
@@ -246,9 +247,9 @@ class ProjectController extends Controller
 
         $requiredMilestones = $project->batch->milestones()
             ->whereIn('name', [
-                'Nộp đề cương',
+                MilestoneName::PROPOSAL_SUBMISSION,
                 'Nộp báo cáo tiến độ',
-                'Nộp đồ án cuối cùng',
+                MilestoneName::THESIS_SUBMISSION,
             ])
             ->count();
 
@@ -259,9 +260,9 @@ class ProjectController extends Controller
         $completedSubmissions = $project->submissions()
             ->whereHas('milestone', function ($q) {
                 $q->whereIn('name', [
-                    'Nộp đề cương',
+                    MilestoneName::PROPOSAL_SUBMISSION,
                     'Nộp báo cáo tiến độ',
-                    'Nộp đồ án cuối cùng',
+                    MilestoneName::THESIS_SUBMISSION,
                 ]);
             })
             ->distinct('milestone_id')

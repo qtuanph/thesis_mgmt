@@ -34,9 +34,10 @@ class Major
      */
     public static function getAbbreviation(?string $name): string
     {
-        if (!$name) {
+        if (! $name) {
             return '';
         }
+
         return self::ABBREVIATIONS[$name] ?? $name;
     }
 }

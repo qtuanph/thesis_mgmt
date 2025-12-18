@@ -138,7 +138,7 @@
                         </div>
                         <div class="mb-2">
                             <i class="bi bi-check-circle text-success me-2"></i>
-                            Quản lý dự án và đồ án
+                            Quản lý đồ án và đồ án
                         </div>
                         <div class="mb-2">
                             <i class="bi bi-check-circle text-success me-2"></i>

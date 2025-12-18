@@ -143,7 +143,7 @@
                         <hr>
 
                         <form method="POST" action="{{ route('admin.public-library.destroy', $publicProject->id) }}"
-                            onsubmit="return confirm('Xóa dự án này khỏi thư viện công khai?\n\nLưu ý: File ZIP sẽ bị xóa và dự án gốc sẽ chuyển về trạng thái Completed.')">
+                            onsubmit="return confirm('Xóa đồ án này khỏi thư viện công khai?\n\nLưu ý: File ZIP sẽ bị xóa và đồ án gốc sẽ chuyển về trạng thái Completed.')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-secondary-clean w-100">

@@ -17,25 +17,34 @@
         <div class="card-body">
             <div class="row text-center">
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-                        <div class="mt-2 fw-semibold">Bước 1: Chọn đợt đồ án</div>
-                        <span class="badge bg-success mt-1">Hoàn thành</span>
-                    </div>
+                    <a href="{{ route('student.register.index', ['step' => 1]) }}" class="text-decoration-none text-dark">
+                        <div class="p-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                            <div class="mt-2 fw-semibold">Bước 1: Chọn đợt đồ án</div>
+                            <span class="badge bg-success mt-1">Hoàn thành</span>
+                            <div class="mt-2 text-primary small"><i class="bi bi-pencil-square me-1"></i>Chỉnh sửa</div>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-                        <div class="mt-2 fw-semibold">Bước 2: Chọn giảng viên</div>
-                        <span class="badge bg-success mt-1">Hoàn thành</span>
-                    </div>
+                    <a href="{{ route('student.register.index', ['step' => 2]) }}" class="text-decoration-none text-dark">
+                        <div class="p-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                            <div class="mt-2 fw-semibold">Bước 2: Chọn giảng viên</div>
+                            <span class="badge bg-success mt-1">Hoàn thành</span>
+                            <div class="mt-2 text-primary small"><i class="bi bi-pencil-square me-1"></i>Chỉnh sửa</div>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-                        <div class="mt-2 fw-semibold">Bước 3: Đăng ký đề tài</div>
-                        <span class="badge bg-success mt-1">Hoàn thành</span>
-                    </div>
+                    <a href="{{ route('student.register.index', ['step' => 3]) }}" class="text-decoration-none text-dark">
+                        <div class="p-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                            <div class="mt-2 fw-semibold">Bước 3: Đăng ký đề tài</div>
+                            <span class="badge bg-success mt-1">Hoàn thành</span>
+                            <div class="mt-2 text-primary small"><i class="bi bi-pencil-square me-1"></i>Chỉnh sửa</div>
+                        </div>
+                    </a>
                 </div>
             </div>
         </div>
@@ -115,6 +124,22 @@
                                     </div>
                                 @endif
                             </div>
+                            @if(isset($canRequestChange) && $canRequestChange)
+                                <div class="card-footer-clean border-top p-3 bg-light">
+                                    @if(isset($hasPendingRequest) && $hasPendingRequest)
+                                        <a href="{{ route('student.change-requests.index') }}" class="btn btn-warning btn-sm w-100">
+                                            <i class="bi bi-hourglass-split me-1"></i>Đang chờ duyệt thay đổi
+                                        </a>
+                                    @else
+                                        <a href="{{ route('student.change-requests.create') }}"
+                                            class="btn btn-outline-primary btn-sm w-100">
+                                            <i class="bi bi-arrow-repeat me-1"></i>Yêu cầu thay đổi GVHD
+                                        </a>
+                                        <div class="form-text text-center small mt-1 text-muted">Chỉ khả dụng trong đợt phân công
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>

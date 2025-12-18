@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web\Lecturer;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\{Project, User, Submission, Notification};
 use Illuminate\Http\{Request, RedirectResponse};
@@ -31,10 +32,10 @@ class ProjectController extends Controller
 
         // Kiểm tra quyền truy cập
         if ($project->supervisor_id1 !== $user->id && $project->supervisor_id2 !== $user->id) {
-            abort(403, 'Bạn không có quyền xem dự án này');
+            abort(403, 'Bạn không có quyền xem đồ án này');
         }
 
-        // Thống kê dự án
+        // Thống kê đồ án
         $projectStats = [
             'total_submissions' => $project->submissions->count(),
             'feedback_submissions' => $project->submissions->whereNotNull('feedback')->count(),
@@ -44,7 +45,7 @@ class ProjectController extends Controller
         ];
 
         // Milestone + trạng thái nộp bài - CHỈ HIỂN THỊ MILESTONE CÓ NỘP BÀI
-        $submissionMilestones = ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
+        $submissionMilestones = [MilestoneName::PROPOSAL_SUBMISSION, 'Nộp báo cáo tiến độ', MilestoneName::THESIS_SUBMISSION];
         $milestones = $project->batch->milestones
             ->whereIn('name', $submissionMilestones)
             ->map(function ($milestone) use ($project) {
@@ -194,12 +195,12 @@ class ProjectController extends Controller
     }
 
     /**
-     * Tính % hoàn thành dự án dựa trên các mốc bắt buộc.
+     * Tính % hoàn thành đồ án dựa trên các mốc bắt buộc.
      */
     private function calculateCompletionRate($project)
     {
         $requiredMilestones = $project->batch->milestones()
-            ->whereIn('name', ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'])
+            ->whereIn('name', [MilestoneName::PROPOSAL_SUBMISSION, 'Nộp báo cáo tiến độ', MilestoneName::THESIS_SUBMISSION])
             ->count();
 
         if ($requiredMilestones == 0) {
@@ -207,7 +208,7 @@ class ProjectController extends Controller
         }
 
         $completed = $project->submissions()->whereHas('milestone', fn($q) =>
-            $q->whereIn('name', ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'])
+            $q->whereIn('name', [MilestoneName::PROPOSAL_SUBMISSION, 'Nộp báo cáo tiến độ', MilestoneName::THESIS_SUBMISSION])
         )->count();
 
         return round(($completed / $requiredMilestones) * 100);
@@ -219,7 +220,7 @@ class ProjectController extends Controller
     private function getMissingSubmissions($project)
     {
         $required = $project->batch->milestones()
-            ->whereIn('name', ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'])
+            ->whereIn('name', [MilestoneName::PROPOSAL_SUBMISSION, 'Nộp báo cáo tiến độ', MilestoneName::THESIS_SUBMISSION])
             ->get();
 
         $submittedIds = $project->submissions->pluck('milestone_id')->toArray();

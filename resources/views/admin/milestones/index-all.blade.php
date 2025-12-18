@@ -125,15 +125,15 @@
         // 6 milestones chuẩn có sẵn
         const standardMilestones = [
             {
-                name: 'Chọn đợt làm đồ án',
+                name: '{{ \App\Constants\MilestoneName::REGISTRATION }}',
                 description: 'Thời gian sinh viên đăng ký chọn đợt đồ án phù hợp'
             },
             {
-                name: 'Phân công Giảng viên hướng dẫn',
+                name: '{{ \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT }}',
                 description: 'Thời gian phân công giảng viên cho sinh viên'
             },
             {
-                name: 'Nộp đề cương',
+                name: '{{ \App\Constants\MilestoneName::PROPOSAL_SUBMISSION }}',
                 description: 'Thời gian sinh viên nộp đề cương đồ án'
             },
             {
@@ -141,7 +141,7 @@
                 description: 'Thời gian sinh viên nộp báo cáo tiến độ giữa kỳ'
             },
             {
-                name: 'Nộp đồ án cuối cùng',
+                name: '{{ \App\Constants\MilestoneName::THESIS_SUBMISSION }}',
                 description: 'Thời gian sinh viên hoàn thành và nộp đồ án tốt nghiệp'
             },
             {
@@ -159,7 +159,7 @@
             // Reset batch dropdown
             batchSelect.innerHTML = '<option value="">-- Chọn đợt đồ án --</option>';
             batchSelect.disabled = true;
-            
+
             // Reset UI
             showEmptyState();
 
@@ -178,47 +178,47 @@
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                 }
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    availableBatches = data.batches;
-                    
-                    // Populate batch dropdown với CODE tối giản
-                    batchSelect.innerHTML = '<option value="">-- Chọn đợt đồ án --</option>';
-                    
-                    data.batches.forEach(batch => {
-                        const option = document.createElement('option');
-                        option.value = batch.id;
-                        // HIỂN THỊ CHỈ CODE THÔI cho tối giản
-                        option.textContent = batch.code;
-                        option.setAttribute('data-start', batch.start_date);
-                        option.setAttribute('data-end', batch.end_date);
-                        option.setAttribute('data-completed', batch.is_completed);
-                        
-                        // Disable completed batches
-                        if (batch.is_completed) {
-                            option.textContent += ' (Đã hoàn thành)';
-                            option.disabled = true;
-                            option.style.color = '#6c757d';
-                        }
-                        
-                        batchSelect.appendChild(option);
-                    });
-                    
-                    batchSelect.disabled = false;
-                } else {
-                    throw new Error(data.message || 'Lỗi tải đợt đồ án');
-                }
-            })
-            .catch(error => {
-                batchSelect.innerHTML = '<option value="">Lỗi tải dữ liệu</option>';
-                showAlert('danger', 'Lỗi tải đợt đồ án: ' + error.message);
-            });
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        availableBatches = data.batches;
+
+                        // Populate batch dropdown với CODE tối giản
+                        batchSelect.innerHTML = '<option value="">-- Chọn đợt đồ án --</option>';
+
+                        data.batches.forEach(batch => {
+                            const option = document.createElement('option');
+                            option.value = batch.id;
+                            // HIỂN THỊ CHỈ CODE THÔI cho tối giản
+                            option.textContent = batch.code;
+                            option.setAttribute('data-start', batch.start_date);
+                            option.setAttribute('data-end', batch.end_date);
+                            option.setAttribute('data-completed', batch.is_completed);
+
+                            // Disable completed batches
+                            if (batch.is_completed) {
+                                option.textContent += ' (Đã hoàn thành)';
+                                option.disabled = true;
+                                option.style.color = '#6c757d';
+                            }
+
+                            batchSelect.appendChild(option);
+                        });
+
+                        batchSelect.disabled = false;
+                    } else {
+                        throw new Error(data.message || 'Lỗi tải đợt đồ án');
+                    }
+                })
+                .catch(error => {
+                    batchSelect.innerHTML = '<option value="">Lỗi tải dữ liệu</option>';
+                    showAlert('danger', 'Lỗi tải đợt đồ án: ' + error.message);
+                });
         }
 
         // ENHANCED: Load milestones với completed check
@@ -260,29 +260,29 @@
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                 }
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    milestones = data.milestones || [];
-                    renderMilestones();
-                    showMilestonesContainer();
-                } else {
-                    if (data.batch_status === 'completed') {
-                        showCompletedWarning();
-                    } else {
-                        throw new Error(data.error || 'Lỗi tải milestones');
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                     }
-                }
-            })
-            .catch(error => {
-                showAlert('danger', 'Lỗi tải milestones: ' + error.message);
-                showEmptyState();
-            });
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        milestones = data.milestones || [];
+                        renderMilestones();
+                        showMilestonesContainer();
+                    } else {
+                        if (data.batch_status === 'completed') {
+                            showCompletedWarning();
+                        } else {
+                            throw new Error(data.error || 'Lỗi tải milestones');
+                        }
+                    }
+                })
+                .catch(error => {
+                    showAlert('danger', 'Lỗi tải milestones: ' + error.message);
+                    showEmptyState();
+                });
         }
 
         // NEW: Show completed warning
@@ -310,13 +310,13 @@
         // FIX: formatDateForDisplay - CHỈ PARSE DATE, KHÔNG TIMEZONE
         function formatDateForDisplay(dateString) {
             if (!dateString) return '';
-            
+
             // Nếu là YYYY-MM-DD format - KHÔNG DÙNG Date OBJECT ĐỂ TRÁNH TIMEZONE
             if (typeof dateString === 'string' && dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
                 const parts = dateString.split('-');
                 return `${parts[2]}/${parts[1]}/${parts[0]}`; // DD/MM/YYYY
             }
-            
+
             // Nếu là datetime format - EXTRACT DATE PART
             if (typeof dateString === 'string' && dateString.includes('T')) {
                 const datePart = dateString.split('T')[0];
@@ -325,7 +325,7 @@
                     return `${parts[2]}/${parts[1]}/${parts[0]}`; // DD/MM/YYYY
                 }
             }
-            
+
             // Fallback - TRY TO EXTRACT DATE ONLY
             try {
                 // CHỈ LẤY DATE PART, KHÔNG DÙNG new Date() ĐỂ TRÁNH TIMEZONE
@@ -344,12 +344,12 @@
         // CLEANED formatDateForInput - CHỈ EXTRACT DATE PART
         function formatDateForInput(dateString) {
             if (!dateString) return '';
-            
+
             // Nếu đã đúng format YYYY-MM-DD thì return luôn
             if (typeof dateString === 'string' && dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
                 return dateString;
             }
-            
+
             // XỬ LÝ DATETIME FORMAT TỪ API: "2025-08-19T17:00:00.000000Z"
             if (typeof dateString === 'string' && dateString.includes('T')) {
                 const datePart = dateString.split('T')[0];
@@ -357,7 +357,7 @@
                     return datePart;
                 }
             }
-            
+
             // XỬ LÝ CÁC FORMAT KHÁC - CHỈ LẤY 10 KÝ TỰ ĐẦU
             try {
                 const dateOnly = dateString.toString().substring(0, 10);
@@ -373,68 +373,68 @@
         function renderMilestones() {
             const tbody = document.getElementById('milestonesTableBody');
             tbody.innerHTML = '';
-            
+
             // KIỂM TRA: Phải có đúng 6 milestones từ database
             if (!milestones || milestones.length !== 6) {
                 showAlert('danger', `❌ Lỗi: Đợt này có ${milestones?.length || 0} milestones, cần đúng 6. Dữ liệu không hợp lệ!`);
                 showEmptyState();
                 return;
             }
-            
+
             // RENDER 6 MILESTONES THEO THỨ TỰ CỐ ĐỊNH
             milestones.forEach((milestone, index) => {
                 if (!milestone.id) {
                     return;
                 }
-                
+
                 // FORMAT DATES PROPERLY
                 const formattedStartDate = formatDateForInput(milestone.start_date);
                 const formattedEndDate = formatDateForInput(milestone.end_date);
-                
+
                 const status = getStatus(formattedStartDate, formattedEndDate);
                 const row = document.createElement('tr');
-                
+
                 // SPECIAL STYLING cho "Chọn đợt làm đồ án"
                 const specialClass = index === 0 ? 'table-info' : '';
                 const milestoneIcon = index === 0 ? '🎯' : (index + 1);
-                
+
                 row.className = specialClass;
                 row.innerHTML = `
-                    <td class="text-center fw-bold">${milestoneIcon}</td>
-                    <td class="fw-semibold ${index === 0 ? 'text-info' : 'text-danger'}">
-                        ${milestone.name}
-                        <input type="hidden" value="${milestone.id}" data-field="id" data-index="${index}">
-                        <input type="hidden" value="${milestone.name}" data-field="name" data-index="${index}">
-                    </td>
-                    <td>
-                        <input type="text" class="form-control form-control-sm" 
-                               value="${milestone.description || ''}" 
-                               data-field="description" data-index="${index}"
-                               onchange="updateMilestone(${index}, 'description', this.value)"
-                               placeholder="Mô tả milestone">
-                    </td>
-                    <td>
-                        <input type="date" class="form-control form-control-sm" 
-                               value="${formattedStartDate}" 
-                               min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
-                               max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
-                               data-field="start_date" data-index="${index}"
-                               onchange="updateMilestone(${index}, 'start_date', this.value)">
-                    </td>
-                    <td>
-                        <input type="date" class="form-control form-control-sm" 
-                               value="${formattedEndDate}" 
-                               min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
-                               max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
-                               data-field="end_date" data-index="${index}"
-                               onchange="updateMilestone(${index}, 'end_date', this.value)">
-                    </td>
-                    <td><span class="badge bg-${status.class} small">${status.text}</span></td>
-                `;
-                
+                        <td class="text-center fw-bold">${milestoneIcon}</td>
+                        <td class="fw-semibold ${index === 0 ? 'text-info' : 'text-danger'}">
+                            ${milestone.name}
+                            <input type="hidden" value="${milestone.id}" data-field="id" data-index="${index}">
+                            <input type="hidden" value="${milestone.name}" data-field="name" data-index="${index}">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" 
+                                   value="${milestone.description || ''}" 
+                                   data-field="description" data-index="${index}"
+                                   onchange="updateMilestone(${index}, 'description', this.value)"
+                                   placeholder="Mô tả milestone">
+                        </td>
+                        <td>
+                            <input type="date" class="form-control form-control-sm" 
+                                   value="${formattedStartDate}" 
+                                   min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
+                                   max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
+                                   data-field="start_date" data-index="${index}"
+                                   onchange="updateMilestone(${index}, 'start_date', this.value)">
+                        </td>
+                        <td>
+                            <input type="date" class="form-control form-control-sm" 
+                                   value="${formattedEndDate}" 
+                                   min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
+                                   max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
+                                   data-field="end_date" data-index="${index}"
+                                   onchange="updateMilestone(${index}, 'end_date', this.value)">
+                        </td>
+                        <td><span class="badge bg-${status.class} small">${status.text}</span></td>
+                    `;
+
                 tbody.appendChild(row);
             });
-            
+
             document.getElementById('saveBtn').disabled = false;
         }
 
@@ -450,7 +450,7 @@
                 alert('❌ Lỗi: Cần đúng 6 milestones để lưu!');
                 return;
             }
-            
+
             // VALIDATION: Tất cả milestones phải có ID (từ database)
             for (let i = 0; i < 6; i++) {
                 const milestone = milestones[i];
@@ -458,33 +458,33 @@
                     alert(`❌ Lỗi: Milestone ${i + 1} thiếu ID! Không thể cập nhật.`);
                     return;
                 }
-                
+
                 if (!milestone.start_date || !milestone.end_date) {
                     alert(`❌ Lỗi: Milestone "${milestone.name}" thiếu thời gian!`);
                     return;
                 }
-                
+
                 // Validation thời gian trong khoảng batch
                 const milestoneStart = new Date(milestone.start_date);
                 const milestoneEnd = new Date(milestone.end_date);
                 const batchStart = new Date(currentBatch.start_date);
                 const batchEnd = new Date(currentBatch.end_date);
-                
+
                 if (milestoneStart < batchStart || milestoneEnd > batchEnd) {
                     alert(`❌ Lỗi: Milestone "${milestone.name}" vượt quá thời gian đợt!\n\nThời gian đợt: ${currentBatch.start_date} → ${currentBatch.end_date}\nMilestone: ${milestone.start_date} → ${milestone.end_date}`);
                     return;
                 }
-                
+
                 if (milestoneEnd <= milestoneStart) {
                     alert(`❌ Lỗi: Milestone "${milestone.name}" - ngày kết thúc phải sau ngày bắt đầu!`);
                     return;
                 }
             }
-            
+
             const saveBtn = document.getElementById('saveBtn');
             saveBtn.disabled = true;
             saveBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Đang cập nhật 6 milestones...';
-            
+
             const data = {
                 batch_id: currentBatch.id,
                 milestones: milestones.map(m => ({
@@ -495,9 +495,9 @@
                     end_date: m.end_date
                 }))
             };
-            
+
             console.log('Saving milestones with IDs:', data);
-            
+
             fetch('/admin/milestones/batch/update', {
                 method: 'POST',
                 headers: {
@@ -507,25 +507,25 @@
                 },
                 body: JSON.stringify(data)
             })
-            .then(response => response.json())
-            .then(data => {
-                console.log('Save response:', data);
-                
-                if (data.success) {
-                    alert('✅ ' + data.message);
-                    loadMilestones(); // Reload để lấy dữ liệu mới
-                } else {
-                    throw new Error(data.error || 'Có lỗi xảy ra khi cập nhật');
-                }
-            })
-            .catch(error => {
-                console.error('Error saving:', error);
-                alert('❌ Lỗi cập nhật: ' + error.message);
-            })
-            .finally(() => {
-                saveBtn.disabled = false;
-                saveBtn.innerHTML = '<i class="bi bi-floppy-fill me-2"></i>Lưu thay đổi';
-            });
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Save response:', data);
+
+                    if (data.success) {
+                        alert('✅ ' + data.message);
+                        loadMilestones(); // Reload để lấy dữ liệu mới
+                    } else {
+                        throw new Error(data.error || 'Có lỗi xảy ra khi cập nhật');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving:', error);
+                    alert('❌ Lỗi cập nhật: ' + error.message);
+                })
+                .finally(() => {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="bi bi-floppy-fill me-2"></i>Lưu thay đổi';
+                });
         }
 
         function getStatus(startDate, endDate) {
@@ -573,12 +573,12 @@
         // CLEANED formatDateForInput - removed excessive logging
         function formatDateForInput(dateString) {
             if (!dateString) return '';
-            
+
             // Nếu đã đúng format YYYY-MM-DD thì return luôn
             if (typeof dateString === 'string' && dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
                 return dateString;
             }
-            
+
             // XỬ LÝ DATETIME FORMAT TỪ API: "2025-08-19T17:00:00.000000Z"
             if (typeof dateString === 'string' && dateString.includes('T')) {
                 const datePart = dateString.split('T')[0];
@@ -586,16 +586,16 @@
                     return datePart;
                 }
             }
-            
+
             // XỬ LÝ CÁC FORMAT KHÁC - FALLBACK
             try {
                 const date = new Date(dateString);
                 if (isNaN(date.getTime())) return '';
-                
+
                 const year = date.getUTCFullYear();
                 const month = String(date.getUTCMonth() + 1).padStart(2, '0');
                 const day = String(date.getUTCDate()).padStart(2, '0');
-                
+
                 return `${year}-${month}-${day}`;
             } catch (error) {
                 return '';
@@ -606,10 +606,10 @@
             const alertContainer = document.createElement('div');
             alertContainer.className = `alert alert-${type} alert-dismissible fade show mb-4`;
             alertContainer.innerHTML = `
-                <i class="bi bi-exclamation-triangle me-2"></i>${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            `;
-            
+                    <i class="bi bi-exclamation-triangle me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+
             // Insert at the top of the dashboard content
             const dashboardContent = document.querySelector('.admin-dashboard-container');
             dashboardContent.insertBefore(alertContainer, dashboardContent.firstChild);

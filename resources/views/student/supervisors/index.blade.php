@@ -257,7 +257,8 @@
                     <div class="border rounded p-3">
                         <h6 class="text-warning"><i class="bi bi-person-plus-fill me-2"></i>Thêm GVHD 2</h6>
                         <small class="text-muted">
-                            Có thể thêm GVHD 2 trong thời gian "Phân công Giảng viên hướng dẫn" để được hỗ trợ thêm.
+                            Có thể thêm GVHD 2 trong thời gian "{{ \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT }}"
+                            để được hỗ trợ thêm.
                         </small>
                     </div>
                 </div>
@@ -267,7 +268,8 @@
                 <small>
                     <i class="bi bi-lightbulb me-2"></i>
                     <strong>Lưu ý:</strong>
-                    - Chỉ có thể thêm/thay đổi GVHD trong thời gian "Phân công Giảng viên hướng dẫn"
+                    - Chỉ có thể thêm/thay đổi GVHD trong thời gian
+                    "{{ \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT }}"
                     - GVHD 2 là tùy chọn, không bắt buộc
                     - Mỗi đồ án chỉ được gửi 1 yêu cầu thay đổi trong mỗi giai đoạn
                     - Quyết định cuối cùng thuộc về Ban quản lý đào tạo

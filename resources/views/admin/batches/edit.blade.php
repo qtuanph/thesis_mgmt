@@ -1,146 +1,35 @@
-@extends('layouts.admin_layout')
-
-@section('page-title', 'Chỉnh sửa đợt đồ án - Admin')
-@section('nav-batches', 'active')
-
-@section('dashboard-content')
-
-<div class="page-header">
-    <div class="d-flex justify-content-between align-items-center">
-        <div>
-            <h1 class="mb-0">Chỉnh sửa đợt đồ án</h1>
-            <div class="breadcrumb-text">Quản trị / Đợt đồ án / Chỉnh sửa</div>
-        </div>
-        <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
-            <i class="bi bi-arrow-left me-1"></i>Quay lại
-        </a>
-    </div>
-    <div class="mt-3 text-muted fs-0875">Cập nhật thông tin và thời gian đợt đồ án</div>
-</div>
-
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
-
-@if ($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Có lỗi xảy ra!</h6>
-        <ul class="mb-0">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
-
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card-clean">
-            <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin đợt đồ án: {{ $batch->code }}</div>
+<!-- Edit Batch Modal -->
+<div class="modal fade" id="editBatchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Chỉnh sửa thời gian đợt đồ án</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="card-body">
-                
-                <!-- Thông tin hiện tại -->
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <div class="border-soft rounded-2 p-3">
-                            <strong>Mã đợt:</strong> {{ $batch->code }}<br>
-                            <strong>Học kỳ:</strong> {{ $batch->semester->name }}<br>
-                            <strong>Năm học:</strong> {{ $batch->semester->academic_year }}
-                        </div>
+            <form action="" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-body p-4">
+                    <div class="alert alert-info small mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Bạn chỉ có thể thay đổi thời gian. Tên đợt là cố định.
                     </div>
-                    <div class="col-md-6">
-                        <div class="border-soft rounded-2 p-3">
-                            <strong>Hiện tại:</strong><br>
-                            {{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} - 
-                            {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}<br>
-                            <strong>Số milestones:</strong> {{ $batch->milestones->count() }}
-                        </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ngày bắt đầu</label>
+                        <input type="date" class="form-control" name="start_date" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ngày kết thúc</label>
+                        <input type="date" class="form-control" name="end_date" required>
                     </div>
                 </div>
-
-                <form action="{{ route('admin.batches.update', $batch->id) }}" method="POST">
-                    @csrf
-                    @method('PUT')
-                    
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label for="name" class="form-label fw-semibold text-danger">Tên đợt đồ án</label>
-                <input type="text" 
-                    class="form-control @error('name') is-invalid @enderror" 
-                                   id="name" 
-                                   name="name" 
-                                   value="{{ old('name', $batch->name) }}" 
-                                   required
-                                   placeholder="VD: Đợt 1 HK1 năm học 2025-2026">
-                            @error('name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="start_date" class="form-label fw-semibold text-danger">Ngày bắt đầu</label>
-                <input type="date" 
-                    class="form-control @error('start_date') is-invalid @enderror" 
-                                   id="start_date" 
-                                   name="start_date" 
-                                   value="{{ old('start_date', $batch->start_date->format('Y-m-d')) }}" 
-                                   required>
-                            @error('start_date')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="end_date" class="form-label fw-semibold text-danger">Ngày kết thúc</label>
-                <input type="date" 
-                    class="form-control @error('end_date') is-invalid @enderror" 
-                                   id="end_date" 
-                                   name="end_date" 
-                                   value="{{ old('end_date', $batch->end_date->format('Y-m-d')) }}" 
-                                   required>
-                            @error('end_date')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <!-- Warning về milestones -->
-                    @if($batch->milestones->count() > 0)
-                        <div class="alert alert-warning mt-4">
-                            <h6 class="alert-heading">
-                                <i class="bi bi-exclamation-triangle me-2"></i>Lưu ý về Milestones
-                            </h6>
-                            <p class="mb-2">
-                                Đợt này có <strong>{{ $batch->milestones->count() }} milestones</strong>. 
-                                Khi bạn thay đổi thời gian đợt, hệ thống sẽ tự động điều chỉnh thời gian các milestones theo tỷ lệ.
-                            </p>
-                            <small class="text-muted">
-                                Các milestones hiện tại: 
-                                @foreach($batch->milestones as $milestone)
-                                    <span class="badge bg-secondary">{{ $milestone->name }}</span>
-                                @endforeach
-                            </small>
-                        </div>
-                    @endif
-
-                    <div class="d-flex gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary-clean">
-                            <i class="bi bi-check-circle me-2"></i>Cập nhật đợt đồ án
-                        </button>
-                        <a href="{{ route('admin.batches.index') }}" class="btn btn-secondary-clean">
-                            <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
-                        </a>
-                    </div>
-                </form>
-            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary-clean">Cập nhật</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
-
-@endsection

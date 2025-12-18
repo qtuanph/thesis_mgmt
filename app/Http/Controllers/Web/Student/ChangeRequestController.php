@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Student;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\ChangeRequest;
 use App\Models\Milestone;
@@ -34,22 +35,22 @@ class ChangeRequestController extends Controller
     {
         $user = Auth::user();
 
-        // Kiểm tra có dự án không
+        // Kiểm tra có đồ án không
         if (! $user->projects) {
             return redirect()->route('student.dashboard')
-                ->withErrors(['error' => 'Bạn chưa có dự án nào để đổi giảng viên hướng dẫn.']);
+                ->withErrors(['error' => 'Bạn chưa có đồ án nào để đổi giảng viên hướng dẫn.']);
         }
 
         // Chỉ cho phép đổi GVHD trong giai đoạn "Phân công Giảng viên hướng dẫn"
         $assignmentWindow = Milestone::where('batch_id', $user->projects->batch_id)
-            ->where('name', 'Phân công Giảng viên hướng dẫn')
+            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
             ->first();
         if ($assignmentWindow && ! $assignmentWindow->isActive()) {
             $start = \Carbon\Carbon::parse($assignmentWindow->start_date)->format('d/m/Y');
             $end = \Carbon\Carbon::parse($assignmentWindow->end_date)->format('d/m/Y');
 
             return redirect()->route('student.change-requests.index')
-                ->withErrors(['error' => "Chỉ được đổi GVHD trong giai đoạn 'Phân công Giảng viên hướng dẫn' ({$start} - {$end})."]);
+                ->withErrors(['error' => "Chỉ được đổi GVHD trong giai đoạn MilestoneName::SUPERVISOR_ASSIGNMENT ({$start} - {$end})."]);
         }
 
         // Kiểm tra có yêu cầu đang chờ xử lý không
@@ -95,18 +96,18 @@ class ChangeRequestController extends Controller
         $project = $user->projects;
 
         if (! $project) {
-            return back()->withErrors(['error' => 'Bạn chưa có dự án nào.']);
+            return back()->withErrors(['error' => 'Bạn chưa có đồ án nào.']);
         }
 
         // Gate theo milestone
         $assignmentWindow = Milestone::where('batch_id', $project->batch_id)
-            ->where('name', 'Phân công Giảng viên hướng dẫn')
+            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
             ->first();
         if ($assignmentWindow && ! $assignmentWindow->isActive()) {
             $start = \Carbon\Carbon::parse($assignmentWindow->start_date)->format('d/m/Y');
             $end = \Carbon\Carbon::parse($assignmentWindow->end_date)->format('d/m/Y');
 
-            return back()->withErrors(['error' => "Chỉ được gửi yêu cầu trong giai đoạn 'Phân công Giảng viên hướng dẫn' ({$start} - {$end})."]);
+            return back()->withErrors(['error' => "Chỉ được gửi yêu cầu trong giai đoạn MilestoneName::SUPERVISOR_ASSIGNMENT ({$start} - {$end})."]);
         }
 
         // CUSTOM VALIDATION: Check if requested supervisor is in batch
@@ -120,11 +121,15 @@ class ChangeRequestController extends Controller
             return back()->withErrors(['error' => 'Bạn đã có yêu cầu đang chờ xử lý.']);
         }
 
-        // Xác định current supervisor - FIX: SỬA FIELD NAMES
+        // Map Request Type to Model Fields
+        $supervisorType = null;
         $currentSupervisorId = null;
+
         if ($request->request_type === 'change_supervisor1') {
+            $supervisorType = 'supervisor1';
             $currentSupervisorId = $project->supervisor_id1;
-        } elseif ($request->request_type === 'change_supervisor2') {
+        } elseif ($request->request_type === 'change_supervisor2' || $request->request_type === 'add_supervisor2') {
+            $supervisorType = 'supervisor2';
             $currentSupervisorId = $project->supervisor_id2;
         }
 
@@ -132,9 +137,9 @@ class ChangeRequestController extends Controller
             $changeRequest = ChangeRequest::create([
                 'student_id' => $user->id,
                 'project_id' => $project->id,
-                'request_type' => $request->request_type,
-                'current_supervisor_id' => $currentSupervisorId, // FIX: ĐÚNG FIELD NAME
-                'requested_supervisor_id' => $request->requested_supervisor_id, // FIX: ĐÚNG FIELD NAME
+                'supervisor_type' => $supervisorType,   // Correct field
+                'old_supervisor_id' => $currentSupervisorId, // Correct field
+                'new_supervisor_id' => $request->requested_supervisor_id, // Correct field
                 'reason' => $request->reason,
                 'status' => 'pending',
                 'submitted_at' => now(),

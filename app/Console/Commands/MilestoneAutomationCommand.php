@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Models\Milestone;
+use App\Constants\MilestoneName;
 use App\Models\Batch;
+use App\Models\Milestone;
+use App\Models\Notification;
 use App\Models\Project;
 use App\Models\User;
-use App\Models\Notification;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 class MilestoneAutomationCommand extends Command
@@ -30,10 +31,12 @@ class MilestoneAutomationCommand extends Command
 
             DB::commit();
             $this->info('Milestone automation completed.');
+
             return self::SUCCESS;
         } catch (\Throwable $e) {
             DB::rollBack();
             $this->error('Automation failed: '.$e->getMessage());
+
             return self::FAILURE;
         }
     }
@@ -41,7 +44,7 @@ class MilestoneAutomationCommand extends Command
     private function autoAssignSupervisors(Carbon $today): void
     {
         // Find assignment milestones starting today
-        $milestones = Milestone::where('name', 'Phân công Giảng viên hướng dẫn')
+        $milestones = Milestone::where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
             ->whereDate('start_date', '=', $today->toDateString())
             ->get();
 
@@ -55,6 +58,7 @@ class MilestoneAutomationCommand extends Command
 
             if ($lecturers->isEmpty()) {
                 $this->warn('No lecturers found, skipping assignment.');
+
                 continue;
             }
 
@@ -64,7 +68,7 @@ class MilestoneAutomationCommand extends Command
                 $count = Project::where('batch_id', $batchId)
                     ->where(function ($q) use ($lec) {
                         $q->where('supervisor_id1', $lec->id)
-                          ->orWhere('supervisor_id2', $lec->id);
+                            ->orWhere('supervisor_id2', $lec->id);
                     })
                     ->count();
                 $load[$lec->id] = $count;
@@ -78,7 +82,7 @@ class MilestoneAutomationCommand extends Command
             foreach ($projects as $project) {
                 // pick lecturer with minimal load
                 $lecturerId = collect($load)->sort()->keys()->first();
-                if (!$lecturerId) {
+                if (! $lecturerId) {
                     continue;
                 }
                 $project->supervisor_id1 = $lecturerId;
@@ -104,7 +108,7 @@ class MilestoneAutomationCommand extends Command
     private function lockStudentsSkippedProposal(Carbon $today): void
     {
         // Find proposal milestones that ended today or earlier and run lock
-        $milestones = Milestone::where('name', 'Nộp đề cương')
+        $milestones = Milestone::where('name', MilestoneName::PROPOSAL_SUBMISSION)
             ->whereDate('end_date', '<=', $today->toDateString())
             ->get();
 
@@ -118,13 +122,15 @@ class MilestoneAutomationCommand extends Command
                 // Check if this project has a proposal submission
                 $hasProposal = $project->submissions()
                     ->whereHas('milestone', function ($q) {
-                        $q->where('name', 'Nộp đề cương');
+                        $q->where('name', MilestoneName::PROPOSAL_SUBMISSION);
                     })
                     ->exists();
 
                 if (! $hasProposal) {
                     $student = $project->student;
-                    if (!$student) continue;
+                    if (! $student) {
+                        continue;
+                    }
 
                     // Set inactive
                     $student->active = false;

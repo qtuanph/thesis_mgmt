@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use App\Constants\MilestoneName;
 use App\Models\Batch;
 use App\Models\Project;
 use App\Models\Notification;
@@ -46,7 +47,7 @@ class ProjectsProcessCommand extends Command
 
                 // Rule: Must have final submission, and ideally all required to be graded
                 $hasFinal = $project->submissions
-                    ->filter(fn($s) => $s->milestone && $s->milestone->name === 'Nộp đồ án cuối cùng')
+                    ->filter(fn($s) => $s->milestone && $s->milestone->name === MilestoneName::THESIS_SUBMISSION)
                     ->isNotEmpty();
 
                 $allRequired = $project->canBeGraded();

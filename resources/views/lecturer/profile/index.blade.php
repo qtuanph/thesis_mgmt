@@ -26,7 +26,13 @@
         <div class="col-lg-8">
             <div class="card-clean">
                 <div class="card-header-clean">
-                    <div class="section-title"><i class="bi bi-person-gear me-2"></i>Thông tin giảng viên</div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="section-title"><i class="bi bi-person-gear me-2"></i>Thông tin giảng viên</div>
+                        <button class="btn btn-sm btn-primary-clean" data-bs-toggle="modal"
+                            data-bs-target="#editProfileModal">
+                            <i class="bi bi-pencil me-1"></i>Sửa thông tin
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body">
 
@@ -65,17 +71,17 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold text-muted small">VAI TRÒ</label>
+                            <label class="form-label fw-semibold text-muted small">BỘ MÔN</label>
                             <div class="p-3 bg-light rounded-3 border">
-                                <i class="bi bi-shield-check me-2 text-warning"></i>
-                                <span class="badge-simple">{{ ucfirst($profileData['role_name']) }}</span>
+                                <i class="bi bi-building me-2 text-success"></i>
+                                {{ $user->class ?? 'Chưa cập nhật' }}
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold text-muted small">CHUYÊN NGÀNH/KHOA</label>
+                            <label class="form-label fw-semibold text-muted small">LĨNH VỰC NGHIÊN CỨU</label>
                             <div class="p-3 bg-light rounded-3 border">
-                                <i class="bi bi-building me-2 text-success"></i>
+                                <i class="bi bi-book me-2 text-success"></i>
                                 {{ $user->major ?? 'Chưa cập nhật' }}
                             </div>
                         </div>
@@ -91,12 +97,50 @@
                                 <i class="bi bi-arrow-left me-1"></i>Quay lại Dashboard
                             </a>
                         </div>
-
-                        <div class="alert alert-info mt-3">
-                            <i class="bi bi-info-circle me-2"></i>
-                            <strong>Lưu ý:</strong> Để cập nhật thông tin cá nhân, vui lòng liên hệ quản trị viên hệ thống.
-                        </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Profile Modal -->
+        <div class="modal fade" id="editProfileModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Cập nhật thông tin giảng viên</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form action="{{ route('lecturer.profile.update') }}" method="POST">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="modal-body p-4">
+                            <div class="mb-3">
+                                <label class="form-label">Tên hiển thị</label>
+                                <input type="text" class="form-control" name="display_name"
+                                    value="{{ $user->display_name }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="text" class="form-control" name="phone" value="{{ $user->phone }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Bộ môn</label>
+                                <input type="text" class="form-control" name="class" value="{{ $user->class }}"
+                                    placeholder="Ví dụ: Công nghệ phần mềm">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Lĩnh vực nghiên cứu</label>
+                                <input type="text" class="form-control" name="major" value="{{ $user->major }}"
+                                    placeholder="Ví dụ: AI, Big Data">
+                                <div class="form-text">Các lĩnh vực bạn quan tâm hướng dẫn.</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary-clean">Lưu thay đổi</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

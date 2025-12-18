@@ -116,7 +116,7 @@ class SupervisorRequest extends Model
         Notification::create([
             'user_id' => $this->student_id,
             'title' => 'Yêu cầu GVHD được chấp nhận',
-            'message' => "{$this->supervisor->display_name} đã chấp nhận làm {$this->supervisor_type_display} cho dự án {$this->project->title}",
+            'message' => "{$this->supervisor->display_name} đã chấp nhận làm {$this->supervisor_type_display} cho đồ án {$this->project->title}",
             'type' => 'success',
             'related_id' => $this->project_id,
             'related_type' => 'project',

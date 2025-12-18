@@ -149,7 +149,7 @@
                                             </a>
                                             <form method="POST" action="{{ route('admin.public-library.destroy', $project->id) }}"
                                                 class="d-inline"
-                                                onsubmit="return confirm('Xóa dự án này khỏi thư viện công khai?')">
+                                                onsubmit="return confirm('Xóa đồ án này khỏi thư viện công khai?')">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-secondary-clean btn-sm" title="Xóa">
@@ -170,7 +170,7 @@
             @else
                 <div class="text-center py-5">
                     <i class="bi bi-inbox text-muted icon-4rem"></i>
-                    <p class="text-muted mt-3">Chưa có dự án công khai nào</p>
+                    <p class="text-muted mt-3">Chưa có đồ án công khai nào</p>
                 </div>
             @endif
         </div>

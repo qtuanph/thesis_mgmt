@@ -16,18 +16,22 @@
         <div class="card-body">
             <div class="row text-center">
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-                        <div class="mt-2 fw-semibold">Bước 1: Chọn đợt đồ án</div>
-                        <span class="badge bg-success mt-1">Hoàn thành</span>
-                    </div>
+                    <a href="{{ route('student.register.index', ['step' => 1]) }}" class="text-decoration-none text-dark">
+                        <div class="p-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                            <div class="mt-2 fw-semibold">Bước 1: Chọn đợt đồ án</div>
+                            <span class="badge bg-success mt-1">Hoàn thành</span>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-                        <div class="mt-2 fw-semibold">Bước 2: Chọn giảng viên</div>
-                        <span class="badge bg-success mt-1">Hoàn thành</span>
-                    </div>
+                    <a href="{{ route('student.register.index', ['step' => 2]) }}" class="text-decoration-none text-dark">
+                        <div class="p-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                            <div class="mt-2 fw-semibold">Bước 2: Chọn giảng viên</div>
+                            <span class="badge bg-success mt-1">Hoàn thành</span>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
                     <div class="p-3">
@@ -78,6 +82,17 @@
                             </div>
                         </div>
                     </div>
+                @elseif(isset($aspiration) && $aspiration->lecturer1)
+                    <div class="col-md-6">
+                        <div class="card-clean h-100 border border-info border-opacity-25 bg-soft-info">
+                            <div class="card-body">
+                                <h6 class="fw-bold text-info mb-2">GVHD chính (Nguyện vọng)</h6>
+                                <div class="fs-5 fw-semibold mb-1">
+                                    {{ $aspiration->lecturer1->display_name ?? $aspiration->lecturer1->username }}</div>
+                                <div class="text-muted">{{ $aspiration->lecturer1->email ?? 'Email chưa cập nhật' }}</div>
+                            </div>
+                        </div>
+                    </div>
                 @endif
 
                 @if($project->supervisor2)
@@ -88,6 +103,17 @@
                                 <div class="fs-5 fw-semibold mb-1">
                                     {{ $project->supervisor2->display_name ?? $project->supervisor2->username }}</div>
                                 <div class="text-muted">{{ $project->supervisor2->email ?? 'Email chưa cập nhật' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                @elseif(isset($aspiration) && $aspiration->lecturer2)
+                    <div class="col-md-6">
+                        <div class="card-clean h-100 border border-info border-opacity-25 bg-soft-info">
+                            <div class="card-body">
+                                <h6 class="fw-bold text-info mb-2">GVHD phụ (Nguyện vọng)</h6>
+                                <div class="fs-5 fw-semibold mb-1">
+                                    {{ $aspiration->lecturer2->display_name ?? $aspiration->lecturer2->username }}</div>
+                                <div class="text-muted">{{ $aspiration->lecturer2->email ?? 'Email chưa cập nhật' }}</div>
                             </div>
                         </div>
                     </div>
@@ -121,6 +147,8 @@
                         <div class="fw-semibold">
                             @if($project->supervisor1)
                                 {{ $project->supervisor1->display_name ?? $project->supervisor1->username }}
+                            @elseif(isset($aspiration) && $aspiration->lecturer1)
+                                <span class="text-info">{{ $aspiration->lecturer1->display_name ?? $aspiration->lecturer1->username }}</span>
                             @else
                                 <span class="text-danger">Chưa có</span>
                             @endif
@@ -133,6 +161,8 @@
                         <div class="fw-semibold">
                             @if($project->supervisor2)
                                 {{ $project->supervisor2->display_name ?? $project->supervisor2->username }}
+                            @elseif(isset($aspiration) && $aspiration->lecturer2)
+                                <span class="text-info">{{ $aspiration->lecturer2->display_name ?? $aspiration->lecturer2->username }}</span>
                             @else
                                 <span class="text-muted">Không có</span>
                             @endif

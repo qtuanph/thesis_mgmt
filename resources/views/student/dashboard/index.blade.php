@@ -113,7 +113,7 @@
                             $bEnd = \Carbon\Carbon::parse($batch->end_date);
                             $isCurrentBatch = $today->gte($bStart) && $today->lte($bEnd);
                             $isUpcoming = $today->lt($bStart);
-                            $registerMilestone = $batch->milestones->where('name', 'Chọn đợt làm đồ án')->first();
+                            $registerMilestone = $batch->milestones->where('name', \App\Constants\MilestoneName::REGISTRATION)->first();
                             $canRegister = $registerMilestone && $today->lte(\Carbon\Carbon::parse($registerMilestone->end_date));
                         @endphp
 
@@ -243,12 +243,13 @@
                 @php
                     $today = \Carbon\Carbon::today();
                     $timelineIcons = [
-                        'Chọn đợt làm đồ án' => 'bi-calendar-check',
-                        'Phân công Giảng viên hướng dẫn' => 'bi-person-plus',
-                        'Nộp đề cương' => 'bi-file-earmark-text',
+                        \App\Constants\MilestoneName::REGISTRATION => 'bi-calendar-check',
+                        \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT => 'bi-person-plus',
+                        \App\Constants\MilestoneName::PROPOSAL_SUBMISSION => 'bi-file-earmark-text',
                         'Nộp báo cáo tiến độ' => 'bi-graph-up',
-                        'Nộp đồ án cuối cùng' => 'bi-file-earmark-check',
-                        'Cập nhật điểm từ Hội đồng' => 'bi-award'
+                        \App\Constants\MilestoneName::THESIS_SUBMISSION => 'bi-file-earmark-check',
+                        \App\Constants\MilestoneName::THESIS_DEFENSE => 'bi-award',
+                        \App\Constants\MilestoneName::DEFENSE_REVIEW => 'bi-眼镜'
                     ];
                 @endphp
 
@@ -262,10 +263,10 @@
                             $milestoneCompleted = false;
 
                             // Kiểm tra hoàn thành cho từng loại milestone
-                if ($milestone->name === 'Chọn đợt làm đồ án') {
+                if ($milestone->name === \App\Constants\MilestoneName::REGISTRATION) {
                     // Đã hoàn thành nếu sinh viên có project HOẶC đã đăng ký batch
                     $milestoneCompleted = ($user->projects !== null) || ($user->studentBatches->isNotEmpty());
-                } elseif ($milestone->name === 'Phân công Giảng viên hướng dẫn') {
+                } elseif ($milestone->name === \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT) {
                                 // Đã hoàn thành nếu có ít nhất 1 GVHD
                                 $milestoneCompleted = $user->projects && ($user->projects->supervisor1_id !== null || $user->projects->supervisor2_id !== null);
                             } else {
@@ -311,7 +312,7 @@
                             }
 
                             // Kiểm tra đã nộp bài cho mốc này chưa (áp dụng cho các mốc có chữ "Nộp")
-                            $alreadySubmitted = $milestoneCompleted && in_array($milestone->name, ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng']);
+                            $alreadySubmitted = $milestoneCompleted && in_array($milestone->name, [\App\Constants\MilestoneName::PROPOSAL_SUBMISSION, 'Nộp báo cáo tiến độ', \App\Constants\MilestoneName::THESIS_SUBMISSION]);
                         @endphp
                         <div class="timeline-item {{ $statusClass }}">
                             <div class="timeline-dot"></div>
@@ -353,7 +354,7 @@
                                 <div class="text-muted small mt-1"><i class="bi bi-hourglass-split me-1"></i> Thời gian đã trôi qua:
                                     {{ $percent }}%</div>
 
-                                @if($milestone->name === 'Phân công Giảng viên hướng dẫn' && $user->projects && ($user->projects->supervisor1 || $user->projects->supervisor2))
+                                @if($milestone->name === \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT && $user->projects && ($user->projects->supervisor1 || $user->projects->supervisor2))
                                     <div class="mt-2 text-muted small">
                                         @if($user->projects->supervisor1)
                                             <i class="bi bi-person me-1"></i> GVHD 1:
@@ -378,7 +379,7 @@
 
                                 {{-- Chỉ hiển thị nút "Nộp bài" cho 3 milestone cụ thể --}}
                                 @php
-                                    $submissionMilestones = ['Nộp đề cương', 'Nộp báo cáo tiến độ', 'Nộp đồ án cuối cùng'];
+                                    $submissionMilestones = [\App\Constants\MilestoneName::PROPOSAL_SUBMISSION, 'Nộp báo cáo tiến độ', \App\Constants\MilestoneName::THESIS_SUBMISSION];
                                     $canSubmit = in_array($milestone->name, $submissionMilestones);
                                 @endphp
 

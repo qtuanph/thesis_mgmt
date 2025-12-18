@@ -91,7 +91,7 @@ class PublicLibraryController extends Controller
         $publicProject->update($validated);
 
         return redirect()->route('admin.public-library.show', $id)
-                        ->with('success', '✅ Cập nhật thông tin dự án công khai thành công!');
+                        ->with('success', '✅ Cập nhật thông tin đồ án công khai thành công!');
     }
 
     /**
@@ -115,7 +115,7 @@ class PublicLibraryController extends Controller
             $publicProject->delete();
             
             return redirect()->route('admin.public-library.index')
-                            ->with('success', '✅ Đã xóa dự án khỏi thư viện công khai và xóa file ZIP!');
+                            ->with('success', '✅ Đã xóa đồ án khỏi thư viện công khai và xóa file ZIP!');
                             
         } catch (\Exception $e) {
             return back()->with('error', '❌ Lỗi khi xóa: ' . $e->getMessage());

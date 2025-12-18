@@ -78,7 +78,7 @@ class Project extends Model
     }
 
     /**
-     * Kiểm tra xem dự án đã nộp đủ các bài quan trọng để có thể được chấm điểm chưa.
+     * Kiểm tra xem đồ án đã nộp đủ các bài quan trọng để có thể được chấm điểm chưa.
      */
     public function canBeGraded()
     {
@@ -92,7 +92,7 @@ class Project extends Model
     }
 
     /**
-     * Kiểm tra xem dự án có thể được công khai không.
+     * Kiểm tra xem đồ án có thể được công khai không.
      */
     public function canMoveToPublic()
     {
@@ -119,7 +119,7 @@ class Project extends Model
     }
 
     /**
-     * Kiểm tra dự án đã có bài nộp cho một milestone cụ thể chưa.
+     * Kiểm tra đồ án đã có bài nộp cho một milestone cụ thể chưa.
      */
     public function hasSubmissionFor($milestoneName)
     {

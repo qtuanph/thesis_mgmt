@@ -146,7 +146,7 @@
                             </div>
                         </div>
                         <div class="mt-2 text-center">
-                            <small class="text-muted">Tổng đã chấm: {{ $gradeStats['total_graded'] }} dự án</small>
+                            <small class="text-muted">Tổng đã chấm: {{ $gradeStats['total_graded'] }} đồ án</small>
                         </div>
                 @else
                         <div class="text-center text-muted py-3 small">Chưa có dữ liệu điểm</div>

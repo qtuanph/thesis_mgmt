@@ -222,6 +222,8 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [UserManagementController::class, 'index'])->name('index');
         Route::get('import', [UserManagementController::class, 'importStart'])->name('import');
+        Route::get('import/template/student', [UserManagementController::class, 'downloadStudentTemplate'])->name('import.template.student');
+        Route::get('import/template/lecturer', [UserManagementController::class, 'downloadLecturerTemplate'])->name('import.template.lecturer');
         Route::post('import', [UserManagementController::class, 'importProcess'])->name('import.process');
         Route::post('import/stream', [UserManagementController::class, 'importStream'])->name('import.stream');
         Route::get('create', [UserManagementController::class, 'create'])->name('create');
@@ -242,10 +244,15 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
         Route::post('bulk-set-active', [UserManagementController::class, 'bulkSetActive'])->name('bulk-set-active');
     });
 
+    // Semesters
+    Route::get('semesters/check-exists', [SemesterController::class, 'checkExists'])->name('semesters.check-exists');
     Route::resource('semesters', SemesterController::class);
 
     // Batches
     Route::get('batches/check-exists', [BatchController::class, 'checkBatchExists'])->name('batches.check-exists');
+    Route::post('batches/{id}/bulk-register', [BatchController::class, 'bulkRegisterStudents'])->name('batches.bulk-register');
+    Route::post('batches/bulk-unregister', [BatchController::class, 'bulkUnregister'])->name('batches.bulk-unregister');
+    Route::get('batches/{id}/export-students', [BatchController::class, 'exportStudents'])->name('batches.export-students');
     Route::post('batches/{id}/regenerate-milestones', [BatchController::class, 'regenerateMilestones'])->name('batches.regenerate-milestones');
 
     // Lecturer Management in Batch

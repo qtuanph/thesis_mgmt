@@ -134,15 +134,30 @@ class SemesterController extends Controller
      */
     public function destroy(Semester $semester)
     {
+        // Check if any batch has registered students
+        $totalStudents = 0;
+        $totalProjects = 0;
+        
+        foreach ($semester->batches as $batch) {
+            $studentCount = $batch->studentBatches()->count();
+            $projectCount = $batch->projects()->count();
+            $totalStudents += $studentCount;
+            $totalProjects += $projectCount;
+        }
+        
+        // Prevent deletion if there are registered students or projects
+        if ($totalStudents > 0 || $totalProjects > 0) {
+            return back()->withErrors([
+                'error' => "Không thể xóa học kỳ này vì đã có {$totalStudents} sinh viên đăng ký và {$totalProjects} đồ án. Vui lòng xóa dữ liệu liên quan trước."
+            ]);
+        }
+        
         $batchCount = $semester->batches()->count();
         
         // Cascade delete: Delete all related data
         foreach ($semester->batches as $batch) {
             // Delete milestones first
             $batch->milestones()->delete();
-            
-            // Delete projects in this batch
-            $batch->projects()->delete();
             
             // Delete batch
             $batch->delete();
@@ -156,6 +171,38 @@ class SemesterController extends Controller
             : 'Xóa học kỳ thành công!';
 
         return redirect()->route('admin.semesters.index')->with('success', $message);
+    }
+
+    /**
+     * Check if semester exists - AJAX endpoint
+     */
+    public function checkExists(Request $request)
+    {
+        $semester = $request->get('semester');
+        $academicYear = $request->get('academic_year');
+
+        if (!$semester || !$academicYear) {
+            return response()->json([
+                'exists' => false,
+                'message' => 'Thiếu tham số.'
+            ]);
+        }
+
+        $code = $semester . '_' . str_replace('-', '_', $academicYear);
+        $existing = Semester::where('code', $code)->first();
+
+        if ($existing) {
+            return response()->json([
+                'exists' => true,
+                'message' => "Học kỳ này đã tồn tại: {$existing->name}",
+                'semester' => $existing
+            ]);
+        }
+
+        return response()->json([
+            'exists' => false,
+            'message' => 'Học kỳ chưa tồn tại, có thể tạo mới.'
+        ]);
     }
 
     /**

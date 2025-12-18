@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web\Student;
 
+use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\{User, ChangeRequest, Notification, Project};
 use Illuminate\Http\{Request, RedirectResponse};
@@ -26,7 +27,7 @@ class SupervisorController extends Controller
         
         if (!$project) {
             return redirect()->route('student.register.index')
-                            ->with('warning', 'Bạn chưa có dự án. Vui lòng đăng ký đợt đồ án trước.');
+                            ->with('warning', 'Bạn chưa có đồ án. Vui lòng đăng ký đợt đồ án trước.');
         }
 
         // Check if can request supervisor change
@@ -59,7 +60,7 @@ class SupervisorController extends Controller
         
         if (!$project) {
             return redirect()->route('student.register.index')
-                            ->with('warning', 'Bạn chưa có dự án.');
+                            ->with('warning', 'Bạn chưa có đồ án.');
         }
 
         if (!$this->canRequestSupervisorChange($project)) {
@@ -150,7 +151,7 @@ class SupervisorController extends Controller
             Notification::create([
                 'user_id' => 1, // Admin user ID
                 'title' => 'Yêu cầu thay đổi GVHD mới',
-                'message' => "Sinh viên {$user->display_name} ({$user->username}) yêu cầu thay đổi GVHD cho dự án {$project->code}",
+                'message' => "Sinh viên {$user->display_name} ({$user->username}) yêu cầu thay đổi GVHD cho đồ án {$project->code}",
                 'type' => 'warning',
                 'related_id' => $changeRequest->id,
                 'related_type' => 'change_request',
@@ -175,7 +176,7 @@ class SupervisorController extends Controller
 
         // Get supervisor assignment milestone
         $supervisorMilestone = $project->batch->milestones()
-                                            ->where('name', 'Phân công Giảng viên hướng dẫn')
+                                            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
                                             ->first();
 
         if (!$supervisorMilestone) return false;
@@ -194,7 +195,7 @@ class SupervisorController extends Controller
         
         if (!$project) {
             return redirect()->route('student.register.index')
-                            ->with('warning', 'Bạn chưa có dự án.');
+                            ->with('warning', 'Bạn chưa có đồ án.');
         }
 
         if (!$this->canAddSupervisor2($project)) {
@@ -202,11 +203,11 @@ class SupervisorController extends Controller
         }
 
         if ($project->supervisor2) {
-            return back()->with('warning', 'Dự án đã có GVHD 2 rồi.');
+            return back()->with('warning', 'Đồ án đã có GVHD 2 rồi.');
         }
 
         // Get available lecturers (exclude supervisor1)
-        $lecturers = \App\Models\User::whereHas('roles', function($q) {
+        $lecturers = User::whereHas('roles', function($q) {
                                        $q->where('name', 'lecturer');
                                    })
                                    ->where('id', '!=', $project->supervisor_id1)
@@ -235,7 +236,7 @@ class SupervisorController extends Controller
         }
 
         if ($project->supervisor2) {
-            return back()->with('warning', 'Dự án đã có GVHD 2 rồi.');
+            return back()->with('warning', 'Đồ án đã có GVHD 2 rồi.');
         }
 
         // Verify supervisor 2 is lecturer and different from supervisor 1
@@ -255,7 +256,7 @@ class SupervisorController extends Controller
             Notification::create([
                 'user_id' => $user->id,
                 'title' => 'Đã thêm GVHD 2 thành công',
-                'message' => "Bạn đã thêm thành công GVHD 2: {$supervisor2->display_name} cho dự án {$project->title}",
+                'message' => "Bạn đã thêm thành công GVHD 2: {$supervisor2->display_name} cho đồ án {$project->title}",
                 'type' => 'success',
                 'related_id' => $project->id,
                 'related_type' => 'project',
@@ -266,7 +267,7 @@ class SupervisorController extends Controller
             Notification::create([
                 'user_id' => $supervisor2->id,
                 'title' => 'Được phân công làm GVHD 2',
-                'message' => "Bạn được phân công làm GVHD 2 cho sinh viên {$user->display_name} - Dự án: {$project->title}",
+                'message' => "Bạn được phân công làm GVHD 2 cho sinh viên {$user->display_name} - Đồ án: {$project->title}",
                 'type' => 'info',
                 'related_id' => $project->id,
                 'related_type' => 'project',
@@ -293,7 +294,7 @@ class SupervisorController extends Controller
 
         // Get supervisor assignment milestone
         $supervisorMilestone = $project->batch->milestones()
-                                            ->where('name', 'Phân công Giảng viên hướng dẫn')
+                                            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
                                             ->first();
 
         if (!$supervisorMilestone) return false;

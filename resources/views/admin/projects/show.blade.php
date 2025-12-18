@@ -67,8 +67,9 @@
                             {{ $project->supervisor1?->display_name ?? $project->supervisor1?->username ?? 'Chưa phân công' }}
                         </div>
                         <div class="col-md-6">
-                        <strong>GVHD phụ:</strong> {{ $project->supervisor2?->display_name ?? $project->supervisor2?->username ?? 'Không có' }}
-                    </div>
+                            <strong>GVHD phụ:</strong>
+                            {{ $project->supervisor2?->display_name ?? $project->supervisor2?->username ?? 'Không có' }}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -278,7 +279,7 @@
                 @endphp
                 <div class="alert alert-info">
                     <i class="bi bi-info-circle me-2"></i>
-                    Dự án này đã có trong thư viện công khai.
+                    Đồ án này đã có trong thư viện công khai.
                     <a href="{{ route('guest.project.detail', $publicProject->id) }}" class="alert-link" target="_blank">
                         Xem tại đây
                     </a>
@@ -286,7 +287,7 @@
             @elseif($canMoveToPublic)
                 <div class="alert alert-success">
                     <i class="bi bi-check-circle me-2"></i>
-                    <strong>Đủ điều kiện!</strong> Dự án này đã đáp ứng tất cả yêu cầu để chuyển sang thư viện công khai.
+                    <strong>Đủ điều kiện!</strong> Đồ án này đã đáp ứng tất cả yêu cầu để chuyển sang thư viện công khai.
                 </div>
 
                 <form method="POST" action="{{ route('admin.projects.move-to-public', $project->id) }}"
@@ -303,13 +304,13 @@
 
                     @if(!$hasGrade)
                         <div class="mt-2">
-                            <a href="#gradeSection" class="alert-link">→ Chấm điểm cho dự án</a>
+                            <a href="#gradeSection" class="alert-link">→ Chấm điểm cho đồ án</a>
                         </div>
                     @endif
 
                     @if(!$isPublic)
                         <div class="mt-2">
-                            <small>→ Sinh viên cần bật cờ "Đồng ý công khai" trong dự án của mình</small>
+                            <small>→ Sinh viên cần bật cờ "Đồng ý công khai" trong đồ án của mình</small>
                         </div>
                     @endif
 
@@ -345,18 +346,18 @@
                 // build message using safe, pre-encoded variables
                 const msg = `⚠️ XÁC NHẬN CHUYỂN ĐỒ ÁN SANG CÔNG KHAI
 
-    Thông tin sẽ được lưu:
-    • Tên đề tài: ${this.PROJECT_TITLE}
-    • Sinh viên: ${this.PROJECT_USERNAME}
-    • Điểm: ${this.PROJECT_FINAL_GRADE}/10
-    • GVHD: ${this.PROJECT_SUPERVISORS}
+        Thông tin sẽ được lưu:
+        • Tên đề tài: ${this.PROJECT_TITLE}
+        • Sinh viên: ${this.PROJECT_USERNAME}
+        • Điểm: ${this.PROJECT_FINAL_GRADE}/10
+        • GVHD: ${this.PROJECT_SUPERVISORS}
 
-    Hành động này sẽ:
-    - Chuyển status dự án thành 'archived'
-    - Tạo bản sao trong thư viện công khai
-    - Gửi thông báo cho sinh viên và GVHD
+        Hành động này sẽ:
+        - Chuyển status đồ án thành 'archived'
+        - Tạo bản sao trong thư viện công khai
+        - Gửi thông báo cho sinh viên và GVHD
 
-    Bạn có chắc muốn tiếp tục?`;
+        Bạn có chắc muốn tiếp tục?`;
 
                 const confirmed = confirm(msg);
 
@@ -388,7 +389,7 @@
                     return false;
                 }
 
-                if (!confirm(`Xác nhận cập nhật điểm ${grade}/10 cho dự án này?`)) {
+                if (!confirm(`Xác nhận cập nhật điểm ${grade}/10 cho đồ án này?`)) {
                     return false;
                 }
 

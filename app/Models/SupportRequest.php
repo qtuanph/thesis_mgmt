@@ -158,7 +158,7 @@ class SupportRequest extends Model
         return match($this->category) {
             'technical' => 'Kỹ thuật',
             'academic' => 'Học tập',
-            'project' => 'Dự án',
+            'project' => 'Đồ án',
             'administrative' => 'Hành chính',
             'other' => 'Khác',
             default => ucfirst($this->category)

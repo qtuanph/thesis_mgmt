@@ -67,8 +67,8 @@ class StudentBatch extends Model
                 [
                     'supervisor_id1' => null,
                     'supervisor_id2' => null,
-                    'title' => 'Chưa cập nhật tên đề tài',
-                    'description' => 'Chưa cập nhật mô tả',
+                    'title' => null,
+                    'description' => null,
                     'status' => 'draft',
                     'code' => \App\Models\Project::generateCode($batch, $user),
                     'is_public' => false,

@@ -54,6 +54,18 @@
                         </div>
                     </div>
 
+                    <!-- Download Template Buttons -->
+                    <div class="text-center mb-4">
+                        <a href="{{ route('admin.users.import.template.student') }}" class="btn btn-success-soft"
+                            id="downloadStudentTemplate">
+                            <i class="bi bi-download me-2"></i>Tải form mẫu sinh viên
+                        </a>
+                        <a href="{{ route('admin.users.import.template.lecturer') }}" class="btn btn-success-soft d-none"
+                            id="downloadLecturerTemplate">
+                            <i class="bi bi-download me-2"></i>Tải form mẫu giảng viên
+                        </a>
+                    </div>
+
                     <form id="importForm" action="{{ route('admin.users.import.process') }}" method="POST"
                         enctype="multipart/form-data">
                         @csrf
@@ -137,18 +149,29 @@
             roleInputs.forEach(input => {
                 input.addEventListener('change', function () {
                     roleHiddenInput.value = this.value;
+
+                    // Toggle download template buttons
+                    const studentTemplateBtn = document.getElementById('downloadStudentTemplate');
+                    const lecturerTemplateBtn = document.getElementById('downloadLecturerTemplate');
+
                     if (this.value === 'student') {
                         labelStudent.classList.remove('text-muted', 'btn-light');
                         labelStudent.classList.add('btn-white', 'shadow-sm', 'text-primary');
 
                         labelLecturer.classList.add('text-muted', 'btn-light');
                         labelLecturer.classList.remove('btn-white', 'shadow-sm', 'text-primary');
+
+                        studentTemplateBtn.classList.remove('d-none');
+                        lecturerTemplateBtn.classList.add('d-none');
                     } else {
                         labelLecturer.classList.remove('text-muted', 'btn-light');
                         labelLecturer.classList.add('btn-white', 'shadow-sm', 'text-primary');
 
                         labelStudent.classList.add('text-muted', 'btn-light');
                         labelStudent.classList.remove('btn-white', 'shadow-sm', 'text-primary');
+
+                        studentTemplateBtn.classList.add('d-none');
+                        lecturerTemplateBtn.classList.remove('d-none');
                     }
                 });
             });

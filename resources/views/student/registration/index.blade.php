@@ -16,39 +16,59 @@
     <div class="card-body">
         <div class="row text-center">
             <div class="col-md-4">
-                <div class="p-3">
-                    @php($s1 = $registrationStep === 'batch_selection' ? 'Đang chọn' : 'Hoàn thành')
-                    @if($registrationStep === 'batch_selection')
-                        <i class="bi bi-circle-fill text-primary" style="font-size: 2rem;"></i>
-                    @else
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-                    @endif
-                    <div class="mt-2 fw-semibold">Bước 1: Chọn đợt đồ án</div>
-                    <span
-                        class="badge {{ $registrationStep === 'batch_selection' ? 'bg-primary' : 'bg-success' }} mt-1">{{ $s1 }}</span>
-                </div>
+                <a href="{{ route('student.register.index', ['step' => 1]) }}" class="text-decoration-none text-dark">
+                    <div class="p-3">
+                        @php($s1 = $registrationStep === 'batch_selection' ? 'Đang chọn' : 'Hoàn thành')
+                        @if($registrationStep === 'batch_selection')
+                            <i class="bi bi-circle-fill text-primary" style="font-size: 2rem;"></i>
+                        @else
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                        @endif
+                        <div class="mt-2 fw-semibold">Bước 1: Chọn đợt đồ án</div>
+                        <span class="badge {{ $registrationStep === 'batch_selection' ? 'bg-primary' : 'bg-success' }} mt-1">{{ $s1 }}</span>
+                    </div>
+                </a>
             </div>
             <div class="col-md-4">
-                <div class="p-3">
-                    @php($s2 = $registrationStep === 'supervisor_selection' ? 'Đang chọn' : ($registrationStep === 'completed' ? 'Hoàn thành' : 'Chờ'))
-                    @if($registrationStep === 'supervisor_selection')
-                        <i class="bi bi-circle-fill text-primary" style="font-size: 2rem;"></i>
-                    @elseif($registrationStep === 'completed')
-                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-                    @else
+                @if(isset($studentBatch) || ($registrationStep === 'supervisor_selection' || $registrationStep === 'completed'))
+                    <a href="{{ route('student.register.index', ['step' => 2]) }}" class="text-decoration-none text-dark">
+                @else
+                    <div class="text-muted">
+                @endif
+                    <div class="p-3">
+                        @php($s2 = $registrationStep === 'supervisor_selection' ? 'Đang chọn' : ($registrationStep === 'completed' ? 'Hoàn thành' : 'Chờ'))
+                        @if($registrationStep === 'supervisor_selection')
+                            <i class="bi bi-circle-fill text-primary" style="font-size: 2rem;"></i>
+                        @elseif($registrationStep === 'completed')
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                        @else
+                            <i class="bi bi-circle text-secondary" style="font-size: 2rem;"></i>
+                        @endif
+                        <div class="mt-2 fw-semibold">Bước 2: Chọn giảng viên</div>
+                        <span class="badge {{ $registrationStep === 'supervisor_selection' ? 'bg-primary' : ($registrationStep === 'completed' ? 'bg-success' : 'bg-secondary') }} mt-1">{{ $s2 }}</span>
+                    </div>
+                @if(isset($studentBatch) || ($registrationStep === 'supervisor_selection' || $registrationStep === 'completed'))
+                    </a>
+                @else
+                    </div>
+                @endif
+            </div>
+            <div class="col-md-4">
+                @if($user->projects)
+                    <a href="{{ route('student.register.topic', $user->projects->id) }}" class="text-decoration-none text-dark">
+                @else
+                    <div class="text-muted">
+                @endif
+                    <div class="p-3">
                         <i class="bi bi-circle text-secondary" style="font-size: 2rem;"></i>
-                    @endif
-                    <div class="mt-2 fw-semibold">Bước 2: Chọn giảng viên</div>
-                    <span
-                        class="badge {{ $registrationStep === 'supervisor_selection' ? 'bg-primary' : ($registrationStep === 'completed' ? 'bg-success' : 'bg-secondary') }} mt-1">{{ $s2 }}</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="p-3">
-                    <i class="bi bi-circle text-secondary" style="font-size: 2rem;"></i>
-                    <div class="mt-2 fw-semibold">Bước 3: Đăng ký đề tài</div>
-                    <span class="badge bg-secondary mt-1">Chờ</span>
-                </div>
+                        <div class="mt-2 fw-semibold">Bước 3: Đăng ký đề tài</div>
+                        <span class="badge bg-secondary mt-1">Chờ</span>
+                    </div>
+                @if($user->projects)
+                    </a>
+                @else
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -100,27 +120,21 @@
                             <label for="batch_id" class="form-label fw-semibold">Đợt đồ án khả dụng <span
                                     class="text-danger">*</span></label>
                             
+                            <select class="form-select form-select-lg" id="batch_id" name="batch_id" required>
+                                <option value="">-- Chọn đợt đồ án phù hợp --</option>
+                                @foreach($availableBatches as $batch)
+                                    <option value="{{ $batch->id }}" 
+                                        {{ (old('batch_id') ?? ($studentBatch->batch_id ?? '')) == $batch->id ? 'selected' : '' }}>
+                                        {{ $batch->name }} ({{ $batch->semester->name }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>Mỗi sinh viên chỉ được đăng ký một đợt đồ án duy nhất.
+                            </div>
                             @if(isset($studentBatch) && $studentBatch)
-                                <input type="hidden" name="batch_id" value="{{ $studentBatch->batch_id }}">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-success text-white border-success"><i class="bi bi-check-circle-fill"></i></span>
-                                    <input type="text" class="form-control bg-success bg-opacity-10 border-success text-success fw-bold" 
-                                           value="{{ $studentBatch->batch->name }} ({{ $studentBatch->batch->semester->name }})" disabled>
-                                </div>
                                 <div class="form-text text-success">
-                                    <i class="bi bi-check-circle me-1"></i>Bạn đã đăng ký đợt này. Bạn có thể cập nhật thông tin cá nhân bên dưới.
-                                </div>
-                            @else
-                                <select class="form-select form-select-lg" id="batch_id" name="batch_id" required>
-                                    <option value="">-- Chọn đợt đồ án phù hợp --</option>
-                                    @foreach($availableBatches as $batch)
-                                        <option value="{{ $batch->id }}">
-                                            {{ $batch->name }} ({{ $batch->semester->name }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <div class="form-text">
-                                    <i class="bi bi-info-circle me-1"></i>Mỗi sinh viên chỉ được đăng ký một đợt đồ án duy nhất.
+                                    <i class="bi bi-check-circle me-1"></i>Bạn đang đăng ký đợt: <strong>{{ $studentBatch->batch->name }}</strong>. Chọn đợt khác để thay đổi.
                                 </div>
                             @endif
                         </div>
@@ -175,8 +189,8 @@
                                             class="text-danger">*</span></label>
                                     <select class="form-select" id="major" name="major" required>
                                         <option value="">-- Chọn ngành học --</option>
-                                        @foreach(\App\Models\User::getMajorNames() as $key => $label)
-                                            <option value="{{ $key }}" {{ (old('major', $user->major) == $key) ? 'selected' : '' }}>
+                                        @foreach(\App\Models\User::getMajorNames() as $label)
+                                            <option value="{{ $label }}" {{ (old('major', $user->major) == $label) ? 'selected' : '' }}>
                                                 {{ $label }}
                                             </option>
                                         @endforeach
@@ -310,7 +324,7 @@
                 <!-- Form đăng ký GVHD bình thường -->
                 <div class="alert alert-info mb-4">
                     <i class="bi bi-info-circle-fill me-2"></i>
-                    <strong>Lưu ý:</strong> Bước 2 và 3 nằm trong cùng thời gian "Phân công Giảng viên hướng dẫn".
+                    <strong>Lưu ý:</strong> Bước 2 và 3 nằm trong cùng thời gian "{{ \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT }}".
                     Sau khi hoàn tất, bạn sẽ không thể thay đổi GVHD hoặc đề tài.
                 </div>
 
@@ -321,14 +335,26 @@
                         <!-- Giảng viên chính -->
                         <div class="col-md-6">
                             <label class="form-label fw-semibold fs-5 mb-3">
-                                Giảng viên hướng dẫn chính <span class="text-danger">*</span>
+                                Giảng viên hướng dẫn chính <span class="text-muted">(tùy chọn)</span>
                             </label>
                             <div class="list-group">
+                                <label class="list-group-item list-group-item-action d-flex align-items-center p-3"
+                                    for="supervisor1_none" style="cursor: pointer;">
+                                    <input class="form-check-input me-3 flex-shrink-0" type="radio" name="supervisor_id1"
+                                        id="supervisor1_none" value="" 
+                                        {{ (old('supervisor_id1') ?? ($aspiration->lecturer_id_1 ?? '')) == '' ? 'checked' : '' }}
+                                        style="width: 20px; height: 20px;">
+                                    <div>
+                                        <div class="fw-semibold fs-6">Chưa xác định / Mặc định</div>
+                                        <div class="text-muted small">Để Khoa tự phân công</div>
+                                    </div>
+                                </label>
                                 @foreach($lecturers as $lecturer)
                                     <label class="list-group-item list-group-item-action d-flex align-items-center p-3"
                                         for="supervisor1_{{ $lecturer->id }}" style="cursor: pointer;">
                                         <input class="form-check-input me-3 flex-shrink-0" type="radio" name="supervisor_id1"
                                             id="supervisor1_{{ $lecturer->id }}" value="{{ $lecturer->id }}"
+                                            {{ (old('supervisor_id1') ?? ($aspiration->lecturer_id_1 ?? '')) == $lecturer->id ? 'checked' : '' }}
                                             style="width: 20px; height: 20px;">
                                         <div>
                                             <div class="fw-semibold fs-6">{{ $lecturer->display_name ?? $lecturer->username }}</div>
@@ -348,7 +374,9 @@
                                 <label class="list-group-item list-group-item-action d-flex align-items-center p-3"
                                     for="supervisor2_none" style="cursor: pointer;">
                                     <input class="form-check-input me-3 flex-shrink-0" type="radio" name="supervisor_id2"
-                                        id="supervisor2_none" value="" checked style="width: 20px; height: 20px;">
+                                        id="supervisor2_none" value="" 
+                                        {{ (old('supervisor_id2') ?? ($aspiration->lecturer_id_2 ?? '')) == '' ? 'checked' : '' }}
+                                        style="width: 20px; height: 20px;">
                                     <div>
                                         <div class="fw-semibold fs-6">Không chọn GVHD phụ</div>
                                         <div class="text-muted small">Chỉ có 1 giảng viên hướng dẫn</div>
@@ -359,6 +387,7 @@
                                         for="supervisor2_{{ $lecturer->id }}" style="cursor: pointer;">
                                         <input class="form-check-input me-3 flex-shrink-0" type="radio" name="supervisor_id2"
                                             id="supervisor2_{{ $lecturer->id }}" value="{{ $lecturer->id }}"
+                                            {{ (old('supervisor_id2') ?? ($aspiration->lecturer_id_2 ?? '')) == $lecturer->id ? 'checked' : '' }}
                                             style="width: 20px; height: 20px;">
                                         <div>
                                             <div class="fw-semibold fs-6">{{ $lecturer->display_name ?? $lecturer->username }}</div>
