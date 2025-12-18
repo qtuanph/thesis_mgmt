@@ -65,10 +65,10 @@ class StudentImport implements OnEachRow, WithHeadingRow
             $majorCode = $data['khoa'];
             $user->major = $this->parseMajorFromClass($majorCode) ?? 'Công nghệ Thông tin';
         }
-        
+
         // Final fallback
         if (empty($user->major)) {
-             $user->major = 'Công nghệ Thông tin';
+            $user->major = 'Công nghệ Thông tin';
         }
 
         $user->save();
@@ -83,18 +83,18 @@ class StudentImport implements OnEachRow, WithHeadingRow
     private function parseMajorFromClass($classString)
     {
         $classString = strtoupper($classString);
-        
+
         // Internal mapping for Import logic only
         $map = [
             'CNTT' => 'Công nghệ Thông tin',
             'KTPM' => 'Kỹ thuật Phần mềm',
             'HTTT' => 'Hệ thống Thông tin',
-            'ANM'  => 'An ninh Mạng',
+            'ANM' => 'An ninh Mạng',
             'TTNT' => 'Trí tuệ Nhân tạo và Khoa học Dữ liệu',
             // Legacy Values
-            'PM'   => 'Kỹ thuật Phần mềm',
-            'TH'   => 'Công nghệ Thông tin',
-            'HT'   => 'Hệ thống Thông tin',
+            'PM' => 'Kỹ thuật Phần mềm',
+            'TH' => 'Công nghệ Thông tin',
+            'HT' => 'Hệ thống Thông tin',
         ];
 
         foreach ($map as $code => $name) {

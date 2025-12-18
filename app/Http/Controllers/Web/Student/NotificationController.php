@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Web\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Notification;
 
 class NotificationController extends Controller
 {
@@ -15,9 +15,9 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        
+
         $query = $user->notifications();
-        
+
         // Filter by read status
         if ($request->has('status') && $request->status !== '') {
             if ($request->status === 'unread') {
@@ -26,30 +26,30 @@ class NotificationController extends Controller
                 $query->where('is_read', true);
             }
         }
-        
+
         // Filter by type
         if ($request->has('type') && $request->type) {
             $query->where('type', $request->type);
         }
-        
+
         // Search by title or message
         if ($request->has('search') && $request->search) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('message', 'LIKE', "%{$search}%");
+                    ->orWhere('message', 'LIKE', "%{$search}%");
             });
         }
-        
+
         $notifications = $query->orderBy('created_at', 'desc')->paginate(15);
-        
+
         // Statistics
         $stats = [
             'total' => $user->notifications->count(),
             'unread' => $user->notifications->where('is_read', false)->count(),
             'read' => $user->notifications->where('is_read', true)->count(),
         ];
-        
+
         return view('student.notifications.index', compact('notifications', 'stats', 'user'));
     }
 
@@ -60,13 +60,41 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
         $notification = $user->notifications()->findOrFail($id);
-        
+
         // FIX: TỰ ĐỘNG MARK AS READ KHI XEM
-        if (!$notification->is_read) {
+        if (! $notification->is_read) {
             $notification->update(['is_read' => true]);
         }
-        
-        return view('student.notifications.show', compact('notification', 'user'));
+
+        // REDIRECTION LOGIC
+        if ($notification->related_id && $notification->related_type) {
+            switch ($notification->related_type) {
+                case 'support_request':
+                    return redirect()->route('student.support.show', $notification->related_id);
+
+                case 'project':
+                case 'project_approval':
+                    return redirect()->route('student.project'); // Student has single project view
+
+                case 'submission':
+                case 'submission_feedback':
+                    return redirect()->route('student.submissions.show', $notification->related_id);
+
+                case 'topic_registration':
+                case 'topic':
+                    // If related_id is project/topic id
+                    return redirect()->route('student.register.topic', $notification->related_id);
+
+                case 'change_request':
+                    return redirect()->route('student.change-requests.show', $notification->related_id);
+
+                case 'batch':
+                case 'registration':
+                    return redirect()->route('student.register.index');
+            }
+        }
+
+        return view('student.notifications.index', compact('notification', 'user'));
     }
 
     /**
@@ -76,12 +104,12 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
         $notification = $user->notifications()->findOrFail($id);
-        
+
         $notification->update(['is_read' => true]);
-        
+
         return response()->json([
             'success' => true,
-            'message' => 'Đã đánh dấu thông báo đã đọc'
+            'message' => 'Đã đánh dấu thông báo đã đọc',
         ]);
     }
 
@@ -92,15 +120,15 @@ class NotificationController extends Controller
     {
         $request->validate([
             'notification_ids' => 'required|array',
-            'notification_ids.*' => 'exists:notifications,id'
+            'notification_ids.*' => 'exists:notifications,id',
         ]);
 
         $user = Auth::user();
-        
+
         $count = $user->notifications()
-                     ->whereIn('id', $request->notification_ids)
-                     ->where('is_read', false)
-                     ->update(['is_read' => true]);
+            ->whereIn('id', $request->notification_ids)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
 
         return back()->with('success', "Đã đánh dấu {$count} thông báo đã đọc!");
     }
@@ -111,10 +139,10 @@ class NotificationController extends Controller
     public function markAllAsRead()
     {
         $user = Auth::user();
-        
+
         $count = $user->notifications()
-                     ->where('is_read', false)
-                     ->update(['is_read' => true]);
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
 
         return back()->with('success', "Đã đánh dấu tất cả {$count} thông báo đã đọc!");
     }
@@ -126,9 +154,9 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
         $notification = $user->notifications()->findOrFail($id);
-        
+
         $notification->delete();
-        
+
         return back()->with('success', 'Đã xóa thông báo!');
     }
 
@@ -139,14 +167,14 @@ class NotificationController extends Controller
     {
         $request->validate([
             'notification_ids' => 'required|array',
-            'notification_ids.*' => 'exists:notifications,id'
+            'notification_ids.*' => 'exists:notifications,id',
         ]);
 
         $user = Auth::user();
-        
+
         $count = $user->notifications()
-                     ->whereIn('id', $request->notification_ids)
-                     ->delete();
+            ->whereIn('id', $request->notification_ids)
+            ->delete();
 
         return back()->with('success', "Đã xóa {$count} thông báo!");
     }
@@ -157,7 +185,7 @@ class NotificationController extends Controller
     public function destroyAll()
     {
         $user = Auth::user();
-        
+
         $count = $user->notifications()->count();
         $user->notifications()->delete();
 
@@ -171,10 +199,10 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
         $count = $user->notifications()->where('is_read', false)->count();
-        
+
         return response()->json([
             'success' => true,
-            'count' => $count
+            'count' => $count,
         ]);
     }
 }

@@ -87,7 +87,29 @@ class NotificationController extends Controller
             $notification->update(['is_read' => true]);
         }
         
-        return view('admin.notifications.show', compact('notification'));
+        // REDIRECTION LOGIC
+        if ($notification->related_id && $notification->related_type) {
+            switch ($notification->related_type) {
+                case 'support_request':
+                    return redirect()->route('admin.support.show', $notification->related_id);
+                
+                case 'change_request':
+                    return redirect()->route('admin.change-requests.show', $notification->related_id);
+                
+                case 'project':
+                    return redirect()->route('admin.projects.show', $notification->related_id);
+                    
+                case 'user':
+                case 'student':
+                case 'lecturer':
+                    return redirect()->route('admin.users.show', $notification->related_id);
+
+                case 'batch':
+                    return redirect()->route('admin.batches.show', $notification->related_id);
+            }
+        }
+
+        return redirect()->route('admin.notifications.index');
     }
 
     /**

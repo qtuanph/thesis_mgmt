@@ -215,15 +215,27 @@ class RegistrationController extends Controller
 
         try {
             // Update or Create Aspiration
-            \App\Models\Aspiration::updateOrCreate(
-                ['user_id' => $user->id, 'batch_id' => $studentBatch->batch_id],
-                [
-                    'lecturer_id_1' => $request->supervisor_id1,
-                    'lecturer_id_2' => $request->supervisor_id2,
-                    'note' => $request->message,
-                    'status' => 'pending', // Mark as pending review/allocation
-                ]
-            );
+            // Update or Create Aspiration with conditional timestamp update
+            $aspiration = \App\Models\Aspiration::firstOrNew([
+                'user_id' => $user->id,
+                'batch_id' => $studentBatch->batch_id
+            ]);
+
+            $isNew = ! $aspiration->exists;
+            $gvhd1Changed = $aspiration->lecturer_id_1 != $request->supervisor_id1;
+
+            $aspiration->lecturer_id_1 = $request->supervisor_id1;
+            $aspiration->lecturer_id_2 = $request->supervisor_id2;
+            $aspiration->note = $request->message;
+            $aspiration->status = 'pending';
+
+            // Chỉ cập nhật updated_at nếu là tạo mới hoặc có thay đổi GVHD1
+            if ($isNew || $gvhd1Changed) {
+                $aspiration->save(); // Mặc định cập nhật timestamps
+            } else {
+                $aspiration->timestamps = false; // Tắt cập nhật timestamps
+                $aspiration->save();
+            }
 
             $msg = 'Đã đăng ký nguyện vọng làm đồ án! Vui lòng chờ khoa phân công.';
 

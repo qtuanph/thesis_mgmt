@@ -24,14 +24,50 @@
             </form>
             
             @if(isset($stats['unassigned']) && $stats['unassigned'] > 0 && isset($canAllocate) && $canAllocate)
-                <form action="{{ route('admin.allocation.auto-assign', $batch->id) }}" method="POST" 
-                      onsubmit="return confirm('Bạn có chắc chắn muốn phân công tự động cho tất cả sinh viên còn lại?');">
+                <form id="autoAssignForm" action="{{ route('admin.allocation.auto-assign', $batch->id) }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn btn-primary-clean">
+                    <button type="submit" class="btn btn-primary-clean" onclick="console.log('Button clicked!'); return true;">
                         <i class="bi bi-lightning-charge me-1"></i> Phân công tự động
                     </button>
                 </form>
+
+            @else
+                @if(isset($batch))
+                    <span class="text-muted small">
+                        @if(!isset($canAllocate) || !$canAllocate)
+                            <i class="bi bi-clock text-warning"></i> Chưa đến thời gian phân công
+                        @elseif(isset($stats['unassigned']) && $stats['unassigned'] == 0)
+                            <i class="bi bi-check-circle text-success"></i> Đã phân công hết
+                        @endif
+                    </span>
+                @endif
             @endif
+
+            <!-- Export Excel Button -->
+             @if($batch)
+             <div class="dropdown">
+                 <button class="btn btn-success-clean dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                     <i class="bi bi-file-earmark-excel me-1"></i> Xuất Excel
+                 </button>
+                 <div class="dropdown-menu p-3 shadow" style="min-width: 300px;">
+                     <form action="{{ route('admin.allocation.export') }}" method="GET">
+                         <input type="hidden" name="batch_id" value="{{ $batch->id }}">
+                         <div class="mb-3">
+                             <label class="form-label fw-bold small">Chọn Ngành:</label>
+                             <select name="major" class="form-select form-select-sm">
+                                 <option value="all">Tất cả ngành</option>
+                                 @foreach(\App\Models\User::getMajorNames() as $code => $name)
+                                     <option value="{{ $code }}">{{ $name }}</option>
+                                 @endforeach
+                             </select>
+                         </div>
+                         <button type="submit" class="btn btn-success btn-sm w-100">
+                             <i class="bi bi-download me-1"></i> Tải xuống
+                         </button>
+                     </form>
+                 </div>
+             </div>
+             @endif
         </div>
     </div>
 
@@ -258,4 +294,188 @@
 @endif
 
 </div>
+
+@if(session('auto_assign_log'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.group("🚀 SYSTEM LOG: TIẾN TRÌNH PHÂN CÔNG TỰ ĐỘNG");
+            const logs = {!! json_encode(session('auto_assign_log')) !!};
+            if(Array.isArray(logs)) {
+                logs.forEach(msg => console.log(msg));
+            } else {
+                console.log(logs);
+            }
+            console.groupEnd();
+            // alert("Hệ thống đã ghi log chi tiết vào Console (F12).");
+        });
+    </script>
+@endif
+    <!-- Allocation Progress Modal -->
+    <div class="modal fade" id="allocationProgressModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white border-bottom-0">
+                    <h5 class="modal-title font-monospace">
+                        <i class="bi bi-terminal-fill me-2 text-success"></i>SYSTEM PROCESS
+                    </h5>
+                    <!-- No close button during process -->
+                </div>
+                <div class="modal-body bg-dark p-0">
+                    <!-- Progress Section -->
+                    <div class="p-4 border-bottom border-secondary">
+                        <h6 class="text-white-50 mb-2 font-monospace" id="progressStatus">Initializing...</h6>
+                        <div class="progress" style="height: 25px; background-color: #2d2d2d;">
+                            <div id="allocationProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%">0%</div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2 text-white-50 font-monospace small">
+                            <span id="processedCount">0/0 processed</span>
+                            <span id="timeElapsed">00:00</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Terminal Logs -->
+                    <div class="terminal-logs p-3 font-monospace small" style="height: 300px; overflow-y: auto; background-color: #0d1117; color: #c9d1d9;">
+                        <div id="logContainer">
+                            <div class="mb-1"><span class="text-secondary">[SYSTEM]</span> Ready to start allocation...</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-dark border-top-0">
+                    <button type="button" class="btn btn-outline-light btn-sm font-monospace" id="btnCloseModal" style="display: none;" onclick="window.location.reload()">
+                        Close & Reload
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Streaming Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('autoAssignForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    startAllocationStream(this.action + '/stream');
+                });
+            }
+        });
+
+        async function startAllocationStream(url) {
+            // 1. Show Modal
+            const modalEl = document.getElementById('allocationProgressModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            // Elements
+            const progressBar = document.getElementById('allocationProgressBar');
+            const statusLabel = document.getElementById('progressStatus');
+            const processedLabel = document.getElementById('processedCount');
+            const logContainer = document.getElementById('logContainer');
+            const btnClose = document.getElementById('btnCloseModal');
+            
+            // Reset
+            progressBar.style.width = '0%';
+            progressBar.textContent = '0%';
+            logContainer.innerHTML = '';
+            
+            // Time tracking
+            let startTime = Date.now();
+            const timerInterval = setInterval(() => {
+                const diff = Math.floor((Date.now() - startTime) / 1000);
+                const mins = Math.floor(diff / 60).toString().padStart(2, '0');
+                const secs = (diff % 60).toString().padStart(2, '0');
+                document.getElementById('timeElapsed').textContent = `${mins}:${secs}`;
+            }, 1000);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'text/event-stream',
+                    },
+                });
+
+                if (!response.ok) throw new Error('Network error: ' + response.statusText);
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value, { stream: true });
+                    const lines = chunk.split('\n\n');
+                    
+                    lines.forEach(line => {
+                        if (line.startsWith('data: ')) {
+                            const jsonStr = line.replace('data: ', '');
+                            try {
+                                const data = JSON.parse(jsonStr);
+                                handleStreamData(data);
+                            } catch (e) {
+                                console.error('Parse error', e); 
+                            }
+                        }
+                    });
+                }
+
+            } catch (error) {
+                console.error('Stream Error:', error);
+                logToTerminal('ERROR: ' + error.message, 'text-danger');
+                clearInterval(timerInterval);
+                btnClose.style.display = 'block';
+            }
+            
+            function handleStreamData(data) {
+                // Update Log
+                const time = new Date().toLocaleTimeString('vi-VN', {hour12: false});
+                
+                if (data.type === 'start') {
+                    processedLabel.textContent = `0/${data.total} processed`;
+                    logToTerminal(`[${time}] ${data.message}`, 'text-info');
+                } 
+                else if (data.type === 'progress') {
+                    progressBar.style.width = `${data.percent}%`;
+                    progressBar.textContent = `${data.percent}%`;
+                    statusLabel.textContent = `Processing... ${data.percent}%`;
+                    if (data.current) processedLabel.textContent = `${data.current} processed`;
+                    
+                    logToTerminal(`[${time}] ${data.message}`);
+                }
+                else if (data.type === 'info') {
+                     logToTerminal(`[${time}] ${data.message}`, 'text-warning');
+                }
+                else if (data.type === 'complete') {
+                    progressBar.style.width = '100%';
+                    progressBar.classList.remove('progress-bar-animated');
+                    progressBar.classList.add('bg-success');
+                    statusLabel.textContent = 'Completed!';
+                    logToTerminal(`[${time}] ${data.message}`, 'text-success fw-bold');
+                    
+                    clearInterval(timerInterval);
+                    
+                    // Auto reload after 2s
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                }
+                else if (data.type === 'error') {
+                    logToTerminal(`[${time}] ERROR: ${data.message}`, 'text-danger fw-bold');
+                    clearInterval(timerInterval);
+                    btnClose.style.display = 'block';
+                }
+            }
+            
+            function logToTerminal(msg, className = '') {
+                const div = document.createElement('div');
+                div.className = `mb-1 ${className}`;
+                div.textContent = msg;
+                logContainer.appendChild(div);
+                logContainer.parentElement.scrollTop = logContainer.parentElement.scrollHeight;
+            }
+        }
+    </script>
 @endsection

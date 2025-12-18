@@ -1,0 +1,22 @@
+Initial Load: {"2":0,"14":1,"18":0,"19":0,"20":0,"21":0}
+Total Students: 4. Limit: 1
+
+--------------------------------------------------
+Processing Student: 2251061823 (ID: 305)
+Current Project: ID 23, Sup1: 14
+=> SKIPPED (Already has supervisor)
+
+--------------------------------------------------
+Processing Student: 2151060252 (ID: 228)
+Current Project: ID 23, Sup1: 14
+=> SKIPPED (Already has supervisor)
+
+--------------------------------------------------
+Processing Student: 2251172501 (ID: 306)
+Current Project: ID 23, Sup1: 14
+=> SKIPPED (Already has supervisor)
+
+--------------------------------------------------
+Processing Student: 2151091405 (ID: 304)
+Current Project: ID 23, Sup1: 14
+=> SKIPPED (Already has supervisor)

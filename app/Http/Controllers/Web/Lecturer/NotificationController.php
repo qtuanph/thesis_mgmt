@@ -66,7 +66,42 @@ class NotificationController extends Controller
             $notification->update(['is_read' => true]);
         }
         
-        return view('lecturer.notifications.show', compact('notification', 'user'));
+        // REDIRECTION LOGIC
+        if ($notification->related_id && $notification->related_type) {
+            switch ($notification->related_type) {
+                case 'support_request':
+                    return redirect()->route('lecturer.support.show', $notification->related_id);
+                
+                case 'project':
+                case 'submission': // Lecturer views submission in project detail
+                case 'submission_feedback':
+                    // If submission, find project? Assuming related_id is project or submission
+                    // If submission, we need to find project_id. 
+                    // Safest to try redirecting to related_id if it IS a project, need check?
+                    // For simplicity, assuming related_id is the relevant entity ID. 
+                    // If type is submission, the related_id is submission_id. 
+                    // Lecturer Project Show takes Project ID. 
+                    // This is tricky without querying. 
+                    // Let's rely on specific types.
+                    if ($notification->related_type === 'project') {
+                        return redirect()->route('lecturer.projects.show', $notification->related_id);
+                    }
+                    if ($notification->related_type === 'submission') {
+                        // Find project from submission? 
+                        // For now, let's try to find if related_object exists via model
+                        $submission = \App\Models\Submission::find($notification->related_id);
+                        if ($submission && $submission->project_id) {
+                            return redirect()->route('lecturer.projects.show', $submission->project_id);
+                        }
+                    }
+                    break;
+                
+                case 'student_contact':
+                    return redirect()->route('lecturer.students.contact', $notification->related_id);
+            }
+        }
+
+        return redirect()->route('lecturer.notifications.index');
     }
 
     /**

@@ -258,6 +258,7 @@
                                     <th>Giảng viên</th>
                                     <th>Email</th>
                                     <th>Ngành</th>
+                                    <th>Số lượng hướng dẫn</th>
                                     <th width="10%">Thao tác</th>
                                 </tr>
                             </thead>
@@ -271,6 +272,11 @@
                                         </td>
                                         <td>{{ $lecturer->email }}</td>
                                         <td>{{ $lecturer->major ?? '--' }}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info">
+                                                {{ ($lecturer->count_1 ?? 0) + ($lecturer->count_2 ?? 0) }}
+                                            </span>
+                                        </td>
                                         <td>
                                             <form
                                                 action="{{ route('admin.batches.remove-lecturer', ['id' => $batch->id, 'lecturerId' => $lecturer->id]) }}"

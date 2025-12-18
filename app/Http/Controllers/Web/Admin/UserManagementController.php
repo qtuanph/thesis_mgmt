@@ -62,8 +62,24 @@ class UserManagementController extends Controller
 
         // Filter by Batch
         if ($request->filled('batch')) {
-            $query->whereHas('studentBatches', function ($q) use ($request) {
-                $q->where('batch_id', $request->batch);
+            $batchId = $request->batch;
+            $query->where(function ($q) use ($batchId) {
+                // Students in the batch
+                $q->whereHas('studentBatches', function ($sq) use ($batchId) {
+                    $sq->where('batch_id', $batchId);
+                })
+                // OR Lecturers REGISTERED in the batch
+                    ->orWhereHas('batches', function ($sq) use ($batchId) {
+                        $sq->where('batch_id', $batchId);
+                    })
+                // OR Lecturers supervising projects in the batch (Main supervisor)
+                    ->orWhereHas('superviseProjects1', function ($sq) use ($batchId) {
+                        $sq->where('batch_id', $batchId);
+                    })
+                // OR Lecturers supervising projects in the batch (Co-supervisor)
+                    ->orWhereHas('superviseProjects2', function ($sq) use ($batchId) {
+                        $sq->where('batch_id', $batchId);
+                    });
             });
         }
 
@@ -211,24 +227,6 @@ class UserManagementController extends Controller
     public function importStart()
     {
         return view('admin.users.import');
-    }
-
-    /**
-     * Process import
-     */
-    public function importProcess(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv|max:5120', // 5MB max
-        ]);
-
-        try {
-            \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\StudentImport, $request->file('file'));
-
-            return redirect()->route('admin.users.index')->with('success', 'Nhập danh sách sinh viên thành công.');
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Lỗi khi nhập liệu: '.$e->getMessage()]);
-        }
     }
 
     /**
@@ -558,9 +556,122 @@ class UserManagementController extends Controller
                 ->with('success', 'Cập nhật thông tin người dùng thành công!');
 
         } catch (\Exception $e) {
-
             return back()->withErrors(['error' => 'Lỗi cập nhật: '.$e->getMessage()])->withInput();
         }
+    }
+
+    /**
+     * Process import - Step 1: Upload File
+     */
+    public function importProcess(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv|max:5120', // 5MB max
+        ]);
+
+        try {
+            // Save to temp storage
+            $path = $request->file('file')->store('temp_imports');
+
+            return response()->json([
+                'success' => true,
+                'path' => $path,
+                'message' => 'File uploaded successfully',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Process import - Step 2: Stream Processing
+     */
+    public function importStream(Request $request)
+    {
+        $path = $request->input('path');
+        if (! $path || ! \Illuminate\Support\Facades\Storage::exists($path)) {
+            echo 'data: '.json_encode(['type' => 'error', 'message' => 'File not found'])."\n\n";
+            flush();
+
+            return;
+        }
+
+        // Disable output buffering
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
+
+        return response()->stream(function () use ($path, $request) {
+            try {
+                $role = $request->input('role', 'student');
+                $fullPath = \Illuminate\Support\Facades\Storage::path($path);
+
+                // Load data
+                $data = \Maatwebsite\Excel\Facades\Excel::toArray(new \App\Imports\StudentImport, $fullPath);
+
+                if (empty($data) || empty($data[0])) {
+                    $this->sendStreamEvent('error', 'File is empty or invalid format');
+
+                    return;
+                }
+
+                $rows = $data[0];
+                $total = count($rows);
+
+                $label = ($role === 'student') ? 'Sinh viên' : 'Giảng viên';
+                $this->sendStreamEvent('start', "Bắt đầu xử lý $total dòng dữ liệu ($label)...", ['total' => $total]);
+
+                if ($role === 'student') {
+                    $this->streamImportStudents($rows, $total);
+                } else {
+                    $this->streamImportLecturers($rows, $total);
+                }
+
+            } catch (\Exception $e) {
+                $this->sendStreamEvent('error', 'Server Error: '.$e->getMessage());
+            } finally {
+                // Delete temp file
+                if (\Illuminate\Support\Facades\Storage::exists($path)) {
+                    \Illuminate\Support\Facades\Storage::delete($path);
+                }
+            }
+        }, 200, [
+            'Cache-Control' => 'no-cache',
+            'Content-Type' => 'text/event-stream',
+            'X-Accel-Buffering' => 'no',
+        ]);
+    }
+
+    private function sendStreamEvent($type, $message, $data = [])
+    {
+        $payload = array_merge(['type' => $type, 'message' => $message], $data);
+        echo 'data: '.json_encode($payload)."\n\n";
+        if (ob_get_length()) {
+            ob_flush();
+        }
+        flush();
+    }
+
+    private function parseMajor($str)
+    {
+        $str = strtoupper($str);
+        $map = [
+            'CNTT' => 'Công nghệ Thông tin',
+            'KTPM' => 'Kỹ thuật Phần mềm',
+            'HTTT' => 'Hệ thống Thông tin',
+            'ANM' => 'An ninh Mạng',
+            'TTNT' => 'Trí tuệ Nhân tạo và Khoa học Dữ liệu',
+            'PM' => 'Kỹ thuật Phần mềm',
+            'TH' => 'Công nghệ Thông tin',
+            'HT' => 'Hệ thống Thông tin',
+        ];
+        foreach ($map as $k => $v) {
+            if (str_contains($str, $k)) {
+                return $v;
+            }
+        }
+
+        return 'Công nghệ Thông tin';
     }
 
     /**
@@ -723,5 +834,93 @@ class UserManagementController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Lỗi reset mật khẩu: '.$e->getMessage()]);
         }
+    }
+
+    /**
+     * Helper: Stream Import Students
+     */
+    protected function streamImportStudents($rows, $total)
+    {
+        $processed = 0;
+        $inserted = 0;
+        $skipped = 0;
+
+        foreach ($rows as $row) {
+            $processed++;
+            usleep(20000); // 20ms delay
+
+            // 1. Check valid row
+            $msv = trim($row['msv'] ?? '');
+            if (empty($msv)) {
+                $this->sendStreamEvent('info', "Dòng $processed: Bỏ qua (Thiếu MSV)",
+                    ['current' => $processed, 'percent' => round($processed / $total * 100)]);
+
+                continue;
+            }
+
+            // 2. Check Duplicate
+            if (User::where('username', $msv)->exists()) {
+                $skipped++;
+                $this->sendStreamEvent('info', "Dòng $processed: Bỏ qua MSV $msv (Đã tồn tại)",
+                    ['current' => $processed, 'percent' => round($processed / $total * 100)]);
+
+                continue;
+            }
+
+            // 3. Condition Check
+            $condition = $row['duchua_du_dk'] ?? ($row['duchua_du_dieu_kien'] ?? '');
+            if (! empty($condition) && str_contains(mb_strtolower($condition), 'chưa')) {
+                $this->sendStreamEvent('info', "Dòng $processed: Bỏ qua MSV $msv (Không đủ đk)",
+                    ['current' => $processed, 'percent' => round($processed / $total * 100)]);
+
+                continue;
+            }
+
+            // 4. Create User
+            $displayName = $row['ho_va_ten'] ?? $msv;
+            $class = trim($row['lop'] ?? ($row['lop_hoc_danh_nghia'] ?? ''));
+            $major = $this->parseMajor($class ?: ($row['khoa'] ?? ''));
+
+            $user = User::create([
+                'username' => $msv,
+                'email' => $msv.'@tlu.edu.vn', // Default email pattern
+                'password' => Hash::make($msv.'cntt'),
+                'display_name' => $displayName,
+                'active' => true,
+                'class' => $class,
+                'major' => $major,
+            ]);
+
+            $studentRole = Role::where('name', 'student')->first();
+            if ($studentRole) {
+                $user->roles()->attach($studentRole->id);
+            }
+
+            $inserted++;
+            $this->sendStreamEvent('progress', "Đã thêm SV: $displayName ($msv)",
+                ['current' => $processed, 'percent' => round($processed / $total * 100)]);
+        }
+
+        $this->sendStreamEvent('complete', "Hoàn tất! Thêm mới: $inserted, Bỏ qua: $skipped", ['reload' => true]);
+    }
+
+    /**
+     * Helper: Stream Import Lecturers (Placeholder)
+     */
+    protected function streamImportLecturers($rows, $total)
+    {
+        // Placeholder for Lecturer Import Logic
+        // TODO: Implement actual parsing based on Lecturer Excel structure
+
+        $processed = 0;
+        foreach ($rows as $row) {
+            $processed++;
+            usleep(50000); // Slower delay for demo
+
+            $this->sendStreamEvent('info', "Đang kiểm tra dòng $processed... (Mock)",
+                ['current' => $processed, 'percent' => round($processed / $total * 100)]);
+        }
+
+        $this->sendStreamEvent('complete', 'Hoàn tất giả lập! (Chức năng đang phát triển)', ['reload' => false]);
     }
 }

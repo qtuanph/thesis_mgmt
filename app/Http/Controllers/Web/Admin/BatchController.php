@@ -160,7 +160,18 @@ class BatchController extends Controller
      */
     public function show($id)
     {
-        $batch = Batch::with(['semester', 'milestones', 'projects', 'lecturers', 'studentBatches.student'])->findOrFail($id);
+        $batch = Batch::with([
+            'semester', 
+            'milestones', 
+            'projects', 
+            'lecturers' => function ($query) use ($id) {
+                $query->withCount([
+                    'superviseProjects1 as count_1' => fn($q) => $q->where('batch_id', $id),
+                    'superviseProjects2 as count_2' => fn($q) => $q->where('batch_id', $id)
+                ]);
+            }, 
+            'studentBatches.student'
+        ])->findOrFail($id);
 
         // Fetch lecturers NOT in this batch for the "Add" modal
         $assignedLecturerIds = $batch->lecturers->pluck('id')->toArray();

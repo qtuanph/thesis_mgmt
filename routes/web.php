@@ -223,6 +223,7 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
         Route::get('/', [UserManagementController::class, 'index'])->name('index');
         Route::get('import', [UserManagementController::class, 'importStart'])->name('import');
         Route::post('import', [UserManagementController::class, 'importProcess'])->name('import.process');
+        Route::post('import/stream', [UserManagementController::class, 'importStream'])->name('import.stream');
         Route::get('create', [UserManagementController::class, 'create'])->name('create');
         Route::post('/', [UserManagementController::class, 'store'])->name('store');
         Route::get('{id}', [UserManagementController::class, 'show'])->name('show');
@@ -246,7 +247,7 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     // Batches
     Route::get('batches/check-exists', [BatchController::class, 'checkBatchExists'])->name('batches.check-exists');
     Route::post('batches/{id}/regenerate-milestones', [BatchController::class, 'regenerateMilestones'])->name('batches.regenerate-milestones');
-    
+
     // Lecturer Management in Batch
     Route::post('batches/{id}/lecturers', [BatchController::class, 'updateLecturers'])->name('batches.add-lecturer');
     Route::delete('batches/{id}/lecturers/{lecturerId}', [BatchController::class, 'removeLecturer'])->name('batches.remove-lecturer');
@@ -255,8 +256,10 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::resource('batches', BatchController::class);
 
     // Allocation
+    Route::get('allocation/export', [AllocationController::class, 'export'])->name('allocation.export');
     Route::get('allocation', [AllocationController::class, 'index'])->name('allocation.index');
     Route::post('allocation/{batchId}/auto-assign', [AllocationController::class, 'autoAssign'])->name('allocation.auto-assign');
+    Route::post('allocation/{batchId}/auto-assign/stream', [AllocationController::class, 'autoAssignStream'])->name('allocation.auto-assign-stream');
     Route::post('allocation/{batchId}/manual-assign', [AllocationController::class, 'manualAssign'])->name('allocation.manual-assign');
 
     // Milestones
