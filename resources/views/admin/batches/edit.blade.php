@@ -13,6 +13,8 @@
                     <div class="alert alert-info small mb-3">
                         <i class="bi bi-info-circle me-1"></i>
                         Bạn chỉ có thể thay đổi thời gian. Tên đợt là cố định.
+                        <br>
+                        <strong>Thời gian học kỳ:</strong> <span id="edit_semester_range_text"></span>
                     </div>
 
                     <div class="mb-3">

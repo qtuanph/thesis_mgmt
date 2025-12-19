@@ -147,7 +147,9 @@
                                                 data-bs-toggle="modal" data-bs-target="#editBatchModal" data-id="{{ $batch->id }}"
                                                 data-name="{{ $batch->name }}"
                                                 data-start="{{ $batch->start_date->format('Y-m-d') }}"
-                                                data-end="{{ $batch->end_date->format('Y-m-d') }}">
+                                                data-end="{{ $batch->end_date->format('Y-m-d') }}"
+                                                data-sem-start="{{ $batch->semester->start_date->format('Y-m-d') }}"
+                                                data-sem-end="{{ $batch->semester->end_date->format('Y-m-d') }}">
                                                 <i class="bi bi-calendar-range"></i>
                                             </button>
                                             <a href="{{ route('admin.batches.export-students', $batch->id) }}"
@@ -182,6 +184,7 @@
 
     @section('dashboard-scripts')
         document.addEventListener('DOMContentLoaded', function () {
+        // Edit Modal
         var editBatchModal = document.getElementById('editBatchModal');
         if (editBatchModal) {
         editBatchModal.addEventListener('show.bs.modal', function (event) {
@@ -190,14 +193,30 @@
         var name = button.getAttribute('data-name');
         var start = button.getAttribute('data-start');
         var end = button.getAttribute('data-end');
+        var semStart = button.getAttribute('data-sem-start');
+        var semEnd = button.getAttribute('data-sem-end');
 
         // Update form action
         var form = editBatchModal.querySelector('form');
         form.action = '/admin/batches/' + id;
 
         // Update date fields
-        form.querySelector('[name="start_date"]').value = start;
-        form.querySelector('[name="end_date"]').value = end;
+        const startInput = form.querySelector('[name="start_date"]');
+        const endInput = form.querySelector('[name="end_date"]');
+
+        startInput.value = start;
+        endInput.value = end;
+
+        // Set min/max based on semester
+        if (semStart && semEnd) {
+        startInput.min = semStart;
+        startInput.max = semEnd;
+        endInput.min = semStart;
+        endInput.max = semEnd;
+
+        document.getElementById('edit_semester_range_text').innerHTML =
+        `<strong>${formatDateVN(semStart)}</strong> - <strong>${formatDateVN(semEnd)}</strong>`;
+        }
         });
         }
 
@@ -206,16 +225,41 @@
         const createBatchNumber = document.getElementById('create_batch_number');
         const createBatchAlert = document.getElementById('createBatchAlert');
         const submitBatchBtn = document.getElementById('submitCreateBatch');
+        const semesterDateRange = document.getElementById('semester_date_range');
+        const batchStartInput = document.getElementById('create_batch_start');
+        const batchEndInput = document.getElementById('create_batch_end');
+
+        function formatDateVN(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('vi-VN');
+        }
 
         function updateBatchName() {
         const semesterSelect = createSemester;
         const batchNumber = createBatchNumber.value;
         const batchNameInput = document.getElementById('create_batch_name');
 
-        if (semesterSelect && semesterSelect.value && batchNumber) {
+        if (semesterSelect && semesterSelect.value) {
         const selectedOption = semesterSelect.options[semesterSelect.selectedIndex];
         const semesterText = selectedOption.textContent;
 
+        // Update semester date range display
+        const start = selectedOption.getAttribute('data-start');
+        const end = selectedOption.getAttribute('data-end');
+
+        if (start && end) {
+        semesterDateRange.innerHTML = `<strong>${formatDateVN(start)}</strong> - <strong>${formatDateVN(end)}</strong>`;
+        semesterDateRange.classList.remove('text-muted');
+
+        // Set min/max for date inputs
+        batchStartInput.min = start;
+        batchStartInput.max = end;
+        batchEndInput.min = start;
+        batchEndInput.max = end;
+        }
+
+        if (batchNumber) {
         // Parse "Học kỳ 1 - Năm học 2025-2026"
         const parts = semesterText.split(' - ');
         if (parts.length >= 2) {
@@ -225,49 +269,103 @@
         }
 
         checkBatchDuplicate();
+        validateBatchDates();
         }
-        }
-
-        function checkBatchDuplicate() {
-        const semesterId = createSemester.value;
-        const batchNumber = createBatchNumber.value;
-
-        if (semesterId && batchNumber) {
-        fetch(`/admin/batches/check-exists?semester_id=${semesterId}&batch_number=${batchNumber}`)
-        .then(response => response.json())
-        .then(data => {
-        if (data.exists) {
-        createBatchAlert.style.display = 'block';
-        createBatchAlert.className = 'alert alert-danger';
-        createBatchAlert.innerHTML = `
-        <i class="bi bi-exclamation-triangle me-1"></i>
-        <strong>Đợt ${data.batch.code} đã tồn tại!</strong><br>
-        <small>Tên: ${data.batch.name}<br>
-            Thời gian: ${data.batch.start_date_formatted} - ${data.batch.end_date_formatted}</small>
-        `;
-        submitBatchBtn.disabled = true;
         } else {
-        createBatchAlert.style.display = 'block';
-        createBatchAlert.className = 'alert alert-success';
-        createBatchAlert.innerHTML = `
-        <i class="bi bi-check-circle me-1"></i>
-        Đợt ${batchNumber} chưa tồn tại. Có thể tạo mới!
-        `;
-        submitBatchBtn.disabled = false;
-        }
-        })
-        .catch(error => {
-        createBatchAlert.style.display = 'none';
-        submitBatchBtn.disabled = false;
-        });
+        semesterDateRange.innerHTML = '<span class="text-muted small">Chọn học kỳ để xem thời gian</span>';
+        batchStartInput.removeAttribute('min');
+        batchStartInput.removeAttribute('max');
+        batchEndInput.removeAttribute('min');
+        batchEndInput.removeAttribute('max');
         }
         }
 
-        if (createSemester) createSemester.addEventListener('change', updateBatchName);
-        if (createBatchNumber) createBatchNumber.addEventListener('change', updateBatchName);
-        });
+        function validateBatchDates() {
+        const semesterSelect = createSemester;
+        if (!semesterSelect.value) return;
+
+        const selectedOption = semesterSelect.options[semesterSelect.selectedIndex];
+        const semStart = new Date(selectedOption.getAttribute('data-start'));
+        const semEnd = new Date(selectedOption.getAttribute('data-end'));
+
+        const startVal = batchStartInput.value ? new Date(batchStartInput.value) : null;
+        const endVal = batchEndInput.value ? new Date(batchEndInput.value) : null;
+
+        let isValid = true;
+        let errorMsg = '';
+
+        if (startVal) {
+        if (startVal < semStart || startVal> semEnd) {
+            isValid = false;
+            errorMsg = 'Ngày bắt đầu phải nằm trong thời gian của học kỳ.';
+            }
+            }
+
+            if (endVal) {
+            if (endVal < semStart || endVal> semEnd) {
+                isValid = false;
+                errorMsg = 'Ngày kết thúc phải nằm trong thời gian của học kỳ.';
+                }
+                if (startVal && endVal < startVal) { isValid=false; errorMsg='Ngày kết thúc phải sau ngày bắt đầu.' ; } } if
+                    (!isValid) { createBatchAlert.style.display='block' ; createBatchAlert.className='alert alert-danger' ;
+                    createBatchAlert.innerHTML=`<i class="bi bi-exclamation-triangle me-1"></i> ${errorMsg}`;
+                    submitBatchBtn.disabled = true;
+                    } else {
+                    // If date is valid, we might still be blocked by duplicate check
+                    // checkBatchDuplicate will handle the alert/button state
+                    checkBatchDuplicate();
+                    }
+                    }
+
+                    function checkBatchDuplicate() {
+                    const semesterId = createSemester.value;
+                    const batchNumber = createBatchNumber.value;
+
+                    if (semesterId && batchNumber) {
+                    fetch(`/admin/batches/check-exists?semester_id=${semesterId}&batch_number=${batchNumber}`)
+                    .then(response => response.json())
+                    .then(data => {
+                    // Only update if dates are valid (don't overwrite date error)
+                    const startVal = batchStartInput.value ? new Date(batchStartInput.value) : null;
+                    const endVal = batchEndInput.value ? new Date(batchEndInput.value) : null;
+                    const selectedOption = createSemester.options[createSemester.selectedIndex];
+                    const semStart = new Date(selectedOption.getAttribute('data-start'));
+                    const semEnd = new Date(selectedOption.getAttribute('data-end'));
+
+                    if (startVal && (startVal < semStart || startVal> semEnd)) return;
+                        if (endVal && (endVal < semStart || endVal> semEnd)) return;
+                            if (startVal && endVal && endVal < startVal) return; if (data.exists) {
+                                createBatchAlert.style.display='block' ; createBatchAlert.className='alert alert-danger' ;
+                                createBatchAlert.innerHTML=` <i class="bi bi-exclamation-triangle me-1"></i>
+                                <strong>Đợt ${data.batch.code} đã tồn tại!</strong><br>
+                                <small>Tên: ${data.batch.name}<br>
+                                    Thời gian: ${data.batch.start_date_formatted} - ${data.batch.end_date_formatted}</small>
+                                `;
+                                submitBatchBtn.disabled = true;
+                                } else {
+                                createBatchAlert.style.display = 'block';
+                                createBatchAlert.className = 'alert alert-success';
+                                createBatchAlert.innerHTML = `
+                                <i class="bi bi-check-circle me-1"></i>
+                                Đợt ${batchNumber} chưa tồn tại. Có thể tạo mới!
+                                `;
+                                submitBatchBtn.disabled = false;
+                                }
+                                })
+                                .catch(error => {
+                                // createBatchAlert.style.display = 'none';
+                                // submitBatchBtn.disabled = false;
+                                });
+                                }
+                                }
+
+                                if (createSemester) createSemester.addEventListener('change', updateBatchName);
+                                if (createBatchNumber) createBatchNumber.addEventListener('change', updateBatchName);
+                                if (batchStartInput) batchStartInput.addEventListener('change', validateBatchDates);
+                                if (batchEndInput) batchEndInput.addEventListener('change', validateBatchDates);
+                                });
     @endsection
 
-    @include('admin.batches.create')
-    @include('admin.batches.edit')
+                            @include('admin.batches.create')
+                            @include('admin.batches.edit')
 @endsection

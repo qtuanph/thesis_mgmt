@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Pagination\Paginator::useBootstrapFive();
+
         // View Composer để tự động share $user cho tất cả dashboard layouts
         View::composer([
             'layouts.student_dashboard', 

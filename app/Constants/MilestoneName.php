@@ -16,6 +16,8 @@ class MilestoneName
 
     const THESIS_DEFENSE = 'Bảo vệ đồ án';
 
+    const COUNCIL_GRADE_UPDATE = 'Cập nhật điểm từ hội đồng';
+
     /**
      * Get all standard milestones in order
      */
@@ -28,6 +30,7 @@ class MilestoneName
             self::THESIS_SUBMISSION,
             self::DEFENSE_REVIEW,
             self::THESIS_DEFENSE,
+            self::COUNCIL_GRADE_UPDATE,
         ];
     }
 }

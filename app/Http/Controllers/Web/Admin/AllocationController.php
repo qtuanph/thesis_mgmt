@@ -19,7 +19,14 @@ class AllocationController extends Controller
      */
     public function index(Request $request)
     {
-        $batches = Batch::orderBy('start_date', 'desc')->get();
+        // Filter only active batches (similar to UserManagement logic)
+        $batches = Batch::with('semester')->orderBy('start_date', 'desc')->get()->filter(function ($batch) {
+            $now = now();
+            $isBatchActive = $now->between($batch->start_date, $batch->end_date);
+            $isSemesterActive = $batch->semester && $now->between($batch->semester->start_date, $batch->semester->end_date);
+
+            return $isBatchActive && $isSemesterActive;
+        });
         $selectedBatchId = $request->get('batch_id');
         $batch = $selectedBatchId ? Batch::findOrFail($selectedBatchId) : null;
 
@@ -103,8 +110,9 @@ class AllocationController extends Controller
             $lecturerLoad[$lecId] = $cnt;
         }
 
-        // 3. Lấy TẤT CẢ sinh viên trong đợt, SẮP XẾP theo nguyện vọng (ưu tiên có nguyện vọng trước)
+        // 3. Lấy TẤT CẢ sinh viên trong đợt (ACTIVE Only), SẮP XẾP theo nguyện vọng
         $students = User::whereHas('studentBatches', fn ($q) => $q->where('batch_id', $batchId))
+            ->where('active', true) // EXCLUDE LOCKED USERS
             ->with([
                 'projects' => fn ($q) => $q->where('batch_id', $batchId),
                 'aspirations' => fn ($q) => $q->where('batch_id', $batchId)->whereIn('status', ['pending', 'draft']),
@@ -263,7 +271,7 @@ class AllocationController extends Controller
             // 1. Setup
             $lecturers = $batch->lecturers;
             if ($lecturers->isEmpty()) {
-                $this->sendStreamEvent('error', 'Chưa có giảng viên nào trong đợt.');
+                $this->sendStreamEvent('error', '❌ Chưa có giảng viên nào trong đợt này! Vui lòng thêm giảng viên vào đợt trước khi phân công tự động.');
 
                 return;
             }
@@ -281,8 +289,9 @@ class AllocationController extends Controller
                 $lecturerLoad[$lecId] = $cnt;
             }
 
-            // Get Students sorted by priority
+            // Get Students sorted by priority (ACTIVE Only)
             $students = User::whereHas('studentBatches', fn ($q) => $q->where('batch_id', $batchId))
+                ->where('active', true) // EXCLUDE LOCKED USERS
                 ->with([
                     'projects' => fn ($q) => $q->where('batch_id', $batchId),
                     'aspirations' => fn ($q) => $q->where('batch_id', $batchId)->whereIn('status', ['pending', 'draft']),
@@ -301,8 +310,27 @@ class AllocationController extends Controller
                 return;
             }
 
+            // --- ADDED: STATS REPORTING ---
+            $lecturerCount = $lecturers->count();
+            // Count students who have at least one aspiration pending/draft for this batch
+            $studentsWithAspiration = $students->filter(fn ($s) => $s->aspirations->isNotEmpty())->count();
+            $avgLoad = $lecturerCount > 0 ? round($totalStudents / $lecturerCount, 1) : 0;
+
+            $this->sendStreamEvent('info', '--- 📊 THỐNG KÊ TRƯỚC KHI CHẠY ---');
+            usleep(200000);
+            $this->sendStreamEvent('info', "• Tổng sinh viên trong đợt: $totalStudents");
+            usleep(200000);
+            $this->sendStreamEvent('info', "• Tổng giảng viên tham gia: $lecturerCount");
+            usleep(200000);
+            $this->sendStreamEvent('info', "• Số SV đã đăng ký nguyện vọng: $studentsWithAspiration");
+            usleep(200000);
+            $this->sendStreamEvent('info', "• Tỷ lệ trung bình: ~$avgLoad SV / 1 GV");
+            usleep(500000);
+            $this->sendStreamEvent('start', '🚀 Đang thực hiện thuật toán phân công...', ['total' => $totalStudents]);
+            usleep(500000);
+            // ------------------------------
+
             $limit = ceil($totalStudents / count($lecturerIds));
-            $this->sendStreamEvent('start', "Bắt đầu phân công cho $totalStudents sinh viên...", ['total' => $totalStudents]);
 
             // 2. Calculation Phase (Memory)
             $assignments = [];
@@ -522,11 +550,10 @@ class AllocationController extends Controller
         $majorName = ($major && $major !== 'all') ? $major : 'ALL';
         $fileName = 'DS_PBGV_'.\Str::slug($batch->name).'_'.\Str::slug($majorName).'.xlsx';
 
-        // Prepare Title Name for Excel
-        $majorTitle = ($major && $major !== 'all') ? User::getMajorNames()[$major] ?? $major : 'TOÀN TRƯỜNG';
-        // Check if map exists, otherwise just user raw value or default
-        $majorTitle = strtoupper($majorTitle);
+        // Prepare Title Name for Excel (Calculated just for filename logic if needed, or remove if unused)
+        // We pass the raw $major value to the Export class so it can handle the "all" check correctly.
+        $exportMajorParam = ($major && $major !== 'all') ? $major : 'all';
 
-        return Excel::download(new AllocationExport($students, $majorTitle, mb_strtoupper($batch->name, 'UTF-8')), $fileName);
+        return Excel::download(new AllocationExport($students, $exportMajorParam, mb_strtoupper($batch->name, 'UTF-8')), $fileName);
     }
 }

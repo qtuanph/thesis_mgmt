@@ -16,11 +16,24 @@
                             <select class="form-select" id="create_batch_semester" name="semester_id" required>
                                 <option value="">-- Chọn học kỳ --</option>
                                 @foreach($semesters as $semester)
-                                    <option value="{{ $semester->id }}">{{ $semester->name }}</option>
+                                    <option value="{{ $semester->id }}"
+                                        data-start="{{ $semester->start_date->format('Y-m-d') }}"
+                                        data-end="{{ $semester->end_date->format('Y-m-d') }}">
+                                        {{ $semester->name }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
 
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Thời gian học kỳ</label>
+                            <div class="form-control bg-light" id="semester_date_range" readonly>
+                                <span class="text-muted small">Chọn học kỳ để xem thời gian</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="create_batch_number" class="form-label">Số đợt <span
                                     class="text-danger">*</span></label>
@@ -32,12 +45,12 @@
                             </select>
                             <small class="text-muted">Mỗi học kỳ có tối đa 3 đợt đồ án</small>
                         </div>
-                    </div>
 
-                    <div class="mb-3">
-                        <label for="create_batch_name" class="form-label">Tên đợt đồ án (tự động tạo)</label>
-                        <input type="text" class="form-control bg-light" id="create_batch_name" readonly
-                            placeholder="Tên sẽ được tự động tạo khi chọn học kỳ và số đợt">
+                        <div class="col-md-6 mb-3">
+                            <label for="create_batch_name" class="form-label">Tên đợt đồ án (tự động tạo)</label>
+                            <input type="text" class="form-control bg-light" id="create_batch_name" readonly
+                                placeholder="Tên sẽ được tự động tạo khi chọn học kỳ và số đợt">
+                        </div>
                     </div>
 
                     <!-- Duplicate warning -->
@@ -63,7 +76,7 @@
                         <ul class="mb-0 mt-1 small">
                             <li>Mã đợt: [Semester]_B[Số đợt] (ví dụ: HK1_2025_2026_B1)</li>
                             <li>Tên đợt được tạo tự động và không thể chỉnh sửa</li>
-                            <li>Hệ thống sẽ tự động tạo 6 mốc thời gian chuẩn</li>
+                            <li>Hệ thống sẽ tự động tạo 7 mốc thời gian chuẩn</li>
                             <li>Kiểm tra trùng lặp tự động khi chọn học kỳ và số đợt</li>
                         </ul>
                     </div>

@@ -130,20 +130,22 @@
     @endif
 
     <!-- Hidden batches data for each semester -->
-    @foreach($semesters as $semester)
-        <div id="semester-batches-{{ $semester->id }}" style="display:none;">
-            @if($semester->batches->count() > 0)
-                @foreach($semester->batches as $batch)
-                    <tr>
-                        <td><span class="badge bg-success">{{ $batch->code }}</span></td>
-                        <td>{{ $batch->name }}</td>
-                        <td><small class="text-muted">{{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}</small></td>
-                        <td><span class="badge bg-warning">{{ $batch->milestones->count() }} mốc</span></td>
-                    </tr>
-                @endforeach
-            @endif
-        </div>
-    @endforeach
+    <table style="display:none;">
+        @foreach($semesters as $semester)
+            <tbody id="semester-batches-{{ $semester->id }}">
+                @if($semester->batches->count() > 0)
+                    @foreach($semester->batches as $batch)
+                        <tr>
+                            <td><span class="badge bg-success">{{ $batch->code }}</span></td>
+                            <td>{{ $batch->name }}</td>
+                            <td><small class="text-muted">{{ \Carbon\Carbon::parse($batch->start_date)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($batch->end_date)->format('d/m/Y') }}</small></td>
+                            <td><span class="badge bg-warning">{{ $batch->milestones->count() }} mốc</span></td>
+                        </tr>
+                    @endforeach
+                @endif
+            </tbody>
+        @endforeach
+    </table>
 
     @section('dashboard-scripts')
         document.addEventListener('DOMContentLoaded', function () {

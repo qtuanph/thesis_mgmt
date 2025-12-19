@@ -107,8 +107,20 @@
                                             </td>
                                             <td>
                                                 @if($submission->file_path)
-                                                    <i class="bi bi-file-earmark me-1"></i>
-                                                    {{ $submission->original_file_name ?? basename($submission->file_path) }}
+                                                    @php
+                                                        $ext = strtolower(pathinfo($submission->file_path, PATHINFO_EXTENSION));
+                                                        $iconClass = 'bi-file-earmark-fill text-secondary';
+                                                        if (in_array($ext, ['doc', 'docx'])) {
+                                                            $iconClass = 'bi-file-earmark-word-fill text-primary';
+                                                        } elseif ($ext === 'pdf') {
+                                                            $iconClass = 'bi-file-earmark-pdf-fill text-danger';
+                                                        }
+                                                    @endphp
+                                                    <i class="bi {{ $iconClass }} me-1 fs-5"></i>
+                                                    <a href="{{ route('admin.submissions.download', $submission->id) }}"
+                                                        class="text-decoration-none text-dark">
+                                                        {{ $submission->original_file_name ?? basename($submission->file_path) }}
+                                                    </a>
                                                 @else
                                                     <span class="text-muted">Chưa có file</span>
                                                 @endif
@@ -346,18 +358,18 @@
                 // build message using safe, pre-encoded variables
                 const msg = `⚠️ XÁC NHẬN CHUYỂN ĐỒ ÁN SANG CÔNG KHAI
 
-        Thông tin sẽ được lưu:
-        • Tên đề tài: ${this.PROJECT_TITLE}
-        • Sinh viên: ${this.PROJECT_USERNAME}
-        • Điểm: ${this.PROJECT_FINAL_GRADE}/10
-        • GVHD: ${this.PROJECT_SUPERVISORS}
+            Thông tin sẽ được lưu:
+            • Tên đề tài: ${this.PROJECT_TITLE}
+            • Sinh viên: ${this.PROJECT_USERNAME}
+            • Điểm: ${this.PROJECT_FINAL_GRADE}/10
+            • GVHD: ${this.PROJECT_SUPERVISORS}
 
-        Hành động này sẽ:
-        - Chuyển status đồ án thành 'archived'
-        - Tạo bản sao trong thư viện công khai
-        - Gửi thông báo cho sinh viên và GVHD
+            Hành động này sẽ:
+            - Chuyển status đồ án thành 'archived'
+            - Tạo bản sao trong thư viện công khai
+            - Gửi thông báo cho sinh viên và GVHD
 
-        Bạn có chắc muốn tiếp tục?`;
+            Bạn có chắc muốn tiếp tục?`;
 
                 const confirmed = confirm(msg);
 

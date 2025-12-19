@@ -36,6 +36,7 @@ class UserController extends Controller
             'unread_notifications'  => $user->notifications->count(),
             'completed_projects'    => $allSupervisedProjects->where('status', 'completed')->count(),
             'in_progress_projects'  => $allSupervisedProjects->where('status', 'in_progress')->count(),
+            'draft_projects'        => $allSupervisedProjects->where('status', 'draft')->count(),
         ];
 
         return view('lecturer.dashboard', compact('user', 'stats', 'allSupervisedProjects'));

@@ -135,7 +135,8 @@ class SubmissionController extends Controller
             })
             ->findOrFail($id);
 
-        return view('student.submissions.show', compact('user', 'submission'));
+        return redirect()->route('student.project')
+            ->with('open_feedback', $submission->id);
     }
 
     /**

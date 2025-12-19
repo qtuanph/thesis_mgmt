@@ -123,110 +123,126 @@
         <h5 class="mb-0 fw-bold"><i class="bi bi-flag me-2"></i>Tiến độ & Nộp bài</h5>
     </div>
     <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4" style="width: 25%">Giai đoạn</th>
+                    <th style="width: 20%">Thời hạn</th>
+                    <th style="width: 25%">Bài nộp</th>
+                    <th style="width: 15%">Trạng thái</th>
+                    <th class="text-end pe-4" style="width: 15%">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($milestones as $milestoneData)
+                    @php
+                        $milestone = $milestoneData['milestone'];
+                        $submission = $milestoneData['submission'];
+                        $status = $milestoneData['status'];
+                        $canSubmit = $milestoneData['can_submit'];
+                    @endphp
                     <tr>
-                        <th class="ps-4" style="width: 25%">Giai đoạn</th>
-                        <th style="width: 20%">Thời hạn</th>
-                        <th style="width: 25%">Bài nộp</th>
-                        <th style="width: 15%">Trạng thái</th>
-                        <th class="text-end pe-4" style="width: 15%">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($milestones as $milestoneData)
-                        @php
-                            $milestone = $milestoneData['milestone'];
-                            $submission = $milestoneData['submission'];
-                            $status = $milestoneData['status'];
-                            $canSubmit = $milestoneData['can_submit'];
-                        @endphp
-                        <tr>
-                            <td class="ps-4">
-                                <div class="fw-bold text-dark">{{ $milestone->name }}</div>
-                                <div class="small text-muted">{{ Str::limit($milestone->description, 40) }}</div>
-                            </td>
-                            <td>
-                                <div class="small text-dark">
-                                    <i class="bi bi-clock me-1 text-muted"></i>
-                                    {{ \Carbon\Carbon::parse($milestone->end_date)->format('d/m/Y') }}
-                                </div>
-                            </td>
-                            <td>
-                                @if($submission)
-                                    <div class="d-flex align-items-center">
-                                        <i class="bi bi-file-earmark-pdf-fill text-danger fs-4 me-2"></i>
-                                        <div>
-                                            <a href="{{ Storage::url($submission->file_path) }}" target="_blank" class="fw-semibold text-decoration-none text-dark">
-                                                {{ basename($submission->file_path) }}
-                                            </a>
-                                            <div class="small text-muted">
-                                                {{ $submission->submitted_at->format('H:i d/m/Y') }}
-                                            </div>
+                        <td class="ps-4">
+                            <div class="fw-bold text-dark">{{ $milestone->name }}</div>
+                            <div class="small text-muted">{{ Str::limit($milestone->description, 40) }}</div>
+                        </td>
+                        <td>
+                            <div class="small text-dark">
+                                <i class="bi bi-clock me-1 text-muted"></i>
+                                {{ \Carbon\Carbon::parse($milestone->end_date)->format('d/m/Y') }}
+                            </div>
+                        </td>
+                        <td>
+                            @if($submission)
+                                <div class="d-flex align-items-center">
+                                    @php
+                                        $ext = strtolower(pathinfo($submission->file_path, PATHINFO_EXTENSION));
+                                        $iconClass = 'bi-file-earmark-fill text-secondary';
+                                        if (in_array($ext, ['doc', 'docx'])) {
+                                            $iconClass = 'bi-file-earmark-word-fill text-primary';
+                                        } elseif ($ext === 'pdf') {
+                                            $iconClass = 'bi-file-earmark-pdf-fill text-danger';
+                                        }
+                                    @endphp
+                                    <i class="bi {{ $iconClass }} fs-4 me-2"></i>
+                                    <div>
+                                        <a href="{{ Storage::url($submission->file_path) }}" target="_blank" class="fw-semibold text-decoration-none text-dark">
+                                            {{ basename($submission->file_path) }}
+                                        </a>
+                                        <div class="small text-muted">
+                                            {{ $submission->submitted_at->format('H:i d/m/Y') }}
                                         </div>
                                     </div>
-                                @else
-                                    <span class="text-muted small">-- Chưa có bài nộp --</span>
-                                @endif
-                            </td>
-                            <td>
-                                @switch($status)
-                                    @case('completed_on_time')
-                                        <span class="badge bg-soft-success text-success border border-success border-opacity-25">Đúng hạn</span>
-                                        @break
-                                    @case('completed_late')
-                                        <span class="badge bg-soft-warning text-warning border border-warning border-opacity-25">Nộp trễ</span>
-                                        @break
-                                    @case('overdue')
-                                        <span class="badge bg-soft-danger text-danger border border-danger border-opacity-25">Quá hạn</span>
-                                        @break
-                                    @case('in_progress')
-                                        <span class="badge bg-soft-primary text-primary border border-primary border-opacity-25">Đang mở</span>
-                                        @break
-                                    @default
-                                        <span class="badge bg-light text-secondary border">Chưa mở</span>
-                                @endswitch
-                            </td>
-                            <td class="text-end pe-4">
-                                @if($submission)
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
-                                            <i class="bi bi-three-dots"></i>
-                                        </button>
-                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                            <li>
-                                                <a class="dropdown-item" href="{{ Storage::url($submission->file_path) }}" target="_blank">
-                                                    <i class="bi bi-download me-2 text-primary"></i>Tải xuống
-                                                </a>
-                                            </li>
-                                            <li><hr class="dropdown-divider"></li>
-                                            <li>
-                                                <form action="{{ route('student.submissions.destroy', $submission->id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài nộp này không?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="dropdown-item text-danger">
-                                                        <i class="bi bi-trash me-2"></i>Xóa bài nộp
-                                                    </button>
-                                                </form>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                @elseif($canSubmit)
-                                    <button class="btn btn-primary btn-sm px-3" onclick="openUploadModal({{ $milestone->id }}, '{{ $milestone->name }}')">
-                                        <i class="bi bi-upload me-1"></i> Nộp ngay
+                                </div>
+                            @else
+                                <span class="text-muted small">-- Chưa có bài nộp --</span>
+                            @endif
+                        </td>
+                        <td>
+                            @switch($status)
+                                @case('completed_on_time')
+                                    <span class="badge bg-soft-success text-success border border-success border-opacity-25">Đúng hạn</span>
+                                    @break
+                                @case('completed_late')
+                                    <span class="badge bg-soft-warning text-warning border border-warning border-opacity-25">Nộp trễ</span>
+                                    @break
+                                @case('overdue')
+                                    <span class="badge bg-soft-danger text-danger border border-danger border-opacity-25">Quá hạn</span>
+                                    @break
+                                @case('in_progress')
+                                    <span class="badge bg-soft-primary text-primary border border-primary border-opacity-25">Đang mở</span>
+                                    @break
+                                @default
+                                    <span class="badge bg-light text-secondary border">Chưa mở</span>
+                            @endswitch
+                        </td>
+                        <td class="text-end pe-4">
+                            @if($submission)
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots"></i>
                                     </button>
-                                @else
-                                    <button class="btn btn-light btn-sm text-muted" disabled>
-                                        <i class="bi bi-lock me-1"></i> Khóa
-                                    </button>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                        <li>
+                                            <a class="dropdown-item" href="{{ Storage::url($submission->file_path) }}" target="_blank">
+                                                <i class="bi bi-download me-2 text-primary"></i>Tải xuống
+                                            </a>
+                                        </li>
+                                        @if($submission->feedback)
+                                            <li>
+                                                <button class="dropdown-item text-info" 
+                                                        data-submission-id="{{ $submission->id }}"
+                                                        onclick="showFeedback('{{ str_replace(["\r", "\n"], ' ', addslashes($submission->feedback)) }}', '{{ $submission->grade }}')">
+                                                    <i class="bi bi-chat-text me-2"></i>Xem phản hồi
+                                                </button>
+                                            </li>
+                                        @endif
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form action="{{ route('student.submissions.destroy', $submission->id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài nộp này không?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="dropdown-item text-danger">
+                                                    <i class="bi bi-trash me-2"></i>Xóa bài nộp
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            @elseif($canSubmit)
+                                <button class="btn btn-primary btn-sm px-3" onclick="openUploadModal({{ $milestone->id }}, '{{ $milestone->name }}')">
+                                    <i class="bi bi-upload me-1"></i> Nộp ngay
+                                </button>
+                            @else
+                                <button class="btn btn-light btn-sm text-muted" disabled>
+                                    <i class="bi bi-lock me-1"></i> Khóa
+                                </button>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 </div>
 
@@ -242,7 +258,12 @@
             </div>
             <div class="modal-body">
                 <div id="feedbackGrade" class="mb-3"></div>
-                <div id="feedbackContent"></div>
+                <div class="card bg-light border-0">
+                    <div class="card-body">
+                        <h6 class="fw-semibold mb-2">Nội dung phản hồi:</h6>
+                        <div id="feedbackContent"></div>
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Đóng</button>
@@ -258,15 +279,33 @@ function showFeedback(feedback, grade) {
     const contentElement = document.getElementById('feedbackContent');
     
     if (grade) {
-        gradeElement.innerHTML = `<div class="alert alert-info"><strong>Điểm:</strong> ${grade}/10</div>`;
+        gradeElement.innerHTML = `<div class="alert alert-info d-flex align-items-center"><i class="bi bi-star-fill me-2 text-warning"></i><strong>Điểm số:</strong> <span class="ms-2 fs-5 fw-bold">${grade}/10</span></div>`;
     } else {
         gradeElement.innerHTML = '';
     }
     
-    contentElement.innerHTML = `<div class="alert alert-light">${feedback}</div>`;
+    contentElement.innerText = feedback; // Use innerText for safety
     
     modal.show();
 }
+
+function openUploadModal(milestoneId, milestoneName) {
+    const modal = new bootstrap.Modal(document.getElementById('uploadModal'));
+    document.getElementById('milestone_id_input').value = milestoneId;
+    document.getElementById('milestone_name_display').textContent = milestoneName;
+    modal.show();
+}
+
+// Auto-open feedback modal if requested via session (e.g. from notification)
+document.addEventListener('DOMContentLoaded', function() {
+    @if(session('open_feedback'))
+        const submissionId = "{{ session('open_feedback') }}";
+        const feedbackBtn = document.querySelector(`button[data-submission-id="${submissionId}"]`);
+        if (feedbackBtn) {
+            feedbackBtn.click();
+        }
+    @endif
+});
 </script>
 
 @endsection

@@ -5,252 +5,164 @@
 
 @section('dashboard-content')
 
-<style>
-    .notification-row:hover {
-        background-color: rgba(var(--bs-primary-rgb), 0.05);
-    }
-    .notification-unread {
-        background-color: rgba(var(--bs-warning-rgb), 0.1);
-        border-left: 4px solid var(--bs-warning);
-    }
-    .notification-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-    }
-</style>
-
-<!-- Page header -->
-<div class="page-header mb-4">
-    <h1>
-        <i class="bi bi-bell-fill me-2 text-brand"></i>Thông báo của tôi
-    </h1>
-    <div class="breadcrumb-text">Quản lý và theo dõi tất cả thông báo từ hệ thống</div>
-</div>
-
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
-
-<!-- Statistics Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card-clean border-start border-5 border-primary">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="text-muted mb-1">Tổng số thông báo</h6>
-                        <h3 class="mb-0 fw-bold text-primary">{{ $stats['total'] ?? 0 }}</h3>
-                    </div>
-                    <i class="bi bi-envelope-fill text-primary" style="font-size: 2.5rem; opacity: 0.3;"></i>
-                </div>
+    <!-- Page Header -->
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <div>
+            <h2 class="mb-1 fw-bold fs-3">Thông báo</h2>
+            <div class="text-muted small">
+                Bạn có <span class="fw-bold text-primary">{{ $stats['unread'] ?? 0 }}</span> thông báo chưa đọc.
             </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card-clean border-start border-5 border-warning">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="text-muted mb-1">Chưa đọc</h6>
-                        <h3 class="mb-0 fw-bold text-warning">{{ $stats['unread'] ?? 0 }}</h3>
-                    </div>
-                    <i class="bi bi-envelope-open text-warning" style="font-size: 2.5rem; opacity: 0.3;"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card-clean border-start border-5 border-success">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="text-muted mb-1">Đã đọc</h6>
-                        <h3 class="mb-0 fw-bold text-success">{{ $stats['read'] ?? 0 }}</h3>
-                    </div>
-                    <i class="bi bi-envelope-check text-success" style="font-size: 2.5rem; opacity: 0.3;"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Filters & Actions -->
-<div class="card-clean mb-4">
-    <div class="card-body">
-        <form method="GET" action="{{ route('student.notifications.index') }}" class="row g-3">
-            <div class="col-md-3">
-                <label class="form-label fw-semibold">Tìm kiếm</label>
-                <input type="text" name="search" class="form-control" placeholder="Tìm theo tiêu đề..." value="{{ request('search') }}">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label fw-semibold">Trạng thái</label>
-                <select name="status" class="form-select">
-                    <option value="">Tất cả</option>
-                    <option value="unread" {{ request('status') === 'unread' ? 'selected' : '' }}>Chưa đọc</option>
-                    <option value="read" {{ request('status') === 'read' ? 'selected' : '' }}>Đã đọc</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label fw-semibold">Loại</label>
-                <select name="type" class="form-select">
-                    <option value="">Tất cả</option>
-                    <option value="success" {{ request('type') === 'success' ? 'selected' : '' }}>Thành công</option>
-                    <option value="info" {{ request('type') === 'info' ? 'selected' : '' }}>Thông tin</option>
-                    <option value="warning" {{ request('type') === 'warning' ? 'selected' : '' }}>Cảnh báo</option>
-                    <option value="error" {{ request('type') === 'error' ? 'selected' : '' }}>Lỗi</option>
-                </select>
-            </div>
-            <div class="col-md-3 d-flex align-items-end gap-2">
-                <button type="submit" class="btn btn-primary-clean">
-                    <i class="bi bi-funnel me-1"></i>Lọc
+        @if($stats['unread'] > 0)
+            <form method="POST" action="{{ route('student.notifications.mark-all-read') }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-primary btn-sm bg-white">
+                    <i class="bi bi-check-all me-1"></i> Đánh dấu tất cả đã đọc
                 </button>
-                <a href="{{ route('student.notifications.index') }}" class="btn btn-secondary-clean">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                </a>
-            </div>
-            <div class="col-md-2 d-flex align-items-end">
-                @if($stats['unread'] > 0)
-                    <form method="POST" action="{{ route('student.notifications.mark-all-read') }}" class="w-100">
-                        @csrf
-                        <button type="submit" class="btn btn-success-clean w-100">
-                            <i class="bi bi-check-all me-1"></i>Đọc tất cả
-                        </button>
-                    </form>
-                @endif
-            </div>
-        </form>
+            </form>
+        @endif
     </div>
-</div>
 
-<!-- Notifications List -->
-<div class="card-clean">
-    <div class="card-header-clean d-flex justify-content-between align-items-center">
-        <div class="section-title">
-            <i class="bi bi-list-ul me-2"></i>Danh sách thông báo
-            @if($notifications->total() > 0)
-                <span class="badge bg-primary ms-2">{{ $notifications->total() }}</span>
-            @endif
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    </div>
-    <div class="card-body p-0">
-        @if($notifications->count() > 0)
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 50px;"></th>
-                            <th>Nội dung</th>
-                            <th style="width: 120px;">Loại</th>
-                            <th style="width: 150px;">Thời gian</th>
-                            <th style="width: 140px;" class="text-end">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($notifications as $notification)
-                            <tr class="notification-row {{ !$notification->is_read ? 'notification-unread' : '' }}">
-                                <td class="text-center">
-                                    @if(!$notification->is_read)
-                                        <div class="notification-dot bg-warning" title="Chưa đọc"></div>
-                                    @else
-                                        <i class="bi bi-check-circle-fill text-success" title="Đã đọc"></i>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-start">
-                                        <div class="me-3">
-                                            @php
-                                                $iconMap = [
-                                                    'success' => 'bi-check-circle-fill text-success',
-                                                    'error' => 'bi-x-circle-fill text-danger',
-                                                    'warning' => 'bi-exclamation-triangle-fill text-warning',
-                                                    'info' => 'bi-info-circle-fill text-info'
-                                                ];
-                                                $icon = $iconMap[$notification->type] ?? 'bi-bell-fill text-primary';
-                                            @endphp
-                                            <i class="bi {{ $icon }}" style="font-size: 1.5rem;"></i>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <div class="fw-bold {{ !$notification->is_read ? 'text-dark' : 'text-muted' }}">
-                                                {{ $notification->title }}
-                                            </div>
-                                            <small class="text-muted d-block mt-1">
-                                                {{ Str::limit($notification->message, 80) }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    @php
-                                        $badgeMap = [
-                                            'success' => 'success',
-                                            'error' => 'danger',
-                                            'warning' => 'warning',
-                                            'info' => 'info'
-                                        ];
-                                        $badgeClass = $badgeMap[$notification->type] ?? 'primary';
-                                    @endphp
-                                    <span class="badge bg-{{ $badgeClass }}">
-                                        {{ ucfirst($notification->type) }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <small class="d-block">{{ $notification->created_at->format('d/m/Y') }}</small>
-                                    <small class="text-muted">{{ $notification->created_at->format('H:i') }}</small>
-                                    <small class="d-block text-muted fst-italic">{{ $notification->created_at->diffForHumans() }}</small>
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-flex gap-1 justify-content-end">
-                                        <a href="{{ route('student.notifications.show', $notification->id) }}" 
-                                           class="btn btn-sm btn-primary-clean" 
-                                           title="Xem chi tiết">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-                                        
-                                        <form method="POST" action="{{ route('student.notifications.destroy', $notification->id) }}" 
-                                              class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" 
-                                                    class="btn btn-sm btn-danger-clean" 
-                                                    title="Xóa"
-                                                    onclick="return confirm('Bạn có chắc muốn xóa thông báo này?')">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+    @endif
 
-            <!-- Pagination -->
-            <div class="p-3 border-top">
-                {{ $notifications->links() }}
-            </div>
-        @else
-            <div class="text-center py-5">
-                <i class="bi bi-bell-slash text-muted" style="font-size: 4rem;"></i>
-                <h5 class="mt-3 text-muted">Không tìm thấy thông báo</h5>
-                <p class="text-muted">
-                    @if(request('search') || request('status') || request('type'))
-                        Không có thông báo nào phù hợp với bộ lọc. 
-                        <a href="{{ route('student.notifications.index') }}">Xóa bộ lọc</a>
-                    @else
-                        Bạn chưa có thông báo nào từ hệ thống.
+    <!-- Main Content -->
+    <div class="card-clean">
+        <!-- Filter Toolbar -->
+        <div class="card-header-clean py-3">
+            <form method="GET" action="{{ route('student.notifications.index') }}" class="row g-3 align-items-center">
+                <div class="col-md-auto">
+                    <div class="btn-group" role="group">
+                        <a href="{{ route('student.notifications.index') }}"
+                            class="btn {{ !request('status') && !request('type') ? 'btn-primary-clean' : 'btn-secondary-clean' }}">
+                            Tất cả
+                        </a>
+                        <a href="{{ route('student.notifications.index', array_merge(request()->all(), ['status' => 'unread'])) }}"
+                            class="btn {{ request('status') == 'unread' ? 'btn-primary-clean' : 'btn-secondary-clean' }}">
+                            Chưa đọc
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-auto">
+                    <select name="type" class="form-select form-select-sm" onchange="this.form.submit()"
+                        style="min-width: 150px;">
+                        <option value="">-- Tất cả loại --</option>
+                        <option value="success" {{ request('type') == 'success' ? 'selected' : '' }}>Thành công
+                        </option>
+                        <option value="warning" {{ request('type') == 'warning' ? 'selected' : '' }}>Cảnh báo</option>
+                        <option value="error" {{ request('type') == 'error' ? 'selected' : '' }}>Lỗi</option>
+                        <option value="info" {{ request('type') == 'info' ? 'selected' : '' }}>Thông tin</option>
+                    </select>
+                </div>
+
+                <div class="col">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" name="search" class="form-control border-start-0 ps-0"
+                            placeholder="Tìm kiếm thông báo..." value="{{ request('search') }}">
+                    </div>
+                </div>
+
+                @if(request('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
+            </form>
+        </div>
+
+        <!-- List -->
+        <div class="list-group list-group-flush">
+            @forelse($notifications as $notification)
+                @php
+                    $bgClass = !$notification->is_read ? 'bg-indigo-50' : ''; // Light indigo for unread if available, otherwise bg-light handled by css
+                    // Fallback to project standard if bg-indigo-50 is not defined (using inline style for subtle effect if needed, but let's stick to simple classes)
+                    $bgClass = !$notification->is_read ? 'bg-light' : '';
+
+                    $iconColor = match ($notification->type) {
+                        'success' => 'text-success',
+                        'error' => 'text-danger',
+                        'warning' => 'text-warning',
+                        'danger' => 'text-danger',
+                        default => 'text-primary'
+                    };
+                    $iconClass = match ($notification->type) {
+                        'success' => 'bi-check-circle-fill',
+                        'error' => 'bi-x-circle-fill',
+                        'warning' => 'bi-exclamation-triangle-fill',
+                        'danger' => 'bi-x-octagon-fill',
+                        default => 'bi-info-circle-fill'
+                    };
+                @endphp
+
+                <div class="list-group-item list-group-item-action p-3 {{ $bgClass }}">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <div class="fs-4 {{ $iconColor }}">
+                                <i class="bi {{ $iconClass }}"></i>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1 fw-bold {{ !$notification->is_read ? 'text-dark' : 'text-muted' }}">
+                                    {{ $notification->title }}
+                                </h6>
+                                <small
+                                    class="text-muted text-nowrap ms-2">{{ $notification->created_at->diffForHumans() }}</small>
+                            </div>
+                            <p class="mb-1 text-muted small text-prewrap"
+                                style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                {{ $notification->message }}
+                            </p>
+                        </div>
+                        <div class="col-auto">
+                            <div class="d-flex gap-1">
+                                <a href="{{ route('student.notifications.show', $notification->id) }}"
+                                    class="btn btn-sm btn-light text-secondary rounded-circle" title="Xem chi tiết"
+                                    style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <form method="POST" action="{{ route('student.notifications.destroy', $notification->id) }}"
+                                    onsubmit="return confirm('Xóa thông báo này?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle" title="Xóa"
+                                        style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="text-center py-5">
+                    <div class="mb-3">
+                        <span class="bg-light rounded-circle p-4 d-inline-block">
+                            <i class="bi bi-bell-slash text-muted fs-1 opacity-50"></i>
+                        </span>
+                    </div>
+                    <h5 class="text-muted fw-bold">Không có thông báo nào</h5>
+                    <p class="text-muted text-secondary mb-4">Danh sách thông báo của bạn hiện đang trống.</p>
+                    @if(request()->has('status') || request()->has('search'))
+                        <a href="{{ route('student.notifications.index') }}" class="btn btn-primary-clean">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Xóa bộ lọc
+                        </a>
                     @endif
-                </p>
-                <a href="{{ route('student.dashboard') }}" class="btn btn-primary-clean mt-3">
-                    <i class="bi bi-house me-1"></i>Về Dashboard
-                </a>
+                </div>
+            @endforelse
+        </div>
+
+        <!-- Pagination -->
+        @if($notifications->hasPages())
+            <div class="card-footer-clean py-3 border-top">
+                {{ $notifications->withQueryString()->links() }}
             </div>
         @endif
     </div>
-</div>
-
 @endsection

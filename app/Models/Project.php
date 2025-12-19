@@ -9,23 +9,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Project extends Model
 {
     // KHAI BÁO HẰNG SỐ ĐỂ TRÁNH LẶP LẠI CODE
-    private const REQUIRED_MILESTONE_NAMES = [
+    // KHAI BÁO HẰNG SỐ ĐỂ TRÁNH LẶP LẠI CODE
+    public const REQUIRED_MILESTONE_NAMES = [
         'Nộp đề cương',
-        'Nộp báo cáo tiến độ', 
-        'Nộp đồ án cuối cùng'
+        'Nộp đồ án',
     ];
 
     public $timestamps = false;
-    
+
     protected $fillable = [
-        'batch_id', 'student_id', 'supervisor_id1', 'supervisor_id2', 
-        'code', 'title', 'description', 'status', 'final_grade', 'is_public'
+        'batch_id', 'student_id', 'supervisor_id1', 'supervisor_id2',
+        'code', 'title', 'description', 'status', 'final_grade', 'is_public',
     ];
 
     protected $casts = [
         'final_grade' => 'decimal:2',
         'is_public' => 'boolean',
-        'created_at' => 'datetime'
+        'created_at' => 'datetime',
     ];
 
     // Relationships
@@ -73,7 +73,7 @@ class Project extends Model
             $this->status = $newStatus;
             $this->save();
         }
-        
+
         return $this;
     }
 
@@ -82,13 +82,31 @@ class Project extends Model
      */
     public function canBeGraded()
     {
+        // 1. Kiểm tra nếu đã nộp đủ các bài required
         $submittedCount = $this->submissions()
-            ->whereHas('milestone', function($q) {
+            ->whereHas('milestone', function ($q) {
                 $q->whereIn('name', self::REQUIRED_MILESTONE_NAMES);
             })
             ->count();
-        
-        return $submittedCount >= count(self::REQUIRED_MILESTONE_NAMES);
+
+        if ($submittedCount >= count(self::REQUIRED_MILESTONE_NAMES)) {
+            return true;
+        }
+
+        // 2. Kiểm tra nếu đang trong giai đoạn "Cập nhật điểm từ hội đồng"
+        // Dùng full path hoặc import global nếu cần, ở đây dùng string hoặc class const nếu import
+        // Vì chưa import class MilestoneName ở file này nên ta check string hoặc dùng helper safe.
+        if ($this->batch) {
+            $councilMilestone = $this->batch->milestones()
+                ->where('name', \App\Constants\MilestoneName::COUNCIL_GRADE_UPDATE)
+                ->first();
+
+            if ($councilMilestone && $councilMilestone->isActive()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -96,12 +114,12 @@ class Project extends Model
      */
     public function canMoveToPublic()
     {
-        return $this->is_public && 
-               $this->final_grade !== null && 
-               $this->final_grade >= 7.0 && 
+        return $this->is_public &&
+               $this->final_grade !== null &&
+               $this->final_grade >= 7.0 &&
                $this->status === 'graded';
     }
-    
+
     /**
      * Kiểm tra xem đăng ký đã hoàn tất chưa.
      */
@@ -124,12 +142,12 @@ class Project extends Model
     public function hasSubmissionFor($milestoneName)
     {
         return $this->submissions()
-            ->whereHas('milestone', function($q) use ($milestoneName) {
+            ->whereHas('milestone', function ($q) use ($milestoneName) {
                 $q->where('name', $milestoneName);
             })
             ->exists();
     }
-    
+
     /**
      * Kiểm tra điểm có phải là điểm qua môn không.
      */
@@ -137,7 +155,6 @@ class Project extends Model
     {
         return $this->final_grade !== null && $this->final_grade >= 5.0;
     }
-
 
     // --- ACCESSORS (get...Attribute) ---
 
@@ -155,7 +172,7 @@ class Project extends Model
             ->pluck('milestone.name')
             ->unique()
             ->toArray();
-        
+
         return array_diff(self::REQUIRED_MILESTONE_NAMES, $submittedMilestones);
     }
 
@@ -171,6 +188,7 @@ class Project extends Model
         if ($this->supervisor2) {
             $supervisors[] = $this->supervisor2->display_name ?? $this->supervisor2->username;
         }
+
         return implode(', ', $supervisors);
     }
 
@@ -179,28 +197,30 @@ class Project extends Model
      */
     public function getNextDeadlineAttribute()
     {
-        if (!$this->batch) return null;
-        
+        if (! $this->batch) {
+            return null;
+        }
+
         $missingSubmissions = $this->missing_submissions;
-        
+
         if (empty($missingSubmissions)) {
             return null; // Đã nộp đủ bài, không còn deadline nào
         }
-        
+
         return $this->batch->milestones()
             ->whereIn('name', $missingSubmissions)
             ->where('end_date', '>=', \Carbon\Carbon::today())
             ->orderBy('end_date', 'asc')
             ->first();
     }
-    
+
     /**
      * Lấy tổng số bài nộp quan trọng đã hoàn thành.
      */
     public function getSubmissionCountAttribute()
     {
         return $this->submissions()
-            ->whereHas('milestone', function($q) {
+            ->whereHas('milestone', function ($q) {
                 $q->whereIn('name', self::REQUIRED_MILESTONE_NAMES);
             })
             ->count();
@@ -211,11 +231,22 @@ class Project extends Model
      */
     public function getGradeColorAttribute()
     {
-        if ($this->final_grade === null) return 'secondary';
-        if ($this->final_grade >= 9.0) return 'success';
-        if ($this->final_grade >= 8.0) return 'info';
-        if ($this->final_grade >= 7.0) return 'primary'; // Thay warning bằng màu đẹp hơn
-        if ($this->final_grade >= 5.0) return 'warning'; // Dời warning xuống đây
+        if ($this->final_grade === null) {
+            return 'secondary';
+        }
+        if ($this->final_grade >= 9.0) {
+            return 'success';
+        }
+        if ($this->final_grade >= 8.0) {
+            return 'info';
+        }
+        if ($this->final_grade >= 7.0) {
+            return 'primary';
+        } // Thay warning bằng màu đẹp hơn
+        if ($this->final_grade >= 5.0) {
+            return 'warning';
+        } // Dời warning xuống đây
+
         return 'danger';
     }
 
@@ -224,11 +255,22 @@ class Project extends Model
      */
     public function getGradeLetterAttribute()
     {
-        if ($this->final_grade === null) return '-';
-        if ($this->final_grade >= 9.0) return 'A';
-        if ($this->final_grade >= 8.0) return 'B';
-        if ($this->final_grade >= 7.0) return 'C';
-        if ($this->final_grade >= 5.0) return 'D';
+        if ($this->final_grade === null) {
+            return '-';
+        }
+        if ($this->final_grade >= 9.0) {
+            return 'A';
+        }
+        if ($this->final_grade >= 8.0) {
+            return 'B';
+        }
+        if ($this->final_grade >= 7.0) {
+            return 'C';
+        }
+        if ($this->final_grade >= 5.0) {
+            return 'D';
+        }
+
         return 'F';
     }
 
@@ -237,11 +279,22 @@ class Project extends Model
      */
     public function getGradeDescriptionAttribute()
     {
-        if ($this->final_grade === null) return 'Chưa chấm điểm';
-        if ($this->final_grade >= 9.0) return 'Xuất sắc';
-        if ($this->final_grade >= 8.0) return 'Giỏi';
-        if ($this->final_grade >= 7.0) return 'Khá';
-        if ($this->final_grade >= 5.0) return 'Trung bình';
+        if ($this->final_grade === null) {
+            return 'Chưa chấm điểm';
+        }
+        if ($this->final_grade >= 9.0) {
+            return 'Xuất sắc';
+        }
+        if ($this->final_grade >= 8.0) {
+            return 'Giỏi';
+        }
+        if ($this->final_grade >= 7.0) {
+            return 'Khá';
+        }
+        if ($this->final_grade >= 5.0) {
+            return 'Trung bình';
+        }
+
         return 'Yếu';
     }
 
@@ -267,7 +320,7 @@ class Project extends Model
             'rejected' => 'Từ chối',
             'draft' => 'Nháp',
         ];
-        
+
         return $statusMap[$this->status] ?? ucfirst($this->status);
     }
 
@@ -285,9 +338,10 @@ class Project extends Model
             'rejected' => 'danger',
             'draft' => 'dark',
         ];
-        
+
         return $colorMap[$this->status] ?? 'secondary';
     }
+
     /**
      * Helper to generate standardized Project Code
      */
@@ -296,6 +350,7 @@ class Project extends Model
         $year = now()->year;
         // Use batch code if available, else generic
         $prefix = $batch && $batch->code ? $batch->code : "DATN-{$year}";
+
         return "{$prefix}_{$student->username}";
     }
 }

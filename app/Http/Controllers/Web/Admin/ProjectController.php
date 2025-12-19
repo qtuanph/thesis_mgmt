@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
-use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\Milestone;
 use App\Models\Notification;
 use App\Models\Project;
 use App\Models\PublicProject;
+use App\Models\Semester;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,6 +24,30 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $query = Project::with(['student', 'supervisor1', 'supervisor2', 'batch.semester', 'submissions.milestone']);
+
+        // Default to current semester if not specified
+        $currentSemester = Semester::where('start_date', '<=', now())
+            ->where('end_date', '>=', now())
+            ->first();
+
+        // If no current semester found, fallback to the latest one
+        if (! $currentSemester) {
+            $currentSemester = Semester::orderBy('start_date', 'desc')->first();
+        }
+
+        $semesterId = $request->input('semester_id');
+
+        // If no semester request AND no batch request, default to current semester
+        if (! $request->has('semester_id') && ! $request->has('batch_id')) {
+            $semesterId = $currentSemester ? $currentSemester->id : null;
+        }
+
+        // Filter by semester if selected (and no specific batch overrides it implicitly, though we can enforce both)
+        if ($semesterId) {
+            $query->whereHas('batch', function ($q) use ($semesterId) {
+                $q->where('semester_id', $semesterId);
+            });
+        }
 
         // Filter by batch if specified
         if ($request->has('batch_id') && $request->batch_id) {
@@ -56,10 +80,20 @@ class ProjectController extends Controller
             });
         }
 
-        $projects = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Sort by Status (Completed -> In Progress) then by newest
+        $projects = $query->orderByRaw("FIELD(status, 'completed', 'graded', 'archived', 'submitted', 'in_progress', 'approved', 'pending', 'draft', 'rejected')")
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
 
         // Get filter options
-        $batches = Batch::with('semester')->orderBy('start_date', 'desc')->get();
+        $semesters = Semester::orderBy('start_date', 'desc')->get();
+
+        // Batches should be filtered by selected semester
+        $batchesQuery = Batch::with('semester')->orderBy('start_date', 'desc');
+        if ($semesterId) {
+            $batchesQuery->where('semester_id', $semesterId);
+        }
+        $batches = $batchesQuery->get();
         $supervisors = User::whereHas('roles', function ($q) {
             $q->where('name', 'lecturer');
         })->orderBy('display_name', 'asc')->get();
@@ -82,7 +116,7 @@ class ProjectController extends Controller
             'with_submissions' => Project::whereHas('submissions')->count(),
         ];
 
-        return view('admin.projects.index', compact('projects', 'batches', 'supervisors', 'statuses', 'stats'));
+        return view('admin.projects.index', compact('projects', 'batches', 'supervisors', 'statuses', 'stats', 'semesters', 'semesterId'));
     }
 
     /**
@@ -136,7 +170,7 @@ class ProjectController extends Controller
                 $start = Carbon::parse($gradingMilestone->start_date)->format('d/m/Y');
 
                 return back()->withErrors([
-                    'final_grade' => "⏳ Chưa đến thời gian chấm điểm! Milestone 'Cập nhật điểm' sẽ bắt đầu sau {$gradingMilestone->daysUntilStart()} ngày (từ {$start})",
+                    'final_grade' => "⏳ Chưa đến thời gian chấm điểm! Milestone '{$gradingMilestone->name}' sẽ bắt đầu sau {$gradingMilestone->daysUntilStart()} ngày (từ {$start})",
                 ])->withInput();
             }
 
@@ -144,7 +178,7 @@ class ProjectController extends Controller
                 $end = Carbon::parse($gradingMilestone->end_date)->format('d/m/Y');
 
                 return back()->withErrors([
-                    'final_grade' => "❌ Đã hết thời gian chấm điểm! Milestone 'Cập nhật điểm' đã kết thúc ngày {$end}",
+                    'final_grade' => "❌ Đã hết thời gian chấm điểm! Milestone '{$gradingMilestone->name}' đã kết thúc ngày {$end}",
                 ])->withInput();
             }
         }
@@ -214,13 +248,13 @@ class ProjectController extends Controller
 
         // Verify supervisors are lecturers AND in the batch
         if ($request->supervisor_id1) {
-            if (!in_array($request->supervisor_id1, $batchLecturerIds)) {
+            if (! in_array($request->supervisor_id1, $batchLecturerIds)) {
                 return back()->withErrors(['supervisor_id1' => 'Giảng viên 1 không thuộc danh sách giảng viên của đợt này.']);
             }
         }
 
         if ($request->supervisor_id2) {
-             if (!in_array($request->supervisor_id2, $batchLecturerIds)) {
+            if (! in_array($request->supervisor_id2, $batchLecturerIds)) {
                 return back()->withErrors(['supervisor_id2' => 'Giảng viên 2 không thuộc danh sách giảng viên của đợt này.']);
             }
         }
@@ -478,22 +512,14 @@ class ProjectController extends Controller
      */
     private function calculateCompletionRate($project)
     {
-        $requiredMilestones = $project->batch->milestones()->whereIn('name', [
-            MilestoneName::PROPOSAL_SUBMISSION,
-            'Nộp báo cáo tiến độ',
-            MilestoneName::THESIS_SUBMISSION,
-        ])->count();
+        $requiredMilestones = $project->batch->milestones()->whereIn('name', Project::REQUIRED_MILESTONE_NAMES)->count();
 
         if ($requiredMilestones == 0) {
             return 0;
         }
 
         $completedSubmissions = $project->submissions()->whereHas('milestone', function ($q) {
-            $q->whereIn('name', [
-                MilestoneName::PROPOSAL_SUBMISSION,
-                'Nộp báo cáo tiến độ',
-                MilestoneName::THESIS_SUBMISSION,
-            ]);
+            $q->whereIn('name', Project::REQUIRED_MILESTONE_NAMES);
         })->count();
 
         return round(($completedSubmissions / $requiredMilestones) * 100);

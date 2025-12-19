@@ -41,7 +41,7 @@ class StudentBatch extends Model
      */
     protected static function booted()
     {
-        // 1. AFTER CREATED: Create Aspiration & Project
+        // 1. AFTER CREATED: Create Aspiration & Project for this batch
         static::created(function ($studentBatch) {
             $user = $studentBatch->student;
             $batch = $studentBatch->batch;
@@ -67,8 +67,8 @@ class StudentBatch extends Model
                 [
                     'supervisor_id1' => null,
                     'supervisor_id2' => null,
-                    'title' => null,
-                    'description' => null,
+                    'title' => 'Chưa đặt tên đề tài',
+                    'description' => 'Chưa có mô tả',
                     'status' => 'draft',
                     'code' => \App\Models\Project::generateCode($batch, $user),
                     'is_public' => false,
@@ -76,14 +76,14 @@ class StudentBatch extends Model
             );
         });
 
-        // 2. AFTER DELETED: Cleanup
+        // 2. AFTER DELETED: Cleanup this batch's data
         static::deleted(function ($studentBatch) {
-            // Delete Aspiration
+            // Delete Aspiration for this batch
             \App\Models\Aspiration::where('user_id', $studentBatch->student_id)
                 ->where('batch_id', $studentBatch->batch_id)
                 ->delete();
 
-            // Delete Project
+            // Delete Project for this batch
             \App\Models\Project::where('student_id', $studentBatch->student_id)
                 ->where('batch_id', $studentBatch->batch_id)
                 ->delete();

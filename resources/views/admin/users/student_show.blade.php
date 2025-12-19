@@ -391,7 +391,7 @@
                         <div class="list-group list-group-flush border rounded-2" style="max-height: 400px; overflow-y: auto;">
                             @foreach($allBatches as $batch)
                                 <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 cursor-pointer">
-                                    <input class="form-check-input flex-shrink-0" type="checkbox" name="batch_ids[]" 
+                                    <input class="form-check-input flex-shrink-0" type="radio" name="batch_id" 
                                            value="{{ $batch->id }}" 
                                            {{ $user->studentBatches->contains('batch_id', $batch->id) ? 'checked' : '' }}>
                                     

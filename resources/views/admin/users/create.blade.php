@@ -103,30 +103,6 @@
                             </div>
                         </div>
 
-                        <!-- Major & Class Information -->
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <select class="form-select" id="major" name="major">
-                                        <option value="">-- Chọn ngành --</option>
-                                        @foreach(\App\Models\User::MAJORS as $m)
-                                            <option value="{{ $m }}" {{ old('major') == $m ? 'selected' : '' }}>{{ $m }}</option>
-                                        @endforeach
-                                    </select>
-                                    <label for="major">Ngành (Major) <span class="text-danger">*</span></label>
-                                    <div class="form-text">Ví dụ: Công nghệ thông tin</div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="text" class="form-control" id="class" name="class"
-                                        value="{{ old('class') }}" placeholder="Lớp (chỉ sinh viên)" maxlength="50">
-                                    <label for="class">Lớp (chỉ sinh viên)</label>
-                                    <div class="form-text">Ví dụ: 63CNTT.NB</div>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- Role Selection (dropdown) -->
                         <div class="mb-4">
                             <label class="form-label">Vai trò *</label>
@@ -138,6 +114,57 @@
                                     </option>
                                 @endforeach
                             </select>
+                        </div>
+
+                        <!-- Student Fields -->
+                        <div id="studentFields" style="display: none;">
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select class="form-select" id="student_major" name="major" disabled>
+                                            <option value="">-- Chọn ngành --</option>
+                                            @foreach(\App\Models\User::MAJORS as $m)
+                                                <option value="{{ $m }}" {{ old('major') == $m ? 'selected' : '' }}>{{ $m }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <label for="student_major">Ngành (Major) <span class="text-danger">*</span></label>
+                                        <div class="form-text">Ví dụ: Công nghệ thông tin</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="student_class" name="class"
+                                            value="{{ old('class') }}" placeholder="Lớp (chỉ sinh viên)" maxlength="50"
+                                            disabled>
+                                        <label for="student_class">Lớp sinh hoạt</label>
+                                        <div class="form-text">Ví dụ: 63CNTT.NB</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lecturer Fields -->
+                        <div id="lecturerFields" style="display: none;">
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="lecturer_major" name="major"
+                                            value="{{ old('major') }}" placeholder="Nhập lĩnh vực nghiên cứu" disabled>
+                                        <label for="lecturer_major">Lĩnh vực nghiên cứu <span
+                                                class="text-danger">*</span></label>
+                                        <div class="form-text">Ví dụ: Trí tuệ nhân tạo, Công nghệ phần mềm</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="lecturer_class" name="class"
+                                            value="{{ old('class') }}" placeholder="Bộ môn" maxlength="50" disabled>
+                                        <label for="lecturer_class">Bộ môn</label>
+                                        <div class="form-text">Ví dụ: Khoa Công nghệ thông tin</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Action Buttons -->
@@ -246,6 +273,68 @@
             strengthFill.className = `strength-fill ${strengthClass}`;
             strengthText.textContent = strengthMsg;
         }
+
+        // Handle Role Change
+        document.addEventListener('DOMContentLoaded', function () {
+            const roleSelect = document.getElementById('role');
+            const studentFields = document.getElementById('studentFields');
+            const lecturerFields = document.getElementById('lecturerFields');
+
+            // Function to update fields based on role
+            function updateFields() {
+                const role = roleSelect.value;
+
+                // Reset all first
+                studentFields.style.display = 'none';
+                disableInputs(studentFields, true);
+
+                lecturerFields.style.display = 'none';
+                disableInputs(lecturerFields, true);
+
+                if (role === 'student') {
+                    studentFields.style.display = 'block';
+                    disableInputs(studentFields, false);
+                } else if (role === 'lecturer') {
+                    lecturerFields.style.display = 'block';
+                    disableInputs(lecturerFields, false);
+                }
+                // Admin: both remain hidden and disabled
+            }
+
+            function disableInputs(container, disabled) {
+                const inputs = container.querySelectorAll('input, select');
+                inputs.forEach(input => {
+                    input.disabled = disabled;
+                    // For required fields, also toggle the 'required' attribute
+                    if (input.hasAttribute('data-original-required')) {
+                        if (disabled) {
+                            input.removeAttribute('required');
+                        } else {
+                            input.setAttribute('required', 'required');
+                        }
+                    } else if (input.hasAttribute('required') && !disabled) {
+                        // If it was originally required and not disabled, mark it
+                        input.setAttribute('data-original-required', 'true');
+                    } else if (input.hasAttribute('required') && disabled) {
+                        // If it was originally required and now disabled, store its state
+                        input.setAttribute('data-original-required', 'true');
+                        input.removeAttribute('required');
+                    }
+                });
+            }
+
+            // Store original required state for dynamic fields
+            document.querySelectorAll('#studentFields input, #studentFields select, #lecturerFields input, #lecturerFields select').forEach(input => {
+                if (input.hasAttribute('required')) {
+                    input.setAttribute('data-original-required', 'true');
+                }
+            });
+
+            roleSelect.addEventListener('change', updateFields);
+
+            // Trigger once on load
+            updateFields();
+        });
 
         // Form validation
         document.getElementById('createUserForm').addEventListener('submit', function (e) {

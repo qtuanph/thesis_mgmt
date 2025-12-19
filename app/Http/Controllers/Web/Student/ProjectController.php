@@ -36,7 +36,7 @@ class ProjectController extends Controller
         }
 
         // Get milestones for timeline (Restricted to Submission Types)
-        $targetMilestones = [MilestoneName::PROPOSAL_SUBMISSION, MilestoneName::THESIS_SUBMISSION, MilestoneName::THESIS_SUBMISSION];
+        $targetMilestones = Project::REQUIRED_MILESTONE_NAMES;
         $rawMilestones = $project->batch ? $project->batch->milestones()
             ->whereIn('name', $targetMilestones)
             ->orderBy('start_date', 'asc')
@@ -246,11 +246,7 @@ class ProjectController extends Controller
         }
 
         $requiredMilestones = $project->batch->milestones()
-            ->whereIn('name', [
-                MilestoneName::PROPOSAL_SUBMISSION,
-                'Nộp báo cáo tiến độ',
-                MilestoneName::THESIS_SUBMISSION,
-            ])
+            ->whereIn('name', Project::REQUIRED_MILESTONE_NAMES)
             ->count();
 
         if ($requiredMilestones == 0) {
@@ -259,11 +255,7 @@ class ProjectController extends Controller
 
         $completedSubmissions = $project->submissions()
             ->whereHas('milestone', function ($q) {
-                $q->whereIn('name', [
-                    MilestoneName::PROPOSAL_SUBMISSION,
-                    'Nộp báo cáo tiến độ',
-                    MilestoneName::THESIS_SUBMISSION,
-                ]);
+                $q->whereIn('name', Project::REQUIRED_MILESTONE_NAMES);
             })
             ->distinct('milestone_id')
             ->count();

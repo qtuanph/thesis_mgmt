@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -13,7 +14,7 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class AllocationExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithStyles
+class AllocationExport implements FromCollection, ShouldAutoSize, WithCustomStartCell, WithEvents, WithHeadings, WithMapping, WithStyles
 {
     protected $students;
 
@@ -35,19 +36,27 @@ class AllocationExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
         return $this->students;
     }
 
+    // Move table start to Row 3 (Headers will be on Row 3, Data on Row 4)
+    public function startCell(): string
+    {
+        return 'A3';
+    }
+
     public function headings(): array
     {
         // Row 3: Table Headers
         return [
             'STT',
-            'Khoa',
             'Khóa',
             'MSV',
             'Họ',
             'Tên',
             'Lớp',
-            'GVHD',
-            'Email GVHD',
+            'Ngành',
+            'GVHD 1',
+            'Email GVHD 1',
+            'GVHD 2',
+            'Email GVHD 2',
         ];
     }
 
@@ -62,45 +71,48 @@ class AllocationExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
         $lastName = implode(' ', $parts);
 
         // Get Project info
-        $project = $student->projects; // Already eager loaded
-        $gvhd = '';
-        $emailGvhd = '';
+        $project = $student->projects;
+
+        $gvhd1 = '';
+        $emailGvhd1 = '';
+        $gvhd2 = '';
+        $emailGvhd2 = '';
 
         if ($project) {
-            $supervisors = [];
-            $emails = [];
-
             if ($project->supervisor1) {
-                $supervisors[] = $project->supervisor1->display_name;
-                $emails[] = $project->supervisor1->email;
+                $gvhd1 = $project->supervisor1->display_name;
+                $emailGvhd1 = $project->supervisor1->email;
             }
             if ($project->supervisor2) {
-                $supervisors[] = $project->supervisor2->display_name;
-                $emails[] = $project->supervisor2->email;
+                $gvhd2 = $project->supervisor2->display_name;
+                $emailGvhd2 = $project->supervisor2->email;
             }
-
-            $gvhd = implode("\n", $supervisors);
-            $emailGvhd = implode("\n", $emails);
         }
 
-        // Extract Khoa (Cohort) from Class or MSV (Heuristic)
-        // Adjust logic based on actual data. Assuming Class has cohort info (e.g., 59TH2 => 59)
+        // Extract Khoa (Cohort)
         $khoa = '';
         if ($student->class) {
             preg_match('/\d+/', $student->class, $matches);
             $khoa = $matches[0] ?? '';
         }
 
+        // Get Major Name
+        $majorMap = \App\Models\User::MAJORS;
+        $majorName = $majorMap[$student->major] ?? $student->major;
+
         return [
             $this->count,
-            'CNTT', // Hardcode Khoa CNTT per request
+            // Removed 'Khoa' (CNTT) column
             $khoa,
             $student->username, // MSV
             $lastName,
             $firstName,
             $student->class,
-            $gvhd,
-            $emailGvhd,
+            $majorName,
+            $gvhd1,
+            $emailGvhd1,
+            $gvhd2,
+            $emailGvhd2,
         ];
     }
 
@@ -109,15 +121,22 @@ class AllocationExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
         return [
             3 => [ // Header Row
                 'font' => ['bold' => true],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+                'alignment' => [
+                    'horizontal' => Alignment::HORIZONTAL_CENTER,
+                    'vertical' => Alignment::VERTICAL_CENTER,
+                ],
             ],
-            // Apply borders to all data rows
-            'A3:I'.($this->count + 3) => [
+            // Apply borders to all data rows and ensure normal font
+            'A4:K'.($this->count + 3) => [ // Reduced to K (11 columns)
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,
                     ],
                 ],
+                'alignment' => [
+                    'vertical' => Alignment::VERTICAL_CENTER,
+                ],
+                'font' => ['bold' => false], // Force normal font
             ],
         ];
     }
@@ -128,11 +147,8 @@ class AllocationExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet;
 
-                // 1. Insert Top Headers (Merged)
-                $sheet->insertNewRowBefore(1, 2);
-
                 // Row 1: Main Title
-                $sheet->mergeCells('A1:I1');
+                $sheet->mergeCells('A1:K1'); // Reduced to K
                 $sheet->setCellValue('A1', 'DANH SÁCH SINH VIÊN THỰC HIỆN HỌC PHẦN TỐT NGHIỆP, '.$this->batchCode);
                 $sheet->getStyle('A1')->applyFromArray([
                     'font' => ['bold' => true, 'size' => 14],
@@ -140,19 +156,35 @@ class AllocationExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
                 ]);
 
                 // Row 2: Major Title
-                $sheet->mergeCells('A2:I2');
-                $sheet->setCellValue('A2', 'NGÀNH '.mb_strtoupper($this->major, 'UTF-8'));
+                $sheet->mergeCells('A2:K2'); // Reduced to K
+
+                if ($this->major === 'all') {
+                    $titleText = 'DANH SÁCH: TOÀN KHOA';
+                } else {
+                    $titleText = 'NGÀNH: '.mb_strtoupper($this->major, 'UTF-8');
+                }
+
+                $sheet->setCellValue('A2', $titleText);
                 $sheet->getStyle('A2')->applyFromArray([
                     'font' => ['bold' => true, 'size' => 12],
                     'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
                 ]);
 
-                // Center Align STT and other short columns
-                $sheet->getStyle('A4:A'.($this->count + 3))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER); // STT
-                $sheet->getStyle('C4:C'.($this->count + 3))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER); // Khoa
+                // Set Column Widths
+                $sheet->getColumnDimension('A')->setWidth(5);  // STT
+                $sheet->getColumnDimension('B')->setWidth(8);  // Khóa (was C)
+                $sheet->getColumnDimension('C')->setWidth(14); // MSV (was D)
+                $sheet->getColumnDimension('D')->setWidth(20); // Họ (was E)
+                $sheet->getColumnDimension('E')->setWidth(10); // Tên (was F)
+                $sheet->getColumnDimension('F')->setWidth(10); // Lớp (was G)
+                $sheet->getColumnDimension('G')->setWidth(30); // Ngành (was H)
+                $sheet->getColumnDimension('H')->setWidth(25); // GVHD 1
+                $sheet->getColumnDimension('I')->setWidth(25); // Email 1
+                $sheet->getColumnDimension('J')->setWidth(25); // GVHD 2
+                $sheet->getColumnDimension('K')->setWidth(25); // Email 2
 
-                // Wrap text for GVHD column just in case
-                $sheet->getStyle('H4:I'.($this->count + 3))->getAlignment()->setWrapText(true);
+                // Wrap text for header
+                $sheet->getStyle('A3:K3')->getAlignment()->setWrapText(true);
             },
         ];
     }

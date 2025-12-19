@@ -177,6 +177,18 @@ class NotificationController extends Controller
     }
 
     /**
+     * Mark all notifications as read - ONLY FOR CURRENT ADMIN
+     */
+    public function markAllAsRead()
+    {
+        $adminId = Auth::id();
+        $count = Notification::where('user_id', $adminId)->where('is_read', false)->count();
+        Notification::where('user_id', $adminId)->where('is_read', false)->update(['is_read' => true]);
+        
+        return back()->with('success', "Đã đánh dấu tất cả {$count} thông báo là đã đọc!");
+    }
+
+    /**
      * Show the form for creating a new notification
      */
     public function create()

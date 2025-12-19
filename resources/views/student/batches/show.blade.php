@@ -138,6 +138,65 @@
         </div>
     </div>
 
+    <!-- Lecturers List -->
+    <div class="card-clean mb-3">
+        <div class="card-header-clean">
+            <div class="section-title"><i class="bi bi-people me-2"></i>Danh sách giảng viên hướng dẫn
+                ({{ $batch->lecturers->count() }} giảng viên)</div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 table-clean">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="5%" class="text-center">STT</th>
+                            <th width="40%">Giảng viên</th>
+                            <th width="35%">Email / Liên hệ</th>
+                            <th width="20%">Đơn vị công tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($batch->lecturers as $index => $lecturer)
+                            <tr>
+                                <td class="text-center fw-bold">{{ $index + 1 }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold me-2"
+                                            style="width: 32px; height: 32px;">
+                                            {{ strtoupper(substr($lecturer->display_name, 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ $lecturer->display_name }}</div>
+                                            <div class="small text-muted">{{ $lecturer->username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div><i class="bi bi-envelope me-1 text-muted"></i>{{ $lecturer->email }}</div>
+                                    @if($lecturer->phone)
+                                        <div class="small text-muted mt-1"><i
+                                                class="bi bi-telephone me-1"></i>{{ $lecturer->phone }}</div>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="badge badge-simple bg-light text-dark border">
+                                        {{ $lecturer->major ?? 'N/A' }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    <i class="bi bi-people-fill fs-3 mb-2 d-block"></i>
+                                    Chưa có giảng viên nào được phân công cho đợt này
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
     <!-- Student Registration Status -->
     @if($studentBatch)
         <div class="card-clean mb-3">
@@ -181,48 +240,6 @@
         </div>
     @endif
 
-    <!-- Projects Statistics -->
-    @if($batch->projects->count() > 0)
-        <div class="card-clean">
-            <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-bar-chart me-2"></i>Thống kê đồ án đợt này</div>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-3">
-                        <div class="text-center">
-                            <h4 class="fw-bold text-primary">{{ $batch->projects->count() }}</h4>
-                            <small class="text-muted">Tổng đồ án</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="text-center">
-                            <h4 class="fw-bold text-success">{{ $batch->projects->where('status', 'in_progress')->count() }}
-                            </h4>
-                            <small class="text-muted">Đang thực hiện</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="text-center">
-                            <h4 class="fw-bold text-warning">{{ $batch->projects->where('status', 'submitted')->count() }}</h4>
-                            <small class="text-muted">Đã nộp</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="text-center">
-                            <h4 class="fw-bold text-info">{{ $batch->projects->where('status', 'graded')->count() }}</h4>
-                            <small class="text-muted">Đã chấm điểm</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @else
-        <div class="card-clean text-center py-5">
-            <i class="bi bi-folder-x text-muted icon-3rem"></i>
-            <h5 class="mt-3 text-muted">Chưa có đồ án nào</h5>
-            <p class="text-muted">Đợt này chưa có sinh viên nào đăng ký đồ án</p>
-        </div>
-    @endif
+
 
 @endsection

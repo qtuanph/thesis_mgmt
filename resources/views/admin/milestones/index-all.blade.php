@@ -9,7 +9,7 @@
         <div class="d-flex justify-content-between align-items-center">
             <div>
                 <h1 class="mb-1"><i class="bi bi-flag-fill me-2 text-danger"></i>Quản lý Milestones</h1>
-                <div class="breadcrumb-text">Cập nhật thời gian cho 6 mốc chuẩn của từng đợt đồ án</div>
+                <div class="breadcrumb-text">Cập nhật thời gian cho 7 mốc chuẩn của từng đợt đồ án</div>
             </div>
         </div>
         @if(session('success'))
@@ -33,7 +33,7 @@
                     <select class="form-select form-select-lg" id="semester_select" onchange="loadBatchesBySemester()">
                         <option value="">-- Chọn năm học --</option>
                         @foreach($semesters->sortBy('start_date') as $semester)
-                            <option value="{{ $semester->id }}">
+                            <option value="{{ $semester->id }}" {{ (isset($currentSemester) && $semester->id == $currentSemester->id) ? 'selected' : '' }}>
                                 {{ $semester->code }}
                             </option>
                         @endforeach
@@ -76,7 +76,7 @@
     <div id="milestonesContainer" class="d-none">
         <div class="card-clean">
             <div class="card-header-clean">
-                <div class="section-title"><i class="bi bi-list-check me-2"></i>6 Mốc thời gian chuẩn</div>
+                <div class="section-title"><i class="bi bi-list-check me-2"></i>7 Mốc thời gian chuẩn</div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -112,7 +112,7 @@
     <div id="emptyState" class="text-center py-5">
         <i class="bi bi-calendar2-week text-muted icon-4rem"></i>
         <h5 class="mt-3 text-muted">Chọn đợt đồ án để cập nhật milestones</h5>
-        <p class="text-muted">Hệ thống sẽ hiển thị 6 mốc thời gian chuẩn để bạn điều chỉnh</p>
+        <p class="text-muted">Hệ thống sẽ hiển thị 7 mốc thời gian chuẩn để bạn điều chỉnh</p>
     </div>
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -122,7 +122,7 @@
         let milestones = [];
         let availableBatches = [];
 
-        // 6 milestones chuẩn có sẵn
+        // 7 milestones chuẩn có sẵn
         const standardMilestones = [
             {
                 name: '{{ \App\Constants\MilestoneName::REGISTRATION }}',
@@ -137,21 +137,25 @@
                 description: 'Thời gian sinh viên nộp đề cương đồ án'
             },
             {
-                name: 'Nộp báo cáo tiến độ',
-                description: 'Thời gian sinh viên nộp báo cáo tiến độ giữa kỳ'
-            },
-            {
                 name: '{{ \App\Constants\MilestoneName::THESIS_SUBMISSION }}',
                 description: 'Thời gian sinh viên hoàn thành và nộp đồ án tốt nghiệp'
             },
             {
-                name: 'Cập nhật điểm từ hội đồng',
+                name: '{{ \App\Constants\MilestoneName::DEFENSE_REVIEW }}',
+                description: 'Thời gian phản biện đồ án'
+            },
+            {
+                name: '{{ \App\Constants\MilestoneName::THESIS_DEFENSE }}',
+                description: 'Thời gian bảo vệ đồ án trước hội đồng'
+            },
+            {
+                name: '{{ \App\Constants\MilestoneName::COUNCIL_GRADE_UPDATE }}',
                 description: 'Thời gian hội đồng chấm và cập nhật điểm chính thức'
             }
         ];
 
         // NEW: Load batches by semester
-        function loadBatchesBySemester() {
+        function loadBatchesBySemester(preselectedBatchId = null) {
             const semesterSelect = document.getElementById('semester_select');
             const batchSelect = document.getElementById('batch_select');
             const semesterId = semesterSelect.value;
@@ -211,6 +215,12 @@
                         });
 
                         batchSelect.disabled = false;
+
+                        // Nếu có preselectedBatchId thì chọn luôn và load milestones
+                        if (preselectedBatchId) {
+                            batchSelect.value = preselectedBatchId;
+                            loadMilestones();
+                        }
                     } else {
                         throw new Error(data.message || 'Lỗi tải đợt đồ án');
                     }
@@ -374,14 +384,14 @@
             const tbody = document.getElementById('milestonesTableBody');
             tbody.innerHTML = '';
 
-            // KIỂM TRA: Phải có đúng 6 milestones từ database
-            if (!milestones || milestones.length !== 6) {
-                showAlert('danger', `❌ Lỗi: Đợt này có ${milestones?.length || 0} milestones, cần đúng 6. Dữ liệu không hợp lệ!`);
+            // KIỂM TRA: Phải có đúng 7 milestones từ database
+            if (!milestones || milestones.length !== 7) {
+                showAlert('danger', `❌ Lỗi: Đợt này có ${milestones?.length || 0} milestones, cần đúng 7. Dữ liệu không hợp lệ!`);
                 showEmptyState();
                 return;
             }
 
-            // RENDER 6 MILESTONES THEO THỨ TỰ CỐ ĐỊNH
+            // RENDER 7 MILESTONES THEO THỨ TỰ CỐ ĐỊNH
             milestones.forEach((milestone, index) => {
                 if (!milestone.id) {
                     return;
@@ -400,37 +410,37 @@
 
                 row.className = specialClass;
                 row.innerHTML = `
-                        <td class="text-center fw-bold">${milestoneIcon}</td>
-                        <td class="fw-semibold ${index === 0 ? 'text-info' : 'text-danger'}">
-                            ${milestone.name}
-                            <input type="hidden" value="${milestone.id}" data-field="id" data-index="${index}">
-                            <input type="hidden" value="${milestone.name}" data-field="name" data-index="${index}">
-                        </td>
-                        <td>
-                            <input type="text" class="form-control form-control-sm" 
-                                   value="${milestone.description || ''}" 
-                                   data-field="description" data-index="${index}"
-                                   onchange="updateMilestone(${index}, 'description', this.value)"
-                                   placeholder="Mô tả milestone">
-                        </td>
-                        <td>
-                            <input type="date" class="form-control form-control-sm" 
-                                   value="${formattedStartDate}" 
-                                   min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
-                                   max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
-                                   data-field="start_date" data-index="${index}"
-                                   onchange="updateMilestone(${index}, 'start_date', this.value)">
-                        </td>
-                        <td>
-                            <input type="date" class="form-control form-control-sm" 
-                                   value="${formattedEndDate}" 
-                                   min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
-                                   max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
-                                   data-field="end_date" data-index="${index}"
-                                   onchange="updateMilestone(${index}, 'end_date', this.value)">
-                        </td>
-                        <td><span class="badge bg-${status.class} small">${status.text}</span></td>
-                    `;
+                                <td class="text-center fw-bold">${milestoneIcon}</td>
+                                <td class="fw-semibold ${index === 0 ? 'text-info' : 'text-danger'}">
+                                    ${milestone.name}
+                                    <input type="hidden" value="${milestone.id}" data-field="id" data-index="${index}">
+                                    <input type="hidden" value="${milestone.name}" data-field="name" data-index="${index}">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" 
+                                           value="${milestone.description || ''}" 
+                                           data-field="description" data-index="${index}"
+                                           onchange="updateMilestone(${index}, 'description', this.value)"
+                                           placeholder="Mô tả milestone">
+                                </td>
+                                <td>
+                                    <input type="date" class="form-control form-control-sm" 
+                                           value="${formattedStartDate}" 
+                                           min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
+                                           max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
+                                           data-field="start_date" data-index="${index}"
+                                           onchange="updateMilestone(${index}, 'start_date', this.value)">
+                                </td>
+                                <td>
+                                    <input type="date" class="form-control form-control-sm" 
+                                           value="${formattedEndDate}" 
+                                           min="${formatDateForInput(currentBatch.start_date) || '2025-01-01'}"
+                                           max="${formatDateForInput(currentBatch.end_date) || '2026-12-31'}"
+                                           data-field="end_date" data-index="${index}"
+                                           onchange="updateMilestone(${index}, 'end_date', this.value)">
+                                </td>
+                                <td><span class="badge bg-${status.class} small">${status.text}</span></td>
+                            `;
 
                 tbody.appendChild(row);
             });
@@ -446,13 +456,13 @@
         }
 
         function saveMilestones() {
-            if (!currentBatch || !milestones || milestones.length !== 6) {
-                alert('❌ Lỗi: Cần đúng 6 milestones để lưu!');
+            if (!currentBatch || !milestones || milestones.length !== 7) {
+                alert('❌ Lỗi: Cần đúng 7 milestones để lưu!');
                 return;
             }
 
             // VALIDATION: Tất cả milestones phải có ID (từ database)
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < 7; i++) {
                 const milestone = milestones[i];
                 if (!milestone || !milestone.id) {
                     alert(`❌ Lỗi: Milestone ${i + 1} thiếu ID! Không thể cập nhật.`);
@@ -483,7 +493,7 @@
 
             const saveBtn = document.getElementById('saveBtn');
             saveBtn.disabled = true;
-            saveBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Đang cập nhật 6 milestones...';
+            saveBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Đang cập nhật 7 milestones...';
 
             const data = {
                 batch_id: currentBatch.id,
@@ -606,9 +616,9 @@
             const alertContainer = document.createElement('div');
             alertContainer.className = `alert alert-${type} alert-dismissible fade show mb-4`;
             alertContainer.innerHTML = `
-                    <i class="bi bi-exclamation-triangle me-2"></i>${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                `;
+                            <i class="bi bi-exclamation-triangle me-2"></i>${message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        `;
 
             // Insert at the top of the dashboard content
             const dashboardContent = document.querySelector('.admin-dashboard-container');
@@ -618,6 +628,16 @@
         // Initialize
         document.addEventListener('DOMContentLoaded', function () {
             showEmptyState();
+
+            // Auto-load batches if semester is selected (default)
+            const semesterSelect = document.getElementById('semester_select');
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectedBatchId = urlParams.get('batch_id');
+
+            if (semesterSelect.value) {
+                // Pass preselectedBatchId directly to the function
+                loadBatchesBySemester(preselectedBatchId);
+            }
         });
     </script>
 @endsection

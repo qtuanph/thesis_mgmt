@@ -139,7 +139,18 @@ class UserManagementController extends Controller
             ->where('end_date', '>=', now())
             ->first();
 
-        return view('admin.users.index', compact('users', 'stats', 'roles', 'batches', 'academicYears', 'currentBatch'));
+        // Get batches available for registration (open and ongoing)
+        $registrationBatches = \App\Models\Batch::with('semester')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>=', now())
+            ->whereHas('semester', function ($q) {
+                $q->where('start_date', '<=', now())
+                  ->where('end_date', '>=', now());
+            })
+            ->orderBy('start_date', 'desc')
+            ->get();
+
+        return view('admin.users.index', compact('users', 'stats', 'roles', 'batches', 'registrationBatches', 'academicYears', 'currentBatch'));
     }
 
     /**
@@ -540,8 +551,7 @@ class UserManagementController extends Controller
     public function updateBatches(Request $request, $id)
     {
         $request->validate([
-            'batch_ids' => 'array',
-            'batch_ids.*' => 'exists:batches,id',
+            'batch_id' => 'nullable|exists:batches,id',
         ]);
 
         $user = User::findOrFail($id);
@@ -553,35 +563,23 @@ class UserManagementController extends Controller
 
         // Use transaction for safe updates
         \Illuminate\Support\Facades\DB::transaction(function () use ($user, $request) {
-            $currentBatchIds = $user->studentBatches()->pluck('batch_id')->toArray();
-            $newBatchIds = $request->input('batch_ids', []);
-
-            // Detach (Delete) removed batches
-            $toRemove = array_diff($currentBatchIds, $newBatchIds);
-            if (! empty($toRemove)) {
-                // Must retrieve and delete individually to fire Model Events (Observer)
-                $batchesToRemove = $user->studentBatches()->whereIn('batch_id', $toRemove)->get();
-                foreach ($batchesToRemove as $sb) {
-                    $sb->delete();
-                }
+            // Delete all existing batch registrations
+            $existingBatches = $user->studentBatches()->get();
+            foreach ($existingBatches as $sb) {
+                $sb->delete(); // This will trigger the deleted event and cleanup
             }
 
-            // Attach (Create) new batches
-            $toAdd = array_diff($newBatchIds, $currentBatchIds);
-            foreach ($toAdd as $batchId) {
-                // Check uniqueness? studentBatches has composite unique key usually?
-                // Assuming safety
-                \App\Models\StudentBatch::firstOrCreate([
+            // Create new batch registration if batch_id is provided
+            if ($request->filled('batch_id')) {
+                \App\Models\StudentBatch::create([
                     'student_id' => $user->id,
-                    'batch_id' => $batchId,
-                ], [
+                    'batch_id' => $request->batch_id,
                     'registered_at' => now(),
-                    // 'status' => 'approved' // If column exists
                 ]);
             }
         });
 
-        return back()->with('success', 'Đã cập nhật danh sách đợt đăng ký.');
+        return back()->with('success', 'Đã cập nhật đợt đăng ký.');
     }
 
     public function destroyInactive($id)

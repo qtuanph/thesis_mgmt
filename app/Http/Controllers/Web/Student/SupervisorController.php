@@ -6,8 +6,12 @@ namespace App\Http\Controllers\Web\Student;
 
 use App\Constants\MilestoneName;
 use App\Http\Controllers\Controller;
-use App\Models\{User, ChangeRequest, Notification, Project};
-use Illuminate\Http\{Request, RedirectResponse};
+use App\Models\ChangeRequest;
+use App\Models\Notification;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -19,31 +23,31 @@ class SupervisorController extends Controller
     public function index(): View|RedirectResponse
     {
         $user = Auth::user();
-        
+
         // Load project với supervisors
         $user->load(['projects.supervisor1', 'projects.supervisor2', 'projects.batch']);
-        
+
         $project = $user->projects;
-        
-        if (!$project) {
+
+        if (! $project) {
             return redirect()->route('student.register.index')
-                            ->with('warning', 'Bạn chưa có đồ án. Vui lòng đăng ký đợt đồ án trước.');
+                ->with('warning', 'Bạn chưa có đồ án. Vui lòng đăng ký đợt đồ án trước.');
         }
 
         // Check if can request supervisor change
         $canRequestChange = $this->canRequestSupervisorChange($project);
-        
+
         // Check if can add supervisor 2 - MỚI THÊM
         $canAddSupervisor2 = $this->canAddSupervisor2($project);
-        
+
         // Get existing change request if any
         $existingRequest = ChangeRequest::where('project_id', $project->id)
-                                                   ->where('status', 'pending')
-                                                   ->first();
+            ->where('status', 'pending')
+            ->first();
 
         return view('student.supervisors.index', compact(
-            'user', 
-            'project', 
+            'user',
+            'project',
             'canRequestChange',
             'canAddSupervisor2',
             'existingRequest'
@@ -57,35 +61,35 @@ class SupervisorController extends Controller
     {
         $user = Auth::user();
         $project = $user->projects;
-        
-        if (!$project) {
+
+        if (! $project) {
             return redirect()->route('student.register.index')
-                            ->with('warning', 'Bạn chưa có đồ án.');
+                ->with('warning', 'Bạn chưa có đồ án.');
         }
 
-        if (!$this->canRequestSupervisorChange($project)) {
+        if (! $this->canRequestSupervisorChange($project)) {
             return back()->with('error', 'Không thể yêu cầu thay đổi GVHD vào thời điểm này.');
         }
 
         // Check existing pending request
         $existingRequest = ChangeRequest::where('project_id', $project->id)
-                                                   ->where('status', 'pending')
-                                                   ->first();
+            ->where('status', 'pending')
+            ->first();
 
         if ($existingRequest) {
             return back()->with('warning', 'Bạn đã có yêu cầu thay đổi GVHD đang chờ xử lý.');
         }
 
         // Get available lecturers
-        $lecturers = User::whereHas('roles', function($q) {
-                                       $q->where('name', 'lecturer');
-                                   })
-                                   ->where('id', '!=', $project->supervisor_id1)
-                                   ->when($project->supervisor_id2, function($q) use ($project) {
-                                       $q->where('id', '!=', $project->supervisor_id2);
-                                   })
-                                   ->orderBy('display_name', 'asc')
-                                   ->get();
+        $lecturers = User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })
+            ->where('id', '!=', $project->supervisor_id1)
+            ->when($project->supervisor_id2, function ($q) use ($project) {
+                $q->where('id', '!=', $project->supervisor_id2);
+            })
+            ->orderBy('display_name', 'asc')
+            ->get();
 
         return view('student.supervisors.change-request', compact('user', 'project', 'lecturers'));
     }
@@ -99,38 +103,38 @@ class SupervisorController extends Controller
         $request->validate([
             'new_supervisor_id' => 'required|exists:users,id',
             'reason' => 'required|string|min:20|max:500',
-            'supervisor_type' => 'required|in:supervisor1,supervisor2'
+            'supervisor_type' => 'required|in:supervisor1,supervisor2',
         ], [
             'new_supervisor_id.required' => 'Vui lòng chọn giảng viên mới',
             'reason.required' => 'Vui lòng nhập lý do thay đổi',
             'reason.min' => 'Lý do phải có ít nhất 20 ký tự',
-            'supervisor_type.required' => 'Vui lòng chọn loại GVHD cần thay đổi'
+            'supervisor_type.required' => 'Vui lòng chọn loại GVHD cần thay đổi',
         ]);
 
         $user = Auth::user();
         $project = $user->projects;
 
-        if (!$project || !$this->canRequestSupervisorChange($project)) {
+        if (! $project || ! $this->canRequestSupervisorChange($project)) {
             return back()->with('error', 'Không thể thực hiện yêu cầu này.');
         }
 
         // Check existing pending request
         $existingRequest = ChangeRequest::where('project_id', $project->id)
-                                                   ->where('status', 'pending')
-                                                   ->first();
+            ->where('status', 'pending')
+            ->first();
 
         if ($existingRequest) {
             return back()->with('warning', 'Bạn đã có yêu cầu thay đổi GVHD đang chờ xử lý.');
         }
 
         // Verify new supervisor is lecturer
-        $newSupervisor = User::whereHas('roles', function($q) {
-                                           $q->where('name', 'lecturer');
-                                       })->findOrFail($request->new_supervisor_id);
+        $newSupervisor = User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })->findOrFail($request->new_supervisor_id);
 
         // Get current supervisor ID - FIX FIELD NAMES
-        $currentSupervisorId = $request->supervisor_type === 'supervisor1' 
-                             ? $project->supervisor_id1 
+        $currentSupervisorId = $request->supervisor_type === 'supervisor1'
+                             ? $project->supervisor_id1
                              : $project->supervisor_id2;
 
         try {
@@ -142,7 +146,7 @@ class SupervisorController extends Controller
                 'old_supervisor_id' => $currentSupervisorId,
                 'new_supervisor_id' => $newSupervisor->id,
                 'reason' => $request->reason,
-                'status' => 'pending'
+                'status' => 'pending',
             ];
 
             $changeRequest = ChangeRequest::create($changeRequestData);
@@ -155,15 +159,14 @@ class SupervisorController extends Controller
                 'type' => 'warning',
                 'related_id' => $changeRequest->id,
                 'related_type' => 'change_request',
-                'is_read' => false
+                'is_read' => false,
             ]);
 
-            
             return redirect()->route('student.supervisors.index')
-                            ->with('success', 'Đã gửi yêu cầu thay đổi GVHD thành công! Vui lòng chờ phản hồi từ admin.');
+                ->with('success', 'Đã gửi yêu cầu thay đổi GVHD thành công! Vui lòng chờ phản hồi từ admin.');
 
         } catch (\Exception $e) {
-            return back()->with('error', 'Có lỗi xảy ra khi gửi yêu cầu: ' . $e->getMessage());
+            return back()->with('error', 'Có lỗi xảy ra khi gửi yêu cầu: '.$e->getMessage());
         }
     }
 
@@ -172,14 +175,23 @@ class SupervisorController extends Controller
      */
     private function canRequestSupervisorChange($project)
     {
-        if (!$project || !$project->batch) return false;
+        if (! $project || ! $project->batch) {
+            return false;
+        }
+
+        // Student must have at least one supervisor assigned
+        if (! $project->supervisor_id1 && ! $project->supervisor_id2) {
+            return false;
+        }
 
         // Get supervisor assignment milestone
         $supervisorMilestone = $project->batch->milestones()
-                                            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
-                                            ->first();
+            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
+            ->first();
 
-        if (!$supervisorMilestone) return false;
+        if (! $supervisorMilestone) {
+            return false;
+        }
 
         // Can only request change during supervisor assignment period
         return $supervisorMilestone->isActive();
@@ -192,13 +204,13 @@ class SupervisorController extends Controller
     {
         $user = Auth::user();
         $project = $user->projects;
-        
-        if (!$project) {
+
+        if (! $project) {
             return redirect()->route('student.register.index')
-                            ->with('warning', 'Bạn chưa có đồ án.');
+                ->with('warning', 'Bạn chưa có đồ án.');
         }
 
-        if (!$this->canAddSupervisor2($project)) {
+        if (! $this->canAddSupervisor2($project)) {
             return back()->with('error', 'Không thể thêm GVHD 2 vào thời điểm này.');
         }
 
@@ -207,12 +219,12 @@ class SupervisorController extends Controller
         }
 
         // Get available lecturers (exclude supervisor1)
-        $lecturers = User::whereHas('roles', function($q) {
-                                       $q->where('name', 'lecturer');
-                                   })
-                                   ->where('id', '!=', $project->supervisor_id1)
-                                   ->orderBy('display_name', 'asc')
-                                   ->get();
+        $lecturers = User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })
+            ->where('id', '!=', $project->supervisor_id1)
+            ->orderBy('display_name', 'asc')
+            ->get();
 
         return view('student.supervisors.add-supervisor2', compact('user', 'project', 'lecturers'));
     }
@@ -223,15 +235,15 @@ class SupervisorController extends Controller
     public function addSupervisor2(Request $request): RedirectResponse
     {
         $request->validate([
-            'supervisor_id2' => 'required|exists:users,id'
+            'supervisor_id2' => 'required|exists:users,id',
         ], [
-            'supervisor_id2.required' => 'Vui lòng chọn giảng viên hướng dẫn 2'
+            'supervisor_id2.required' => 'Vui lòng chọn giảng viên hướng dẫn 2',
         ]);
 
         $user = Auth::user();
         $project = $user->projects;
 
-        if (!$project || !$this->canAddSupervisor2($project)) {
+        if (! $project || ! $this->canAddSupervisor2($project)) {
             return back()->with('error', 'Không thể thêm GVHD 2 vào thời điểm này.');
         }
 
@@ -240,16 +252,16 @@ class SupervisorController extends Controller
         }
 
         // Verify supervisor 2 is lecturer and different from supervisor 1
-        $supervisor2 = User::whereHas('roles', function($q) {
-                                         $q->where('name', 'lecturer');
-                                       })
-                                       ->where('id', '!=', $project->supervisor_id1)
-                                       ->findOrFail($request->supervisor_id2);
+        $supervisor2 = User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })
+            ->where('id', '!=', $project->supervisor_id1)
+            ->findOrFail($request->supervisor_id2);
 
         try {
             // Update project với supervisor 2
             $project->update([
-                'supervisor_id2' => $supervisor2->id
+                'supervisor_id2' => $supervisor2->id,
             ]);
 
             // Create notification for student
@@ -260,7 +272,7 @@ class SupervisorController extends Controller
                 'type' => 'success',
                 'related_id' => $project->id,
                 'related_type' => 'project',
-                'is_read' => false
+                'is_read' => false,
             ]);
 
             // Create notification for new supervisor 2
@@ -271,15 +283,14 @@ class SupervisorController extends Controller
                 'type' => 'info',
                 'related_id' => $project->id,
                 'related_type' => 'project',
-                'is_read' => false
+                'is_read' => false,
             ]);
 
-            
             return redirect()->route('student.supervisors.index')
-                            ->with('success', 'Đã thêm GVHD 2 thành công! GVHD 2: ' . $supervisor2->display_name);
+                ->with('success', 'Đã thêm GVHD 2 thành công! GVHD 2: '.$supervisor2->display_name);
 
         } catch (\Exception $e) {
-            return back()->with('error', 'Có lỗi xảy ra: ' . $e->getMessage());
+            return back()->with('error', 'Có lỗi xảy ra: '.$e->getMessage());
         }
     }
 
@@ -288,16 +299,18 @@ class SupervisorController extends Controller
      */
     private function canAddSupervisor2($project)
     {
-        if (!$project || !$project->batch || !$project->supervisor1 || $project->supervisor2) {
+        if (! $project || ! $project->batch || ! $project->supervisor1 || $project->supervisor2) {
             return false;
         }
 
         // Get supervisor assignment milestone
         $supervisorMilestone = $project->batch->milestones()
-                                            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
-                                            ->first();
+            ->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)
+            ->first();
 
-        if (!$supervisorMilestone) return false;
+        if (! $supervisorMilestone) {
+            return false;
+        }
 
         // Can add supervisor 2 during supervisor assignment period
         return $supervisorMilestone->isActive();

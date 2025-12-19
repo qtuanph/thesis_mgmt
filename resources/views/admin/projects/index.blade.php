@@ -60,6 +60,16 @@
         </div>
         <div class="card-body">
             <form method="GET" class="row g-3">
+                <div class="col-md-2">
+                    <select name="semester_id" class="form-select" onchange="this.form.batch_id.value=''; this.form.submit()">
+                        <option value="">Tất cả học kỳ</option>
+                        @foreach($semesters as $semester)
+                            <option value="{{ $semester->id }}" {{ (isset($semesterId) && $semesterId == $semester->id) ? 'selected' : '' }}>
+                                {{ $semester->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="col-md-3">
                     <select name="batch_id" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả đợt</option>
@@ -70,7 +80,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <select name="status" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả trạng thái</option>
                         @foreach($statuses as $value => $label)
@@ -80,7 +90,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <select name="supervisor_id" class="form-select" onchange="this.form.submit()">
                         <option value="">Tất cả GVHD</option>
                         @foreach($supervisors as $supervisor)
@@ -114,6 +124,7 @@
                     <table class="table table-hover table-clean mb-0">
                         <thead>
                             <tr>
+                                <th width="5%">STT</th>
                                 <th width="12%">Mã đồ án</th>
                                 <th width="15%">Sinh viên</th>
                                 <th width="25%">Đề tài</th>
@@ -127,6 +138,7 @@
                         <tbody>
                             @foreach($projects as $project)
                                 <tr>
+                                    <td class="text-center fw-bold text-secondary">{{ $projects->firstItem() + $loop->index }}</td>
                                     <td>
                                         <div class="fw-bold text-primary">{{ $project->code }}</div>
                                         <small class="text-muted">{{ $project->batch->name }}</small>
@@ -160,8 +172,8 @@
                                     </td>
                                     <td class="text-center">
                                         @php
-                                            $totalSubmissions = $project->submissions->count();
-                                            $requiredSubmissions = 3; // Đề cương, Báo cáo, Đồ án cuối
+                                            $totalSubmissions = $project->submission_count;
+                                            $requiredSubmissions = count(\App\Models\Project::REQUIRED_MILESTONE_NAMES);
                                             $missingSubmissions = $requiredSubmissions - $totalSubmissions;
                                         @endphp
                                         <span

@@ -2,27 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 
 class Semester extends Model
 {
     // TẮT TIMESTAMPS TỰ ĐỘNG - CHỈ CÓ created_at
     public $timestamps = false;
-    
+
     protected $fillable = [
         'code',
-        'name', 
+        'name',
         'semester',
         'academic_year',
         'start_date',
-        'end_date'
+        'end_date',
     ];
 
     protected $casts = [
         'start_date' => 'date:Y-m-d', // CHỈ DATE, KHÔNG TIME
         'end_date' => 'date:Y-m-d',   // CHỈ DATE, KHÔNG TIME
-        'created_at' => 'datetime'
+        'created_at' => 'datetime',
     ];
 
     /**
@@ -39,6 +39,7 @@ class Semester extends Model
     public function isCurrent()
     {
         $today = Carbon::today();
+
         return $today->between(
             Carbon::parse($this->start_date),
             Carbon::parse($this->end_date)
@@ -70,11 +71,10 @@ class Semester extends Model
         if ($value) {
             return $value;
         }
-        
+
         // Generate code if not exists (fallback)
-        $generated = $this->semester . '_' . str_replace('-', '_', $this->academic_year);
-        
+        $generated = $this->semester.'_'.str_replace('-', '_', $this->academic_year);
+
         return $generated;
     }
 }
-

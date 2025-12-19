@@ -56,8 +56,8 @@
                              <label class="form-label fw-bold small">Chọn Ngành:</label>
                              <select name="major" class="form-select form-select-sm">
                                  <option value="all">Tất cả ngành</option>
-                                 @foreach(\App\Models\User::getMajorNames() as $code => $name)
-                                     <option value="{{ $code }}">{{ $name }}</option>
+                                 @foreach(\App\Models\User::getMajorNames() as $name)
+                                     <option value="{{ $name }}">{{ $name }}</option>
                                  @endforeach
                              </select>
                          </div>

@@ -44,14 +44,38 @@ class RegistrationController extends Controller
 
         // --- 1. HANDLE EXPLICIT NAVIGATION ---
         if ($step == 1) {
+            // STRICT CHECK: IF ASSIGNED & REGISTRATION ENDED -> FORCE STEP 4 (NO CHANGE BATCH)
+            if ($user->projects && $user->projects->supervisor_id1) {
+                $milestoneCheck = $this->checkMilestoneAccess($studentBatch->batch, MilestoneName::REGISTRATION);
+                if ($milestoneCheck['status'] === 'ended') {
+                    return $this->showCompletedRegistration($user);
+                }
+            }
+
             return $this->showBatchSelection($user, $studentBatch);
         }
 
         if ($step == 2 && $studentBatch) {
+            // STRICT CHECK: IF ASSIGNED & REGISTRATION ENDED -> FORCE STEP 4 (NO CHANGE SUP)
+            if ($user->projects && $user->projects->supervisor_id1) {
+                $milestoneCheck = $this->checkMilestoneAccess($studentBatch->batch, MilestoneName::REGISTRATION);
+                if ($milestoneCheck['status'] === 'ended') {
+                    return $this->showCompletedRegistration($user);
+                }
+            }
+
             return $this->showSupervisorSelection($user, $studentBatch);
         }
 
         if ($step == 3 && $user->projects) {
+            // STRICT CHECK: IF ASSIGNED & REGISTRATION ENDED -> FORCE STEP 4 (NO EDIT TOPIC HERE)
+            if ($user->projects->supervisor_id1) {
+                $milestoneCheck = $this->checkMilestoneAccess($studentBatch->batch, MilestoneName::REGISTRATION);
+                if ($milestoneCheck['status'] === 'ended') {
+                    return $this->showCompletedRegistration($user);
+                }
+            }
+
             return redirect()->route('student.register.topic', $user->projects->id);
         }
 
@@ -70,6 +94,14 @@ class RegistrationController extends Controller
 
         // If Draft Project -> Check if Supervisors selected (Step 2 completed?)
         if ($user->projects && $user->projects->status === 'draft') {
+            // SPECIAL CHECK: If assigned & ended -> Step 4
+            if ($user->projects->supervisor_id1) {
+                $milestoneCheck = $this->checkMilestoneAccess($studentBatch->batch, MilestoneName::REGISTRATION);
+                if ($milestoneCheck['status'] === 'ended') {
+                    return $this->showCompletedRegistration($user);
+                }
+            }
+
             $aspiration = $user->aspirations()->where('batch_id', $studentBatch->batch_id)->first();
 
             // Check if Aspiration has content (Lecturer selected or skipped via Note)
@@ -165,19 +197,33 @@ class RegistrationController extends Controller
         // 4. Update or Create Registration
         try {
             if ($isUpdateOnly) {
-                // Update StudentBatch
-                $user->studentBatches()->update(['batch_id' => $request->batch_id]);
+                $currentBatchId = $studentBatch->batch_id;
+                $newBatchId = (int) $request->batch_id;
 
-                // Update Project batch if Draft
-                if ($user->projects && $user->projects->status === 'draft') {
-                    $user->projects->update(['batch_id' => $request->batch_id]);
+                if ($currentBatchId !== $newBatchId) {
+                    // Update StudentBatch
+                    $user->studentBatches()->update(['batch_id' => $newBatchId]);
+
+                    // DESTROY existing project to "start over"
+                    if ($user->projects) {
+                        $user->projects->delete();
+                        $user->unsetRelation('projects'); // Clear loaded relation
+                    }
+
+                    // RESET Aspiration for new batch
+                    // We delete old aspiration or reset fields because lecturers belong to specific batches
+                    \App\Models\Aspiration::updateOrCreate(
+                        ['user_id' => $user->id],
+                        [
+                            'batch_id' => $newBatchId,
+                            'lecturer_id_1' => null,
+                            'lecturer_id_2' => null,
+                            'note' => null,
+                            'status' => 'pending', // Reset status
+                        ]
+                    );
                 }
-
-                // Update Aspiration
-                \App\Models\Aspiration::updateOrCreate(
-                    ['user_id' => $user->id],
-                    ['batch_id' => $request->batch_id]
-                );
+                // If batch ID is same, DO NOT touch aspiration or student_batch to preserve data
 
                 return redirect()->route('student.register.index', ['step' => 2])
                     ->with('success', 'Đã cập nhật thông tin thành công.');
@@ -286,6 +332,22 @@ class RegistrationController extends Controller
 
             $msg = 'Đã đăng ký nguyện vọng làm đồ án! Vui lòng chờ khoa phân công.';
 
+            // ENSURE PROJECT EXISTS (If it was deleted due to batch change)
+            if (! $user->projects) {
+                Project::firstOrCreate(
+                    ['student_id' => $user->id, 'batch_id' => $studentBatch->batch_id],
+                    [
+                        'supervisor_id1' => null,
+                        'supervisor_id2' => null,
+                        'title' => 'Chưa đặt tên đề tài',
+                        'description' => 'Chưa có mô tả',
+                        'status' => 'draft',
+                        'code' => Project::generateCode($batch, $user),
+                        'is_public' => false,
+                    ]
+                );
+            }
+
             // Redirect to Step 3 (Topic Registration) explicitly
             return redirect()->route('student.register.index', ['step' => 3])
                 ->with('success', $msg);
@@ -335,14 +397,20 @@ class RegistrationController extends Controller
             }
         }
 
-        // Kiểm tra timeline "Đăng ký nguyện vọng làm đồ án" (Bước 3 cũng nằm trong giai đoạn này)
-        $batch = $project->batch;
-        $milestoneCheck = $this->checkMilestoneAccess($batch, MilestoneName::REGISTRATION);
-        
+        // Check Milestone first
+        $milestoneCheck = $this->checkMilestoneAccess($project->batch, MilestoneName::REGISTRATION);
+
+        // STRICT CHECK: IF ASSIGNED & REGISTRATION ENDED -> REDIRECT TO INDEX (Forces Step 4)
+        if ($project->supervisor_id1 && $milestoneCheck['status'] === 'ended') {
+            return redirect()->route('student.register.index');
+        }
+
         // Fetch Aspiration for display if Project not assigned
         $aspiration = $user->aspirations()->where('batch_id', $project->batch_id)->first();
 
-        return view('student.registration.topic', [
+        return view('student.registration.index', [
+            'currentStep' => 3,
+            'stepView' => 'steps.step3',
             'user' => $user,
             'project' => $project,
             'milestoneAccess' => $milestoneCheck,
@@ -439,6 +507,8 @@ class RegistrationController extends Controller
             ->get();
 
         return view('student.registration.index', [
+            'currentStep' => 1,
+            'stepView' => 'steps.step1',
             'user' => $user,
             'availableBatches' => $availableBatches,
             'lecturers' => $lecturers,
@@ -523,13 +593,15 @@ class RegistrationController extends Controller
 
         // Filter lecturers by Batch
         $lecturers = $batch->lecturers()->withCount('projects')->orderBy('display_name', 'asc')->get();
-        
+
         $aspiration = $user->aspirations()
             ->with(['lecturer1', 'lecturer2'])
             ->where('batch_id', $studentBatch->batch_id)
             ->first();
 
         return view('student.registration.index', [
+            'currentStep' => 2,
+            'stepView' => 'steps.step2',
             'user' => $user,
             'availableBatches' => collect(),
             'lecturers' => $lecturers,
@@ -549,15 +621,20 @@ class RegistrationController extends Controller
         $batch = $studentBatch->batch;
         $assignmentMilestone = $batch->milestones->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)->first();
         $canRequestChange = $assignmentMilestone && $assignmentMilestone->isActive();
-        
+
         $hasPendingRequest = $user->changeRequests()->where('status', 'pending')->exists();
 
-        return view('student.registration.completed', [
+        $aspiration = $user->aspirations()->with(['lecturer1', 'lecturer2'])->first();
+
+        return view('student.registration.index', [
+            'currentStep' => 4,
+            'stepView' => 'steps.step4',
             'user' => $user,
             'project' => $user->projects,
             'studentBatch' => $studentBatch,
             'canRequestChange' => $canRequestChange,
             'hasPendingRequest' => $hasPendingRequest,
+            'aspiration' => $aspiration,
         ]);
     }
 

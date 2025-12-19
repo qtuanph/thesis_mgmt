@@ -263,7 +263,7 @@
                                     @if(request('role') == 'student')
                                         <select class="form-select form-select-sm" id="batchSelector" style="width: auto;">
                                             <option value="">-- Chọn đợt --</option>
-                                            @foreach($batches as $batch)
+                                            @foreach($registrationBatches as $batch)
                                                 <option value="{{ $batch->id }}">{{ $batch->code }} - {{ $batch->name }}</option>
                                             @endforeach
                                         </select>
@@ -367,10 +367,8 @@
                                                 </td>
                                                 <td>
                                                     @php
-                                                        // Find current batch for this student
-                                                        $studentCurrentBatch = isset($currentBatch) ? $user->studentBatches->first(function($sb) use ($currentBatch) {
-                                                            return $currentBatch && $sb->batch_id == $currentBatch->id;
-                                                        }) : null;
+                                                        // Show the batch this student is registered to (students can only have 1 batch)
+                                                        $studentCurrentBatch = $user->studentBatches->first();
                                                     @endphp
                                                     @if($studentCurrentBatch && $studentCurrentBatch->batch)
                                                         <div class="badge bg-success text-white"

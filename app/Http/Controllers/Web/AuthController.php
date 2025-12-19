@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class AuthController
 {
@@ -23,19 +22,21 @@ class AuthController
         ]);
 
         $user = User::where('username', $request->username)->first();
-        
-        if (!$user) {
+
+        if (! $user) {
             return back()->withErrors(['login' => 'Tài khoản không tồn tại']);
         }
 
-        // Từ chối đăng nhập nếu tài khoản bị khóa
-        if (isset($user->active) && $user->active === false) {
-            return back()->withErrors(['login' => 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.']);
+        // Sử dụng Hash::check() thay vì password_verify()
+        if (! Hash::check($request->password, $user->password)) {
+            return back()->withErrors(['login' => 'Sai mật khẩu']);
         }
 
-        // Sử dụng Hash::check() thay vì password_verify()
-        if (!Hash::check($request->password, $user->password)) {
-            return back()->withErrors(['login' => 'Sai mật khẩu']);
+        // Từ chối đăng nhập nếu tài khoản bị khóa
+        if (! $user->active) {
+            Auth::logout(); // Ensure no session is created
+
+            return back()->withErrors(['login' => 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.']);
         }
 
         Auth::login($user);
@@ -44,31 +45,32 @@ class AuthController
         $user->load('roles');
         $role = $user->roles()->first()?->name;
 
-        if (!$role) {
+        if (! $role) {
             Auth::logout();
+
             return back()->withErrors(['role' => 'Tài khoản chưa được gán quyền']);
         }
 
         session(['role' => $role]);
 
         return match ($role) {
-            'student'  => redirect()->route('student.dashboard'),
+            'student' => redirect()->route('student.dashboard'),
             'lecturer' => redirect()->route('lecturer.dashboard'),
-            'admin'    => redirect()->route('admin.dashboard'),
-            default    => redirect()->route('home'),
+            'admin' => redirect()->route('admin.dashboard'),
+            default => redirect()->route('home'),
         };
     }
 
     public function logout(Request $request)
     {
         // Kiểm tra xem user có đang đăng nhập không
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('auth.login')->with('info', 'Bạn chưa đăng nhập');
         }
 
         // Lưu lại role trước khi logout (để redirect đúng)
         $role = session('role');
-        
+
         // Logout process
         Auth::logout();
         $request->session()->invalidate();
@@ -108,7 +110,7 @@ class AuthController
 
         $user = Auth::user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return back()->withErrors(['current_password' => 'Mật khẩu hiện tại không đúng']);
         }
 
@@ -118,6 +120,7 @@ class AuthController
 
         // Redirect based on role
         $role = session('role');
+
         return match ($role) {
             'student' => redirect()->route('student.profile')->with('success', 'Đổi mật khẩu thành công'),
             'lecturer' => redirect()->route('lecturer.profile')->with('success', 'Đổi mật khẩu thành công'),

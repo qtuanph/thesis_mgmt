@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Milestone, Batch, Semester};
+use App\Models\Batch;
+use App\Models\Milestone;
+use App\Models\Semester;
 use Carbon\Carbon;
-use Illuminate\Http\{Request, RedirectResponse};
-use Illuminate\View\View;
+use Illuminate\Http\Request;
 
 class MilestoneController extends Controller
 {
@@ -26,13 +27,36 @@ class MilestoneController extends Controller
     public function indexAll()
     {
         $semesters = Semester::with(['batches' => function ($query) {
-                $query->with('milestones')
-                      ->orderBy('start_date', 'asc'); // cũ trước, mới sau
-            }])
+            $query->with('milestones')
+                ->orderBy('start_date', 'asc'); // cũ trước, mới sau
+        }])
             ->orderBy('start_date', 'desc')
             ->get();
 
-        return view('admin.milestones.index-all', compact('semesters'));
+        // Determine current semester
+        $currentSemester = null;
+
+        // 1. If date provided via batch_id
+        if (request('batch_id')) {
+            $batch = Batch::find(request('batch_id'));
+            if ($batch) {
+                $currentSemester = $semesters->firstWhere('id', $batch->semester_id);
+            }
+        }
+
+        // 2. If not found, use current date
+        if (! $currentSemester) {
+            $currentSemester = $semesters->first(function ($semester) {
+                return now()->between(Carbon::parse($semester->start_date), Carbon::parse($semester->end_date));
+            });
+        }
+
+        // 3. Fallback to latest
+        if (! $currentSemester) {
+            $currentSemester = $semesters->first();
+        }
+
+        return view('admin.milestones.index-all', compact('semesters', 'currentSemester'));
     }
 
     /**
@@ -41,10 +65,10 @@ class MilestoneController extends Controller
     public function getBatchesBySemester(Request $request)
     {
         $semesterId = $request->get('semester_id');
-        if (!$semesterId) {
+        if (! $semesterId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Thiếu semester_id'
+                'message' => 'Thiếu semester_id',
             ]);
         }
 
@@ -58,15 +82,15 @@ class MilestoneController extends Controller
                     'name' => $batch->name,
                     'code' => $batch->code,
                     'start_date' => Carbon::parse($batch->start_date)->format('Y-m-d'),
-                    'end_date'   => Carbon::parse($batch->end_date)->format('Y-m-d'),
+                    'end_date' => Carbon::parse($batch->end_date)->format('Y-m-d'),
                     'is_completed' => $batch->isCompleted(),
-                    'milestones_count' => $batch->milestones->count()
+                    'milestones_count' => $batch->milestones->count(),
                 ];
             });
 
         return response()->json([
             'success' => true,
-            'batches' => $batches
+            'batches' => $batches,
         ]);
     }
 
@@ -77,16 +101,16 @@ class MilestoneController extends Controller
     {
         $batch = Batch::with(['milestones', 'semester'])->findOrFail($batchId);
 
-        if ($batch->isCompleted()) {
+        if ($batch->isCompleted() || ($batch->semester && $batch->semester->isPast())) {
             return response()->json([
                 'success' => false,
-                'error' => 'Đợt đồ án đã hoàn thành, không thể chỉnh sửa milestones!',
-                'batch_status' => 'completed'
+                'error' => 'Đợt đồ án hoặc học kỳ đã kết thúc, không thể chỉnh sửa milestones!',
+                'batch_status' => 'completed',
             ]);
         }
 
         $milestones = $batch->milestones()
-            ->orderBy('id', 'asc') // luôn giữ thứ tự gốc (6 milestones chuẩn)
+            ->orderBy('id', 'asc') // luôn giữ thứ tự gốc (7 milestones chuẩn)
             ->get()
             ->map(function ($milestone) {
                 return [
@@ -94,7 +118,7 @@ class MilestoneController extends Controller
                     'name' => $milestone->name,
                     'description' => $milestone->description,
                     'start_date' => Carbon::parse($milestone->start_date)->format('Y-m-d'),
-                    'end_date'   => Carbon::parse($milestone->end_date)->format('Y-m-d'),
+                    'end_date' => Carbon::parse($milestone->end_date)->format('Y-m-d'),
                 ];
             });
 
@@ -105,9 +129,9 @@ class MilestoneController extends Controller
                 'id' => $batch->id,
                 'name' => $batch->name,
                 'start_date' => Carbon::parse($batch->start_date)->format('Y-m-d'),
-                'end_date'   => Carbon::parse($batch->end_date)->format('Y-m-d'),
-                'is_completed' => false
-            ]
+                'end_date' => Carbon::parse($batch->end_date)->format('Y-m-d'),
+                'is_completed' => false,
+            ],
         ]);
     }
 
@@ -118,18 +142,18 @@ class MilestoneController extends Controller
     {
         $request->validate([
             'batch_id' => 'required|exists:batches,id',
-            'milestones' => 'required|array|size:6',
+            'milestones' => 'required|array|size:7',
             'milestones.*.id' => 'required|exists:milestones,id',
             'milestones.*.start_date' => 'required|date',
-            'milestones.*.end_date'   => 'required|date|after:milestones.*.start_date',
+            'milestones.*.end_date' => 'required|date|after:milestones.*.start_date',
         ]);
 
-        $batch = Batch::findOrFail($request->batch_id);
+        $batch = Batch::with('semester')->findOrFail($request->batch_id);
 
-        if ($batch->isCompleted()) {
+        if ($batch->isCompleted() || ($batch->semester && $batch->semester->isPast())) {
             return response()->json([
                 'success' => false,
-                'error' => 'Đợt đồ án đã hoàn thành, không thể chỉnh sửa milestones!'
+                'error' => 'Đợt đồ án hoặc học kỳ đã kết thúc, không thể chỉnh sửa milestones!',
             ]);
         }
 
@@ -137,13 +161,13 @@ class MilestoneController extends Controller
             $milestone = Milestone::findOrFail($milestoneData['id']);
             $milestone->update([
                 'start_date' => Carbon::parse($milestoneData['start_date'])->format('Y-m-d'),
-                'end_date'   => Carbon::parse($milestoneData['end_date'])->format('Y-m-d'),
+                'end_date' => Carbon::parse($milestoneData['end_date'])->format('Y-m-d'),
             ]);
         }
 
         return response()->json([
             'success' => true,
-            'message' => "Đã cập nhật thành công 6 milestones cho đợt {$batch->code}"
+            'message' => "Đã cập nhật thành công 7 milestones cho đợt {$batch->code}",
         ]);
     }
 }

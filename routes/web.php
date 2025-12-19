@@ -20,6 +20,7 @@ use App\Http\Controllers\Web\Lecturer\ProjectController as LecturerProjectContro
 use App\Http\Controllers\Web\Lecturer\SupportController as LecturerSupportController;
 use App\Http\Controllers\Web\Lecturer\UserController as LecturerUserController;
 use App\Http\Controllers\Web\Student\BatchController as StudentBatchController;
+use App\Http\Controllers\Web\Student\ChangeRequestController as StudentChangeRequestController;
 use App\Http\Controllers\Web\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Web\Student\ProjectController as StudentProjectController;
 use App\Http\Controllers\Web\Student\RegistrationController as StudentRegistrationController;
@@ -165,11 +166,11 @@ Route::middleware(['auth', 'active', 'role:student'])->prefix('student')->name('
 
     // Change Requests
     Route::prefix('change-requests')->name('change-requests.')->group(function () {
-        Route::get('/', [ChangeRequestController::class, 'index'])->name('index');
-        Route::get('/create', [ChangeRequestController::class, 'create'])->name('create');
-        Route::post('/', [ChangeRequestController::class, 'store'])->name('store');
-        Route::get('/{id}', [ChangeRequestController::class, 'show'])->name('show');
-        Route::delete('/{id}', [ChangeRequestController::class, 'destroy'])->name('destroy');
+        Route::get('/', [StudentChangeRequestController::class, 'index'])->name('index');
+        Route::get('/create', [StudentChangeRequestController::class, 'create'])->name('create');
+        Route::post('/', [StudentChangeRequestController::class, 'store'])->name('store');
+        Route::get('/{id}', [StudentChangeRequestController::class, 'show'])->name('show');
+        Route::delete('/{id}', [StudentChangeRequestController::class, 'destroy'])->name('destroy');
     });
 });
 
@@ -297,6 +298,7 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::resource('notifications', AdminNotificationController::class);
     Route::post('notifications/bulk-send', [AdminNotificationController::class, 'bulkSend'])->name('notifications.bulk-send');
     Route::post('notifications/bulk-action', [AdminNotificationController::class, 'bulkAction'])->name('notifications.bulk-action');
+    Route::post('notifications/mark-all-read', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
     Route::delete('notifications/destroy-all', [AdminNotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
 
     // Support

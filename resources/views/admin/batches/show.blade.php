@@ -195,9 +195,7 @@
                         </div>
                         <div class="card-body">
                             <div class="d-grid gap-2">
-                                <a href="{{ route('admin.batches.edit', $batch) }}" class="btn btn-outline-primary">
-                                    <i class="bi bi-pencil me-2"></i>Chỉnh sửa thông tin
-                                </a>
+
                                 <a href="{{ route('admin.milestones.index') }}?batch_id={{ $batch->id }}"
                                     class="btn btn-primary">
                                     <i class="bi bi-flag me-2"></i>Quản lý Milestones
@@ -329,7 +327,7 @@
                     <h6 class="fw-bold mb-2">Thao tác sẽ thực hiện:</h6>
                     <ul class="mb-0">
                         <li>Xóa tất cả <strong>{{ $batch->milestones->count() }} mốc hiện tại</strong></li>
-                        <li>Tạo lại <strong>6 mốc mới</strong> theo thứ tự chuẩn</li>
+                        <li>Tạo lại <strong>7 mốc mới</strong> theo thứ tự chuẩn</li>
                         <li>Phân bổ đều thời gian trong khoảng đợt</li>
                     </ul>
                 </div>
