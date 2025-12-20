@@ -138,10 +138,20 @@
                 <!-- Download Section -->
                 @if($project->file_path)
                     <div class="text-center p-4 bg-light rounded-3">
-                        <h5 class="text-primary mb-3">
-                            <i class="bi bi-download me-2"></i>Tải về tài liệu
-                        </h5>
-                        <p class="text-muted mb-3">Tài liệu đồ án hoàn chỉnh của sinh viên</p>
+                        @php
+                            $extension = strtolower(pathinfo($project->file_path, PATHINFO_EXTENSION));
+                            $iconClass = match($extension) {
+                                'pdf' => 'bi-file-earmark-pdf-fill text-danger',
+                                'doc', 'docx' => 'bi-file-earmark-word-fill text-primary',
+                                'zip', 'rar' => 'bi-file-earmark-zip-fill text-warning',
+                                default => 'bi-file-earmark-fill text-secondary'
+                            };
+                        @endphp
+                        
+                        <i class="bi {{ $iconClass }}" style="font-size: 4rem;"></i>
+                        <h5 class="text-primary mt-3 mb-2">Tải về tài liệu đồ án</h5>
+                        <p class="text-muted mb-4">Tài liệu đồ án hoàn chỉnh của sinh viên</p>
+                        
                         <a href="{{ route('guest.project.download', $project->id) }}" class="btn btn-primary-clean btn-lg">
                             <i class="bi bi-cloud-download me-2"></i>Tải về đồ án
                         </a>

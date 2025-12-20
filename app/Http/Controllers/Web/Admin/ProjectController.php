@@ -14,7 +14,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use ZipArchive;
 
 class ProjectController extends Controller
 {
@@ -233,6 +232,52 @@ class ProjectController extends Controller
     }
 
     /**
+     * Delete/Reset the grade for a project.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function deleteGrade($id)
+    {
+        $project = Project::findOrFail($id);
+
+        if ($project->final_grade === null) {
+            return back()->with('warning', '⚠️ Đồ án này chưa có điểm để xóa.');
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // 1. Reset grade
+            $project->update(['final_grade' => null]);
+
+            // 2. Revert status based on submissions
+            // Usually returns to 'submitted' if submissions exist
+            $project->updateStatusBasedOnSubmissions();
+
+            // 3. Remove from Public Library if exists
+            // Because ungraded projects cannot be public
+            $publicProject = PublicProject::where('project_id', $project->id)->first();
+            if ($publicProject) {
+                $publicProject->delete();
+                // Note: file is linked to original submission, so we don't delete the file physically here
+                // unless we want to clean up. But logic says public project references original file path.
+                // So deleting the record is enough.
+            }
+
+            DB::commit();
+
+            return back()->with('success', '✅ Đã xóa điểm và cập nhật trạng thái đồ án.\nĐồ án đã được gỡ khỏi thư viện công khai (nếu có).');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            \Log::error('DeleteGrade Error: '.$e->getMessage());
+
+            return back()->with('error', '❌ Lỗi khi xóa điểm: '.$e->getMessage());
+        }
+    }
+
+    /**
      * Update project supervisor
      */
     public function updateSupervisor(Request $request, $id)
@@ -278,7 +323,6 @@ class ProjectController extends Controller
     public function moveToPublic(Request $request, $id)
     {
         try {
-
             $project = Project::with([
                 'student',
                 'supervisor1',
@@ -289,109 +333,50 @@ class ProjectController extends Controller
 
             // ==================== VALIDATION ====================
 
-            // 1. KIỂM TRA ĐÃ TỒN TẠI TRONG PUBLIC CHƯA
+            // 1. Đã tồn tại trong public chưa
             if (PublicProject::where('project_id', $project->id)->exists()) {
-
                 return back()->with('warning', '⚠️ Đồ án này đã có trong thư viện công khai rồi!');
             }
 
-            // 2. KIỂM TRA ĐIỂM SỐ
+            // 2. Kiểm tra điểm số
             if ($project->final_grade === null) {
-
                 return back()->with('error', '❌ Không thể chuyển! Đồ án chưa được chấm điểm.');
             }
 
             if ($project->final_grade < 7.0) {
-
                 return back()->with('error', "❌ Không thể chuyển! Điểm số phải >= 7.0 (hiện tại: {$project->final_grade}/10)");
             }
 
-            // 3. KIỂM TRA FILE TÀI LIỆU
+            // 3. Kiểm tra có submission không
             if ($project->submissions->count() === 0) {
-
                 return back()->with('error', '❌ Không thể chuyển! Đồ án chưa có bài nộp nào.');
             }
 
-            // Thu thập tất cả các file từ submissions
-            $submissionFiles = [];
-            foreach ($project->submissions as $submission) {
-                if ($submission->file_path) {
-                    // FIX: Check directly with the path stored in DB (relative to storage/app)
-                    // Do not strip 'private/' prefix as the file physically resides there.
-                    if (Storage::disk('local')->exists($submission->file_path)) {
-                        $submissionFiles[] = [
-                            'path' => $submission->file_path,
-                            'milestone' => $submission->milestone ? $submission->milestone->name : 'Khác',
-                            'original_name' => $submission->original_file_name ?? basename($submission->file_path),
-                        ];
-                    } else {
-                        \Illuminate\Support\Facades\Log::warning('MoveToPublic: File not found: '.$submission->file_path);
-                    }
-                }
+            // 4. Tìm file "Đề cương" để tham khảo
+            $outlineSubmission = $project->submissions
+                ->filter(function ($s) {
+                    return $s->milestone && (
+                        str_contains(strtolower($s->milestone->name), 'đề cương') ||
+                        str_contains(strtolower($s->milestone->name), 'de cuong')
+                    );
+                })
+                ->first();
+
+            // Nếu không có file "Đề cương", lấy submission đầu tiên
+            if (! $outlineSubmission) {
+                $outlineSubmission = $project->submissions->first();
             }
 
-            if (empty($submissionFiles)) {
-                return back()->with('error', '❌ Không thể chuyển! Không tìm thấy file tài liệu hợp lệ. Sinh viên cần nộp bài có file đính kèm.');
+            if (! $outlineSubmission || ! $outlineSubmission->file_path) {
+                return back()->with('error', '❌ Không thể chuyển! Không tìm thấy file đề cương để tham khảo.');
             }
 
-            // 4. KIỂM TRA is_public FLAG
+            // Lấy đường dẫn file
+            $filePath = $outlineSubmission->file_path;
+
+            // 5. Kiểm tra is_public flag
             if (! $project->is_public) {
                 return back()->with('error', '❌ Không thể chuyển! Sinh viên chưa đồng ý công khai đồ án này.');
-            }
-
-            // ==================== TẠO FILE ZIP ====================
-
-            // Tạo file ZIP chứa tất cả submissions
-            $zipFileName = "public/projects/{$project->student->username}_{$project->code}_{$project->id}.zip";
-            $zipPath = storage_path('app/'.$zipFileName);
-
-            // Tạo thư mục nếu chưa tồn tại
-            $zipDir = dirname($zipPath);
-            if (! file_exists($zipDir)) {
-                mkdir($zipDir, 0755, true);
-
-            }
-
-            // Xóa file ZIP cũ nếu tồn tại
-            if (file_exists($zipPath)) {
-                unlink($zipPath);
-
-            }
-
-            $zip = new ZipArchive;
-            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-
-                return back()->with('error', '❌ Lỗi tạo file ZIP!');
-            }
-
-            // Thêm từng file vào ZIP
-            $addedFiles = 0;
-            foreach ($submissionFiles as $index => $fileInfo) {
-                $filePath = storage_path('app/'.$fileInfo['path']);
-                if (file_exists($filePath)) {
-                    // Đặt tên file trong ZIP theo milestone
-                    $zipEntryName = sprintf('%d_%s_%s',
-                        $index + 1,
-                        str_replace(['/', '\\', ':'], '_', $fileInfo['milestone']), // Loại bỏ ký tự đặc biệt
-                        $fileInfo['original_name']
-                    );
-                    $zip->addFile($filePath, $zipEntryName);
-                    $addedFiles++;
-
-                } else {
-
-                }
-            }
-
-            $zip->close();
-
-            if ($addedFiles === 0) {
-                // Xóa file ZIP rỗng
-                if (file_exists($zipPath)) {
-                    unlink($zipPath);
-                }
-
-                return back()->with('error', '❌ Không thể tạo file ZIP! Không có file hợp lệ.');
             }
 
             // ==================== TẠO PUBLIC PROJECT ====================
@@ -399,8 +384,7 @@ class ProjectController extends Controller
             DB::beginTransaction();
 
             try {
-
-                // CHUẨN BỊ DỮ LIỆU
+                // Chuẩn bị dữ liệu
                 $publicProjectData = [
                     'project_id' => $project->id,
                     'title' => $project->title,
@@ -409,42 +393,40 @@ class ProjectController extends Controller
                     'supervisor1_name' => $project->supervisor1 ? ($project->supervisor1->display_name ?? $project->supervisor1->username) : null,
                     'supervisor2_name' => $project->supervisor2 ? ($project->supervisor2->display_name ?? $project->supervisor2->username) : null,
                     'major' => $project->student->major ?? 'Công nghệ thông tin',
-                    'student_class' => $project->student->class,
+                    'student_class' => $project->student->class ?? null,
                     'year' => $project->batch && $project->batch->semester ? $project->batch->semester->academic_year : date('Y'),
                     'final_grade' => $project->final_grade,
-                    'file_path' => $zipFileName, // Lưu đường dẫn file ZIP
+                    'file_path' => $filePath,  // Đường dẫn file gốc (không tạo ZIP)
                     'views_count' => 0,
                     'downloads_count' => 0,
                     'added_at' => now(),
                 ];
 
-                \Illuminate\Support\Facades\Log::info('DEBUG PUBLIC PROJECT DATA: ', $publicProjectData);
+                \Log::info('PUBLIC PROJECT DATA: ', $publicProjectData);
 
-                // TẠO RECORD
+                // Tạo record
                 $publicProject = PublicProject::create($publicProjectData);
 
-                \Illuminate\Support\Facades\Log::info('DEBUG PUBLIC PROJECT CREATED ID: '.$publicProject->id);
-
-                // CẬP NHẬT STATUS
+                // Cập nhật status đồ án
                 $project->update(['status' => 'archived']);
 
-                // THÔNG BÁO CHO SINH VIÊN
+                // Thông báo cho sinh viên
                 Notification::create([
                     'user_id' => $project->student_id,
                     'title' => '🎉 Đồ án được chuyển sang thư viện công khai',
-                    'message' => "Chúc mừng! Đồ án '{$project->title}' của bạn đã được chuyển sang thư viện công khai với điểm số {$project->final_grade}/10. Đồ án của bạn sẽ được các sinh viên khác tham khảo.",
+                    'message' => "Chúc mừng! Đồ án '{$project->title}' của bạn đã được chuyển sang thư viện công khai với điểm số {$project->final_grade}/10.",
                     'type' => 'success',
                     'related_id' => $publicProject->id,
                     'related_type' => 'public_project',
                     'is_read' => false,
                 ]);
 
-                // THÔNG BÁO CHO GIẢNG VIÊN
+                // Thông báo cho giảng viên
                 if ($project->supervisor1) {
                     Notification::create([
                         'user_id' => $project->supervisor1->id,
                         'title' => 'Đồ án sinh viên được công khai',
-                        'message' => "Đồ án '{$project->title}' của sinh viên {$project->student->username} mà bạn hướng dẫn đã được chuyển sang thư viện công khai.",
+                        'message' => "Đồ án '{$project->title}' của sinh viên {$project->student->username} đã được chuyển sang thư viện công khai.",
                         'type' => 'info',
                         'related_id' => $publicProject->id,
                         'related_type' => 'public_project',
@@ -454,35 +436,18 @@ class ProjectController extends Controller
 
                 DB::commit();
 
-                \Illuminate\Support\Facades\Log::info('DEBUG TRANSACTION COMMITTED SUCCESSFULLY');
-
                 return redirect()->route('admin.projects.show', $id)
-                    ->with('success', "✅ Đã chuyển đồ án '{$project->title}' sang thư viện công khai thành công! 
-                                <br><strong>Thông tin:</strong>
-                                <br>• Điểm số: {$project->final_grade}/10
-                                <br>• Sinh viên: {$project->student->username}
-                                <br>• ID Public: {$publicProject->id}
-                                <br>• Đã gộp {$addedFiles} file vào: ".basename($zipFileName).'
-                                <br>• Kích thước: '.round(filesize($zipPath) / 1024 / 1024, 2).' MB
-                                <br><br>Đồ án sẽ hiển thị trong thư viện công khai cho mọi người xem.');
+                    ->with('success', '✅ Đã chuyển đồ án sang thư viện công khai thành công!');
 
             } catch (\Exception $e) {
                 DB::rollback();
+                \Log::error('MoveToPublic Error: '.$e->getMessage());
 
-                // Xóa file ZIP nếu có lỗi
-                if (isset($zipPath) && file_exists($zipPath)) {
-                    unlink($zipPath);
-                }
-
-                return back()->with('error', '❌ Lỗi chuyển sang public: '.$e->getMessage().'<br><br><small>Chi tiết lỗi đã được ghi vào log. Vui lòng liên hệ developer nếu lỗi tiếp diễn.</small>');
+                return back()->with('error', '❌ Lỗi chuyển sang public: '.$e->getMessage());
             }
 
         } catch (\Exception $e) {
-            // Outer catch for validation errors before DB transaction
-            // Xóa file ZIP nếu đã tạo
-            if (isset($zipPath) && file_exists($zipPath)) {
-                unlink($zipPath);
-            }
+            \Log::error('MoveToPublic Outer Error: '.$e->getMessage());
 
             return back()->with('error', '❌ Lỗi: '.$e->getMessage());
         }

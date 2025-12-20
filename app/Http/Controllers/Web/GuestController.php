@@ -56,7 +56,7 @@ class GuestController extends Controller
         // Statistics
         $stats = [
             'total' => PublicProject::count(),
-            'excellent' => PublicProject::where('final_grade', '>=', 9.0)->count(),
+            'excellent' => PublicProject::where('final_grade', '>=', 8.5)->count(),  // Giỏi >= 8.5
             'this_year' => PublicProject::where('year', date('Y'))->count(),
             'downloads' => PublicProject::sum('downloads_count')
         ];
@@ -92,24 +92,26 @@ class GuestController extends Controller
     }
 
     /**
-     * Download a public project's ZIP file
+     * Download a public project's file (thesis document)
      */
     public function downloadProject($id)
     {
         $project = PublicProject::findOrFail($id);
         
-        // File ZIP lưu ở storage/app/public/projects/
-        $fullPath = storage_path('app/' . $project->file_path);
-        
-        if (!$project->file_path || !file_exists($fullPath)) {
+        if (!$project->file_path || !Storage::disk('local')->exists($project->file_path)) {
             return back()->with('error', '❌ File không tồn tại!');
         }
         
         // Increment download count
         $project->increment('downloads_count');
         
-        // Tạo tên file download thân thiện
-        $fileName = str_replace(['/', '\\', ':'], '_', $project->student_name) . "_{$project->year}.zip";
+        // Lấy đường dẫn thực
+        $fullPath = Storage::disk('local')->path($project->file_path);
+        
+        // Lấy tên file gốc hoặc tạo tên thân thiện
+        $originalFileName = basename($project->file_path);
+        $extension = pathinfo($originalFileName, PATHINFO_EXTENSION);
+        $fileName = str_replace(['/', '\\', ':'], '_', $project->student_name) . "_{$project->year}.{$extension}";
         
         return response()->download($fullPath, $fileName);
     }

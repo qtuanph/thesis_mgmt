@@ -108,9 +108,15 @@ class SearchController extends Controller
         // Tăng download count
         $project->increment('downloads_count');
 
-        $fileName = "{$project->student_name}_{$project->title}.zip";
-
+        // Lấy đường dẫn thực
         $fullPath = Storage::disk('local')->path($project->file_path);
+
+        // Lấy extension gốc
+        $extension = pathinfo($project->file_path, PATHINFO_EXTENSION);
+        
+        // Tên file tải xuống: TenSinhVien_Nam.ext
+        $safeStudentName = \Str::slug($project->student_name, '_');
+        $fileName = "{$safeStudentName}_{$project->year}.{$extension}";
 
         return response()->download($fullPath, $fileName);
     }

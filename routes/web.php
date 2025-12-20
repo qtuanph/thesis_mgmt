@@ -279,17 +279,15 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
 
     // Projects
     Route::resource('projects', AdminProjectController::class);
-    Route::put('projects/{id}/grade', [AdminProjectController::class, 'updateGrade'])->name('projects.update-grade');
+    Route::put('projects/{project}/grade', [AdminProjectController::class, 'updateGrade'])->name('projects.update-grade');
+    Route::delete('projects/{project}/grade', [AdminProjectController::class, 'deleteGrade'])->name('projects.delete-grade'); // New route
     Route::put('projects/{id}/supervisor', [AdminProjectController::class, 'updateSupervisor'])->name('projects.update-supervisor');
-
-    // FIX: PHẢI DÙNG POST, KHÔNG DÙNG GET
     Route::post('projects/{id}/move-to-public', [AdminProjectController::class, 'moveToPublic'])->name('projects.move-to-public');
-
-    Route::post('projects/{id}/send-warning', [AdminProjectController::class, 'sendWarningNotifications'])->name('projects.send-warning');
+    Route::post('projects/{project}/send-warning', [AdminProjectController::class, 'sendWarningNotifications'])->name('projects.send-warning');
     Route::post('projects/bulk-send-warnings', [AdminProjectController::class, 'bulkSendWarnings'])->name('projects.bulk-send-warnings');
 
-    // Submission Management - FIX: THÊM FEEDBACK ROUTE
-    // Submission Management - Only Actions (Views removed)
+    // Submission Management
+    Route::get('submissions/{id}', [AdminSubmissionController::class, 'show'])->name('submissions.show');
     Route::get('submissions/{id}/download', [AdminSubmissionController::class, 'download'])->name('submissions.download');
     Route::put('submissions/{id}/feedback', [AdminSubmissionController::class, 'updateFeedback'])->name('submissions.feedback');
     Route::delete('submissions/{id}', [AdminSubmissionController::class, 'destroy'])->name('submissions.destroy');

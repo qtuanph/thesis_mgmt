@@ -266,11 +266,22 @@ class NotificationController extends Controller
             'title' => 'required|string|max:255',
             'message' => 'required|string',
             'type' => 'required|in:info,success,warning,error,danger,system',
+            'specific_username' => 'nullable|string|exists:users,username',
+        ], [
+            'specific_username.exists' => 'Username người nhận không tồn tại trong hệ thống!',
         ]);
 
         $userIds = [];
 
-        // Collect user IDs based on checkboxes
+        // 1. Gửi cụ thể cho User (nếu có nhập)
+        if ($request->filled('specific_username')) {
+             $user = User::where('username', $request->specific_username)->first();
+             if ($user) {
+                 $userIds[] = $user->id;
+             }
+        }
+
+        // 2. Collect user IDs based on checkboxes
         if ($request->has('send_to_students') && $request->send_to_students) {
             $studentIds = User::whereHas('roles', function ($q) {
                 $q->where('name', 'student');
@@ -296,7 +307,7 @@ class NotificationController extends Controller
         $userIds = array_unique($userIds);
 
         if (empty($userIds)) {
-            return back()->with('error', 'Vui lòng chọn ít nhất một đối tượng nhận!');
+            return back()->with('error', 'Vui lòng chọn ít nhất một đối tượng nhận (nếu không chọn nhóm, hãy nhập Username)!');
         }
 
         // Create notifications
@@ -312,7 +323,7 @@ class NotificationController extends Controller
             $count++;
         }
 
-        return back()->with('success', "Đã gửi thông báo hàng loạt đến {$count} người dùng!");
+        return back()->with('success', "Đã gửi thông báo đến {$count} người dùng!");
     }
 
     public function edit($id)

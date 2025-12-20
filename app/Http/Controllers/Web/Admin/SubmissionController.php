@@ -12,7 +12,14 @@ use Illuminate\Support\Facades\Auth;
 
 class SubmissionController extends Controller
 {
-    // Index and Show methods removed as they are now handled in Project Details
+    /**
+     * Show submission details
+     */
+    public function show($id)
+    {
+        $submission = Submission::with(['project.student', 'project.batch', 'milestone'])->findOrFail($id);
+        return view('admin.submissions.show', compact('submission'));
+    }
 
     /**
      * Download file submission
@@ -127,7 +134,7 @@ class SubmissionController extends Controller
             
             $submission->delete();
             
-            return redirect()->route('admin.submissions.index')
+            return redirect()->route('admin.reports.submissions')
                            ->with('success', 'Xóa bài nộp thành công.');
                            
         } catch (\Exception $e) {

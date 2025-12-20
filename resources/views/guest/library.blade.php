@@ -83,7 +83,7 @@
             <div class="col-md-3">
                 <div class="stats-card">
                     <h3 class="mb-0">{{ $stats['excellent'] }}</h3>
-                    <small>Điểm xuất sắc (≥9.0)</small>
+                    <small>Điểm giỏi (≥8.5)</small>
                 </div>
             </div>
             <div class="col-md-3">

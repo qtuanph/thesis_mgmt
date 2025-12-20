@@ -71,16 +71,22 @@
             <!-- Download Section -->
             @if($project->file_path)
                 <div class="text-center p-4 bg-light rounded-3">
-                    <h6 class="mb-2">
-                        <i class="bi bi-download me-2"></i>Tải về tài liệu
-                    </h6>
+                    @php
+                        $extension = strtolower(pathinfo($project->file_path, PATHINFO_EXTENSION));
+                        $iconClass = match($extension) {
+                            'pdf' => 'bi-file-earmark-pdf-fill text-danger',
+                            'doc', 'docx' => 'bi-file-earmark-word-fill text-primary',
+                            'zip', 'rar' => 'bi-file-earmark-zip-fill text-warning',
+                            default => 'bi-file-earmark-fill text-secondary'
+                        };
+                    @endphp
+                    
+                    <i class="bi {{ $iconClass }}" style="font-size: 4rem;"></i>
+                    <h6 class="mt-3 mb-2">Tải về tài liệu đồ án</h6>
                     <p class="text-muted mb-3">Tài liệu đồ án hoàn chỉnh của sinh viên</p>
                     <a href="{{ route('student.search.download', $project->id) }}" class="btn btn-primary-clean">
-                        <i class="bi bi-cloud-download me-2"></i> Tải về đồ án
+                        <i class="bi bi-cloud-download me-2"></i>Tải về đồ án
                     </a>
-                    <div class="small text-muted mt-2">
-                        File sẽ được tải về với tên: {{ $project->student_name }}_{{ Str::slug($project->title) }}.zip
-                    </div>
                 </div>
             @else
                 <div class="text-center p-4 bg-light rounded-3">

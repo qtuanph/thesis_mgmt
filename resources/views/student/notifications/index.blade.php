@@ -115,7 +115,7 @@
                                 <small
                                     class="text-muted text-nowrap ms-2">{{ $notification->created_at->diffForHumans() }}</small>
                             </div>
-                            <p class="mb-1 text-muted small text-prewrap"
+                            <p class="mb-1 text-muted small"
                                 style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                                 {{ $notification->message }}
                             </p>
@@ -165,4 +165,72 @@
             </div>
         @endif
     </div>
+
+    <!-- Notification Detail Modal -->
+    <div class="modal fade" id="notificationDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="notificationLabel">Chi tiết thông báo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    @if(isset($notification))
+                        <div class="d-flex align-items-center mb-3">
+                            @php
+                                $modalIconColor = match ($notification->type) {
+                                    'success' => 'text-success',
+                                    'error' => 'text-danger',
+                                    'warning' => 'text-warning',
+                                    'danger' => 'text-danger',
+                                    default => 'text-primary'
+                                };
+                                $modalIconClass = match ($notification->type) {
+                                    'success' => 'bi-check-circle-fill',
+                                    'error' => 'bi-x-circle-fill',
+                                    'warning' => 'bi-exclamation-triangle-fill',
+                                    'danger' => 'bi-x-octagon-fill',
+                                    default => 'bi-info-circle-fill'
+                                };
+                            @endphp
+                            <div class="fs-4 me-2 {{ $modalIconColor }}">
+                                <i class="bi {{ $modalIconClass }}"></i>
+                            </div>
+                            <h5 class="mb-0 fw-bold">{{ $notification->title }}</h5>
+                        </div>
+                        <div class="text-muted small mb-3">
+                            <i class="bi bi-clock me-1"></i> {{ $notification->created_at->format('d/m/Y H:i') }}
+                            ({{ $notification->created_at->diffForHumans() }})
+                        </div>
+                        <div class="bg-light p-3 rounded-3 text-secondary" style="white-space: pre-wrap;">
+                            {{ $notification->message }}
+                        </div>
+                    @endif
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary-clean" data-bs-dismiss="modal">Đóng</button>
+                    @if(isset($notification) && $notification->related_id && $notification->related_type)
+                        <!-- Optional: Add direct link button if needed, but usually controller handles redirection -->
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if(isset($notification))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var myModal = new bootstrap.Modal(document.getElementById('notificationDetailModal'));
+                myModal.show();
+
+                // Clean url when closing modal to avoid reopening on refresh
+                var myModalEl = document.getElementById('notificationDetailModal');
+                myModalEl.addEventListener('hidden.bs.modal', function (event) {
+                    const url = new URL(window.location);
+                    url.pathname = '{{ route('student.notifications.index') }}';
+                    window.history.pushState({}, '', url);
+                });
+            });
+        </script>
+    @endif
 @endsection

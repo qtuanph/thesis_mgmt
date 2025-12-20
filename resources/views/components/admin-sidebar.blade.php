@@ -121,36 +121,10 @@
 
         <!-- Reports & Analytics -->
         <div class="admin-nav-item">
-            <div class="admin-nav-link" onclick="toggleSubmenu('reportSubmenu')" style="cursor: pointer;">
+            <a href="{{ route('admin.reports.index') }}" class="admin-nav-link @yield('nav-reports-overview', '')">
                 <i class="bi bi-bar-chart"></i>
                 <span>Báo cáo & Thống kê</span>
-                <i class="bi bi-chevron-right ms-auto admin-nav-toggle" id="reportToggle"></i>
-            </div>
-            <div class="admin-nav-submenu" id="reportSubmenu">
-                <a href="{{ route('admin.reports.index') }}" class="admin-nav-link @yield('nav-reports-overview', '')">
-                    <i class="bi bi-speedometer2"></i>
-                    <span>Tổng quan</span>
-                </a>
-                <a href="{{ route('admin.reports.submissions') }}"
-                    class="admin-nav-link @yield('nav-reports-submissions', '')">
-                    <i class="bi bi-file-earmark-bar-graph"></i>
-                    <span>Báo cáo Nộp bài</span>
-                </a>
-                <a href="{{ route('admin.reports.grades') }}" class="admin-nav-link @yield('nav-reports-grades', '')">
-                    <i class="bi bi-award"></i>
-                    <span>Báo cáo Điểm số</span>
-                </a>
-                <a href="{{ route('admin.reports.students') }}"
-                    class="admin-nav-link @yield('nav-reports-students', '')">
-                    <i class="bi bi-people"></i>
-                    <span>Báo cáo Sinh viên</span>
-                </a>
-                <a href="{{ route('admin.reports.public-library') }}"
-                    class="admin-nav-link @yield('nav-reports-public', '')">
-                    <i class="bi bi-building"></i>
-                    <span>Thư viện Công khai</span>
-                </a>
-            </div>
+            </a>
         </div>
 
         <!-- Settings & Profile -->

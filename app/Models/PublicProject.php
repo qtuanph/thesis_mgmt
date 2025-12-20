@@ -10,7 +10,7 @@ class PublicProject extends Model
 {
     // MATCH DATABASE: Không có timestamps riêng, dùng created_at/updated_at tự động
     public $timestamps = true; // Laravel sẽ tự động quản lý created_at và updated_at
-    
+
     protected $fillable = [
         'project_id',
         'title',
@@ -25,17 +25,17 @@ class PublicProject extends Model
         'file_path',
         'views_count',
         'downloads_count',
-        'added_at'
+        'added_at',
     ];
 
     protected $casts = [
         'final_grade' => 'decimal:2',
-        'year' => 'integer',
+        'year' => 'string',  // DB là varchar(50)
         'views_count' => 'integer',
         'downloads_count' => 'integer',
         'added_at' => 'datetime',
         'created_at' => 'datetime',
-        'updated_at' => 'datetime'
+        'updated_at' => 'datetime',
     ];
 
     // --- RELATIONSHIPS ---
@@ -55,12 +55,7 @@ class PublicProject extends Model
      */
     public function getGradeColorAttribute()
     {
-        if ($this->final_grade === null) return 'secondary';
-        if ($this->final_grade >= 9.0) return 'success';
-        if ($this->final_grade >= 8.0) return 'info';
-        if ($this->final_grade >= 7.0) return 'primary';
-        if ($this->final_grade >= 5.0) return 'warning';
-        return 'danger';
+        return \App\Constants\GradeScale::getColor($this->final_grade);
     }
 
     /**
@@ -68,25 +63,15 @@ class PublicProject extends Model
      */
     public function getGradeLetterAttribute()
     {
-        if ($this->final_grade === null) return '-';
-        if ($this->final_grade >= 9.0) return 'A';
-        if ($this->final_grade >= 8.0) return 'B';
-        if ($this->final_grade >= 7.0) return 'C';
-        if ($this->final_grade >= 5.0) return 'D';
-        return 'F';
+        return \App\Constants\GradeScale::getLetter($this->final_grade);
     }
 
     /**
-     * Get grade description (Xuất sắc/Giỏi/...)
+     * Get grade description (Giỏi/Khá/Trung bình/...)
      */
     public function getGradeDescriptionAttribute()
     {
-        if ($this->final_grade === null) return 'Chưa chấm điểm';
-        if ($this->final_grade >= 9.0) return 'Xuất sắc';
-        if ($this->final_grade >= 8.0) return 'Giỏi';
-        if ($this->final_grade >= 7.0) return 'Khá';
-        if ($this->final_grade >= 5.0) return 'Trung bình';
-        return 'Yếu';
+        return \App\Constants\GradeScale::getDescription($this->final_grade);
     }
 
     /**
@@ -96,9 +81,9 @@ class PublicProject extends Model
     {
         $supervisors = array_filter([
             $this->supervisor1_name,
-            $this->supervisor2_name
+            $this->supervisor2_name,
         ]);
-        
+
         return implode(', ', $supervisors);
     }
 
@@ -107,7 +92,7 @@ class PublicProject extends Model
      */
     public function getHasFilesAttribute()
     {
-    return !empty($this->file_path) && Storage::disk('local')->exists($this->file_path);
+        return ! empty($this->file_path) && Storage::disk('local')->exists($this->file_path);
     }
 
     /**
@@ -115,10 +100,10 @@ class PublicProject extends Model
      */
     public function getFileSizeAttribute()
     {
-        if (!$this->has_files) {
+        if (! $this->has_files) {
             return 0;
         }
-        
+
         try {
             return Storage::disk('local')->size($this->file_path);
         } catch (\Exception $e) {
@@ -132,15 +117,15 @@ class PublicProject extends Model
     public function getFormattedFileSizeAttribute()
     {
         $bytes = $this->file_size;
-        
+
         if ($bytes >= 1073741824) {
-            return number_format($bytes / 1073741824, 2) . ' GB';
+            return number_format($bytes / 1073741824, 2).' GB';
         } elseif ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 2) . ' MB';
+            return number_format($bytes / 1048576, 2).' MB';
         } elseif ($bytes >= 1024) {
-            return number_format($bytes / 1024, 2) . ' KB';
+            return number_format($bytes / 1024, 2).' KB';
         } else {
-            return $bytes . ' bytes';
+            return $bytes.' bytes';
         }
     }
 
@@ -162,6 +147,7 @@ class PublicProject extends Model
         if ($max) {
             return $query->whereBetween('final_grade', [$min, $max]);
         }
+
         return $query->where('final_grade', '>=', $min);
     }
 
@@ -187,7 +173,7 @@ class PublicProject extends Model
     public function scopePopular($query, $minViews = 10)
     {
         return $query->where('views_count', '>=', $minViews)
-                    ->orderBy('views_count', 'desc');
+            ->orderBy('views_count', 'desc');
     }
 
     /**
@@ -196,7 +182,7 @@ class PublicProject extends Model
     public function scopeMostDownloaded($query, $limit = 10)
     {
         return $query->orderBy('downloads_count', 'desc')
-                    ->limit($limit);
+            ->limit($limit);
     }
 
     /**
@@ -212,12 +198,12 @@ class PublicProject extends Model
      */
     public function scopeSearch($query, $keyword)
     {
-        return $query->where(function($q) use ($keyword) {
+        return $query->where(function ($q) use ($keyword) {
             $q->where('title', 'LIKE', "%{$keyword}%")
-              ->orWhere('description', 'LIKE', "%{$keyword}%")
-              ->orWhere('student_name', 'LIKE', "%{$keyword}%")
-              ->orWhere('supervisor1_name', 'LIKE', "%{$keyword}%")
-              ->orWhere('supervisor2_name', 'LIKE', "%{$keyword}%");
+                ->orWhere('description', 'LIKE', "%{$keyword}%")
+                ->orWhere('student_name', 'LIKE', "%{$keyword}%")
+                ->orWhere('supervisor1_name', 'LIKE', "%{$keyword}%")
+                ->orWhere('supervisor2_name', 'LIKE', "%{$keyword}%");
         });
     }
 

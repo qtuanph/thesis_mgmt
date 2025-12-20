@@ -94,7 +94,16 @@ class NotificationController extends Controller
             }
         }
 
-        return view('student.notifications.index', compact('notification', 'user'));
+        // Default view if no redirection logic matches or no related_id
+        // Load data needed for index view
+        $notifications = $user->notifications()->orderBy('created_at', 'desc')->paginate(15);
+        $stats = [
+            'total' => $user->notifications->count(),
+            'unread' => $user->notifications->where('is_read', false)->count(),
+            'read' => $user->notifications->where('is_read', true)->count(),
+        ];
+
+        return view('student.notifications.index', compact('notification', 'notifications', 'stats', 'user'));
     }
 
     /**

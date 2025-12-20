@@ -231,23 +231,7 @@ class Project extends Model
      */
     public function getGradeColorAttribute()
     {
-        if ($this->final_grade === null) {
-            return 'secondary';
-        }
-        if ($this->final_grade >= 9.0) {
-            return 'success';
-        }
-        if ($this->final_grade >= 8.0) {
-            return 'info';
-        }
-        if ($this->final_grade >= 7.0) {
-            return 'primary';
-        } // Thay warning bằng màu đẹp hơn
-        if ($this->final_grade >= 5.0) {
-            return 'warning';
-        } // Dời warning xuống đây
-
-        return 'danger';
+        return \App\Constants\GradeScale::getColor($this->final_grade);
     }
 
     /**
@@ -255,23 +239,7 @@ class Project extends Model
      */
     public function getGradeLetterAttribute()
     {
-        if ($this->final_grade === null) {
-            return '-';
-        }
-        if ($this->final_grade >= 9.0) {
-            return 'A';
-        }
-        if ($this->final_grade >= 8.0) {
-            return 'B';
-        }
-        if ($this->final_grade >= 7.0) {
-            return 'C';
-        }
-        if ($this->final_grade >= 5.0) {
-            return 'D';
-        }
-
-        return 'F';
+        return \App\Constants\GradeScale::getLetter($this->final_grade);
     }
 
     /**
@@ -279,23 +247,7 @@ class Project extends Model
      */
     public function getGradeDescriptionAttribute()
     {
-        if ($this->final_grade === null) {
-            return 'Chưa chấm điểm';
-        }
-        if ($this->final_grade >= 9.0) {
-            return 'Xuất sắc';
-        }
-        if ($this->final_grade >= 8.0) {
-            return 'Giỏi';
-        }
-        if ($this->final_grade >= 7.0) {
-            return 'Khá';
-        }
-        if ($this->final_grade >= 5.0) {
-            return 'Trung bình';
-        }
-
-        return 'Yếu';
+        return \App\Constants\GradeScale::getDescription($this->final_grade);
     }
 
     /**
