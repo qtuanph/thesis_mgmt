@@ -134,21 +134,12 @@ class SemesterController extends Controller
      */
     public function destroy(Semester $semester)
     {
-        // Check if any batch has registered students
-        $totalStudents = 0;
-        $totalProjects = 0;
+        // Check if semester has any batches
+        $batchCount = $semester->batches()->count();
         
-        foreach ($semester->batches as $batch) {
-            $studentCount = $batch->studentBatches()->count();
-            $projectCount = $batch->projects()->count();
-            $totalStudents += $studentCount;
-            $totalProjects += $projectCount;
-        }
-        
-        // Prevent deletion if there are registered students or projects
-        if ($totalStudents > 0 || $totalProjects > 0) {
+        if ($batchCount > 0) {
             return back()->withErrors([
-                'error' => "Không thể xóa học kỳ này vì đã có {$totalStudents} sinh viên đăng ký và {$totalProjects} đồ án. Vui lòng xóa dữ liệu liên quan trước."
+                'error' => "Không thể xóa học kỳ này vì đang có {$batchCount} đợt đồ án. Vui lòng xóa các đợt trước khi xóa học kỳ."
             ]);
         }
         

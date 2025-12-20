@@ -371,6 +371,15 @@
                     <ul class="mb-0 text-danger">
                         <li>Đợt đồ án: <strong>{{ $batch->name }}</strong></li>
                         <li>Tất cả <strong>{{ $batch->milestones->count() }} milestones</strong></li>
+                        @if($batch->studentBatches()->count() > 0)
+                            <li><strong>{{ $batch->studentBatches()->count() }} sinh viên</strong> sẽ bị xóa khỏi đợt</li>
+                        @endif
+                        @if($batch->lecturers()->count() > 0)
+                            <li><strong>{{ $batch->lecturers()->count() }} giảng viên</strong> sẽ bị xóa khỏi đợt</li>
+                        @endif
+                        @if($batch->projects()->count() > 0)
+                            <li><strong>{{ $batch->projects()->count() }} đồ án</strong> sẽ bị xóa</li>
+                        @endif
                         <li><strong>KHÔNG THỂ KHÔI PHỤC</strong></li>
                     </ul>
                 </div>

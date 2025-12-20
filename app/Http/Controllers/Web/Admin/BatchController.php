@@ -262,35 +262,57 @@ class BatchController extends Controller
     }
 
     /**
-     * Remove a batch - CHỈ XÓA ĐƯỢC NẾU CHƯA CÓ SINH VIÊN ĐĂNG KÝ
+     * Remove a batch - CASCADE DELETE students, lecturers, projects
      */
     public function destroy(int $id): RedirectResponse
     {
         $batch = Batch::withCount(['projects', 'studentBatches'])->findOrFail($id);
 
-        // Kiểm tra xem đã có sinh viên đăng ký chưa
-        if ($batch->student_batches_count > 0) {
-            return back()->withErrors([
-                'error' => "Không thể xóa đợt này vì đã có {$batch->student_batches_count} sinh viên đăng ký. Vui lòng hủy đăng ký của sinh viên trước.",
-            ]);
-        }
-
-        // Kiểm tra xem đã có đồ án chưa
-        if ($batch->projects_count > 0) {
-            return back()->withErrors([
-                'error' => "Không thể xóa đợt này vì đã có {$batch->projects_count} đồ án. Vui lòng xóa đồ án trước.",
-            ]);
-        }
-
         try {
+            // Collect stats for message
             $batchName = $batch->name;
             $batchCode = $batch->code;
+            $studentCount = $batch->student_batches_count;
+            $lecturerCount = $batch->lecturers()->count();
+            $projectCount = $batch->projects_count;
 
-            // Xóa tất cả milestones trước
+            // CASCADE DELETE in correct order
+
+            // 1. Delete all student_batches (this triggers StudentBatch::deleted event)
+            $batch->studentBatches()->each(function ($studentBatch) {
+                $studentBatch->delete(); // Trigger model events for cleanup
+            });
+
+            // 2. Delete lecturer_batches (if exists)
+            \DB::table('lecturer_batches')->where('batch_id', $batch->id)->delete();
+
+            // 3. Delete any remaining projects
+            $batch->projects()->delete();
+
+            // 4. Delete aspirations
+            \App\Models\Aspiration::where('batch_id', $batch->id)->delete();
+
+            // 5. Delete milestones
             $batch->milestones()->delete();
 
-            // Xóa batch
+            // 6. Delete batch itself
             $batch->delete();
+
+            // Build success message
+            $message = "Đã xóa đợt đồ án: {$batchName} ({$batchCode}) thành công.";
+            if ($studentCount > 0 || $lecturerCount > 0 || $projectCount > 0) {
+                $details = [];
+                if ($studentCount > 0) {
+                    $details[] = "{$studentCount} sinh viên";
+                }
+                if ($lecturerCount > 0) {
+                    $details[] = "{$lecturerCount} giảng viên";
+                }
+                if ($projectCount > 0) {
+                    $details[] = "{$projectCount} đồ án";
+                }
+                $message .= ' Đã xóa: '.implode(', ', $details).'.';
+            }
 
             return redirect()->route('admin.batches.index')
                 ->with('success', "Đã xóa đợt đồ án: {$batchName} ({$batchCode}) thành công.");
