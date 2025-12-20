@@ -105,11 +105,35 @@ class UserController extends Controller
         $username = $user->username;
 
         try {
-            // User model sẽ tự động cleanup files qua boot method
-            $user->delete();
+            \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+                // 1. Xóa các request liên quan
+                $user->aspirations()->delete();
+                $user->changeRequests()->delete();
+                $user->supportRequests()->delete();
+
+                // 2. Xóa dữ liệu học vụ
+                $user->studentBatches()->delete();
+                $user->submissions()->delete();
+
+                // 3. Xóa thông báo
+                $user->notifications()->delete();
+
+                // 4. Xử lý Projects
+                // Nếu là Student: Xóa project của họ
+                if ($user->projects) {
+                    $user->projects->delete();
+                }
+
+                // Nếu là Giảng viên: Set null supervisor_id trong các project họ hướng dẫn
+                Project::where('supervisor_id1', $user->id)->update(['supervisor_id1' => null]);
+                Project::where('supervisor_id2', $user->id)->update(['supervisor_id2' => null]);
+
+                // 5. Model User sẽ tự động cleanup files qua boot method (nếu có)
+                $user->delete();
+            });
 
             return redirect()->route('admin.users.index')
-                ->with('success', "Xóa người dùng {$username} thành công! Tất cả files đã được dọn dẹp.");
+                ->with('success', "Xóa người dùng {$username} thành công! Tất cả dữ liệu liên quan đã được xóa.");
 
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Lỗi xóa người dùng: '.$e->getMessage()]);
@@ -131,15 +155,36 @@ class UserController extends Controller
 
         foreach ($request->user_ids as $userId) {
             try {
-                $user = User::findOrFail($userId);
-                $username = $user->username;
+                \Illuminate\Support\Facades\DB::transaction(function () use ($userId, &$deletedCount) {
+                    $user = User::findOrFail($userId);
 
-                // Auto cleanup files via model boot
-                $user->delete();
-                $deletedCount++;
+                    // 1. Xóa các request liên quan
+                    $user->aspirations()->delete();
+                    $user->changeRequests()->delete();
+                    $user->supportRequests()->delete();
+
+                    // 2. Xóa dữ liệu học vụ
+                    $user->studentBatches()->delete();
+                    $user->submissions()->delete();
+
+                    // 3. Xóa thông báo
+                    $user->notifications()->delete();
+
+                    // 4. Xử lý Projects
+                    if ($user->projects) {
+                        $user->projects->delete();
+                    }
+                    Project::where('supervisor_id1', $user->id)->update(['supervisor_id1' => null]);
+                    Project::where('supervisor_id2', $user->id)->update(['supervisor_id2' => null]);
+
+                    // 5. Delete User
+                    $user->delete();
+                    $deletedCount++;
+                });
 
             } catch (\Exception $e) {
-                $errors[] = "Lỗi xóa user ID {$userId}: ".$e->getMessage();
+                // $errors[] = "Lỗi xóa user ID {$userId}: ".$e->getMessage();
+                // Continue deletion for others
             }
         }
 

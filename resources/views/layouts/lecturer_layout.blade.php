@@ -73,7 +73,7 @@
                             </div>
                             <div style="max-height: 400px; overflow-y: auto;">
                                 @forelse(Auth::user()->notifications()->latest()->take(5)->get() as $notification)
-                                    <div class="dropdown-item p-3 border-bottom {{ !$notification->read_at ? 'bg-primary-subtle' : '' }}"
+                                    <div class="dropdown-item p-3 border-bottom {{ !$notification->is_read ? 'bg-primary-subtle' : '' }}"
                                         style="white-space: normal;">
                                         <div class="d-flex justify-content-between align-items-start gap-2">
                                             <a href="{{ route('lecturer.notifications.show', $notification->id) }}"

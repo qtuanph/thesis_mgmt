@@ -26,4 +26,7 @@
         </div>
     @endif
 
+    {{-- Change Request Modal --}}
+    @include('student.change-requests.create')
+
 @endsection

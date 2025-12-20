@@ -1,108 +1,83 @@
-<div class="alert alert-success text-center py-5 mb-4">
-    <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
-    <h2 class="mt-3 fw-bold">Đăng ký thành công!</h2>
-    <p class="text-muted fs-5">Hồ sơ đồ án của bạn đã được khởi tạo.</p>
+<div class="alert alert-success d-flex align-items-center py-2 mb-3">
+    <i class="bi bi-check-circle-fill me-2"></i>
+    <strong>Đăng ký thành công!</strong>
 </div>
 
-<div class="row g-4 mb-4">
-    <div class="col-md-8">
-        <div class="card-clean mb-4">
-            <div class="card-header-clean">
-                <div class="section-title">Thông tin chi tiết</div>
-            </div>
-            <div class="card-body">
-                <div class="mb-4">
-                    <h5 class="fw-bold text-primary">{{ $project->title }}</h5>
-                    <div class="text-muted small">Mã đồ án: <span class="fw-bold text-dark">{{ $project->code }}</span>
+<div class="card-clean mb-3">
+    <div class="card-header-clean">
+        <div class="section-title">Thông tin đồ án</div>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <h5 class="fw-bold text-primary mb-1">{{ $project->title }}</h5>
+            <div class="text-muted small">Mã: <span class="fw-bold">{{ $project->code }}</span></div>
+        </div>
+
+        <p class="text-muted mb-3">{{ $project->description }}</p>
+
+        @if($project->supervisor1)
+            {{-- Đã phân công GVHD --}}
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <div class="p-2 bg-light rounded">
+                        <div class="small text-muted">GVHD Chính</div>
+                        <div class="fw-semibold small text-success">{{ $project->supervisor1->display_name }}</div>
                     </div>
                 </div>
+                @if($project->supervisor2)
+                    <div class="col-md-6">
+                        <div class="p-2 bg-light rounded">
+                            <div class="small text-muted">GVHD Phụ</div>
+                            <div class="fw-semibold small text-success">{{ $project->supervisor2->display_name }}</div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @else
+            {{-- Chưa phân công - hiển thị nguyện vọng --}}
+            <div class="alert alert-warning py-2 mb-3">
+                <small><i class="bi bi-hourglass-split me-1"></i>Đang chờ phân công GVHD</small>
+            </div>
+            @if($aspiration)
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <div class="p-2 bg-light rounded">
+                            <div class="small text-muted">Nguyện vọng 1</div>
+                            <div class="fw-semibold small">{{ $aspiration->lecturer1->display_name ?? 'Chưa chọn' }}</div>
+                        </div>
+                    </div>
+                    @if($aspiration->lecturer2)
+                        <div class="col-md-6">
+                            <div class="p-2 bg-light rounded">
+                                <div class="small text-muted">Nguyện vọng 2</div>
+                                <div class="fw-semibold small">{{ $aspiration->lecturer2->display_name }}</div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @endif
+        @endif
 
-                <h6 class="fw-bold border-bottom pb-2 mb-3">Mô tả</h6>
-                <p class="text-prewrap text-muted">{{ $project->description }}</p>
-
-                @if($project->supervisor1)
-                    <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4">Giảng viên hướng dẫn</h6>
+        @if(isset($canRequestChange) && $canRequestChange && $project->supervisor1)
+            <div class="alert alert-info d-flex justify-content-between align-items-center py-2 mb-0">
+                <small><i class="bi bi-info-circle me-1"></i>Có thể yêu cầu thay đổi GVHD</small>
+                @if(isset($hasPendingRequest) && $hasPendingRequest)
+                    <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal"
+                        data-bs-target="#changeRequestModal">Đang chờ</button>
                 @else
-                    <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4">Nguyện vọng GVHD <span
-                            class="badge bg-warning text-dark fw-normal ms-2">Đang chờ duyệt</span></h6>
-                @endif
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-light rounded h-100">
-                            <div class="small text-muted mb-1">
-                                {{ $project->supervisor1 ? 'GVHD Chính' : 'Nguyện vọng 1' }}</div>
-                            <div class="fw-semibold text-primary">
-                                {{ $project->supervisor1->display_name ?? (optional($aspiration)->lecturer1->display_name ?? 'Chưa phân công') }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-light rounded h-100">
-                            <div class="small text-muted mb-1">
-                                {{ $project->supervisor2 ? 'GVHD Phụ' : 'Nguyện vọng 2' }}</div>
-                            <div class="fw-semibold text-primary">
-                                {{ $project->supervisor2->display_name ?? (optional($aspiration)->lecturer2->display_name ?? 'Không có') }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                @if(isset($canRequestChange) && $canRequestChange)
-                    <div class="alert alert-warning d-flex justify-content-between align-items-center mt-3 mb-0">
-                        <div>
-                            <i class="bi bi-info-circle me-1"></i>Bạn có thể yêu cầu thay đổi GVHD trong thời gian này.
-                        </div>
-                        @if(isset($hasPendingRequest) && $hasPendingRequest)
-                            <a href="{{ route('student.change-requests.index') }}" class="btn btn-sm btn-warning">Đang chờ
-                                duyệt</a>
-                        @else
-                            <a href="{{ route('student.change-requests.create') }}" class="btn btn-sm btn-outline-dark">Yêu cầu
-                                thay đổi</a>
-                        @endif
-                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-dark" data-bs-toggle="modal"
+                        data-bs-target="#changeRequestModal">Yêu cầu</button>
                 @endif
             </div>
-        </div>
+        @endif
     </div>
+</div>
 
-    <div class="col-md-4">
-        <div class="card-clean h-100">
-            <div class="card-header-clean">
-                <div class="section-title">Bước tiếp theo</div>
-            </div>
-            <div class="card-body">
-                <ul class="list-group list-group-flush mb-4">
-                    <li class="list-group-item px-0 d-flex align-items-start">
-                        <i class="bi bi-1-circle-fill text-primary me-2 mt-1"></i>
-                        <div>
-                            <strong>Liên hệ GVHD</strong>
-                            <div class="small text-muted">Trao đổi kế hoạch làm việc</div>
-                        </div>
-                    </li>
-                    <li class="list-group-item px-0 d-flex align-items-start">
-                        <i class="bi bi-2-circle-fill text-primary me-2 mt-1"></i>
-                        <div>
-                            <strong>Viết đề cương</strong>
-                            <div class="small text-muted">Thống nhất nội dung chi tiết</div>
-                        </div>
-                    </li>
-                    <li class="list-group-item px-0 d-flex align-items-start">
-                        <i class="bi bi-3-circle-fill text-primary me-2 mt-1"></i>
-                        <div>
-                            <strong>Theo dõi tiến độ</strong>
-                            <div class="small text-muted">Cập nhật báo cáo định kỳ</div>
-                        </div>
-                    </li>
-                </ul>
-
-                <a href="{{ route('student.dashboard') }}" class="btn btn-primary-clean w-100 mb-2">
-                    <i class="bi bi-house me-2"></i>Về Dashboard
-                </a>
-                <a href="{{ route('student.project') }}" class="btn btn-outline-primary w-100">
-                    <i class="bi bi-eye me-2"></i>Xem chi tiết đồ án
-                </a>
-            </div>
-        </div>
-    </div>
+<div class="d-flex gap-2">
+    <a href="{{ route('student.dashboard') }}" class="btn btn-primary-clean">
+        <i class="bi bi-house me-1"></i>Dashboard
+    </a>
+    <a href="{{ route('student.project') }}" class="btn btn-outline-primary">
+        <i class="bi bi-eye me-1"></i>Xem đồ án
+    </a>
 </div>

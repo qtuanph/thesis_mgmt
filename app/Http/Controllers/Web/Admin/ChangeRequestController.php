@@ -96,31 +96,50 @@ class ChangeRequestController extends Controller
             $project = $changeRequest->project;
             $field = $changeRequest->supervisor_type === 'supervisor1' ? 'supervisor_id1' : 'supervisor_id2';
             
+            // VALIDATION: Ensure supervisor1 != supervisor2
+            if ($changeRequest->supervisor_type === 'supervisor1') {
+                // Đang đổi GVHD1 -> không được trùng GVHD2
+                if ($changeRequest->new_supervisor_id == $project->supervisor_id2) {
+                    DB::rollback();
+                    return back()->withErrors(['error' => 'Không thể phê duyệt: GVHD chính không được trùng với GVHD phụ hiện tại. Vui lòng từ chối yêu cầu này.']);
+                }
+            } else {
+                // Đang đổi GVHD2 -> không được trùng GVHD1
+                if ($changeRequest->new_supervisor_id == $project->supervisor_id1) {
+                    DB::rollback();
+                    return back()->withErrors(['error' => 'Không thể phê duyệt: GVHD phụ không được trùng với GVHD chính hiện tại. Vui lòng từ chối yêu cầu này.']);
+                }
+            }
+            
             $project->update([
-                $field => $changeRequest->new_supervisor_id
+                $field => $changeRequest->new_supervisor_id,
+                'status' => $changeRequest->new_supervisor_id ? 'in_progress' : ($project->supervisor_id1 || $project->supervisor_id2 ? 'in_progress' : 'draft')
             ]);
 
             // Create notification for student
+            $newSupervisorName = $changeRequest->newSupervisor ? $changeRequest->newSupervisor->display_name : 'Đã xóa GVHD phụ';
             Notification::create([
                 'user_id' => $changeRequest->student_id,
                 'title' => 'Yêu cầu đổi GVHD được phê duyệt',
-                'message' => "Yêu cầu đổi {$changeRequest->supervisor_type_display} của bạn đã được phê duyệt. GVHD mới: {$changeRequest->newSupervisor->display_name}",
+                'message' => "Yêu cầu đổi {$changeRequest->supervisor_type_display} của bạn đã được phê duyệt. " . ($changeRequest->newSupervisor ? "GVHD mới: {$newSupervisorName}" : "GVHD phụ đã được xóa"),
                 'type' => 'success',
                 'related_id' => $changeRequest->project_id,
                 'related_type' => 'project',
                 'is_read' => false
             ]);
 
-            // Create notification for new supervisor
-            Notification::create([
-                'user_id' => $changeRequest->new_supervisor_id,
-                'title' => 'Được phân công làm GVHD mới',
-                'message' => "Bạn được phân công làm {$changeRequest->supervisor_type_display} cho sinh viên {$changeRequest->student->display_name} - Đồ án: {$project->title}",
-                'type' => 'info',
-                'related_id' => $changeRequest->project_id,
-                'related_type' => 'project',
-                'is_read' => false
-            ]);
+            // Create notification for new supervisor (only if not removing)
+            if ($changeRequest->new_supervisor_id) {
+                Notification::create([
+                    'user_id' => $changeRequest->new_supervisor_id,
+                    'title' => 'Được phân công làm GVHD mới',
+                    'message' => "Bạn được phân công làm {$changeRequest->supervisor_type_display} cho sinh viên {$changeRequest->student->display_name} - Đồ án: {$project->title}",
+                    'type' => 'info',
+                    'related_id' => $changeRequest->project_id,
+                    'related_type' => 'project',
+                    'is_read' => false
+                ]);
+            }
 
             // Create notification for old supervisor (if exists)
             if ($changeRequest->old_supervisor_id) {

@@ -21,7 +21,7 @@ class ChangeRequestController extends Controller
         $user = Auth::user();
 
         $changeRequests = $user->changeRequests()
-            ->with(['currentSupervisor', 'requestedSupervisor'])
+            ->with(['oldSupervisor', 'newSupervisor', 'project'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -81,16 +81,21 @@ class ChangeRequestController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'request_type' => 'required|in:change_supervisor1,change_supervisor2,add_supervisor2',
-            'requested_supervisor_id' => 'required|exists:users,id',
+            'request_type' => 'required|in:change_supervisor1,change_supervisor2,add_supervisor2,remove_supervisor2',
+            'requested_supervisor_id' => 'nullable|exists:users,id', // Nullable for remove_supervisor2
             'reason' => 'required|string|min:20|max:1000',
         ], [
             'request_type.required' => 'Vui lòng chọn loại yêu cầu',
-            'requested_supervisor_id.required' => 'Vui lòng chọn giảng viên mong muốn',
+            'requested_supervisor_id.exists' => 'Giảng viên không tồn tại',
             'reason.required' => 'Vui lòng nhập lý do đổi giảng viên',
             'reason.min' => 'Lý do phải có ít nhất 20 ký tự',
             'reason.max' => 'Lý do không được quá 1000 ký tự',
         ]);
+        
+        // Validate requested_supervisor_id is required except for remove_supervisor2
+        if ($request->request_type !== 'remove_supervisor2' && !$request->requested_supervisor_id) {
+            return back()->withErrors(['requested_supervisor_id' => 'Vui lòng chọn giảng viên mong muốn'])->withInput();
+        }
 
         $user = Auth::user();
         $project = $user->projects;
@@ -110,10 +115,29 @@ class ChangeRequestController extends Controller
             return back()->withErrors(['error' => "Chỉ được gửi yêu cầu trong giai đoạn MilestoneName::SUPERVISOR_ASSIGNMENT ({$start} - {$end})."]);
         }
 
-        // CUSTOM VALIDATION: Check if requested supervisor is in batch
-        $batchLecturerIds = $project->batch->lecturers()->pluck('users.id')->toArray();
-        if (! in_array($request->requested_supervisor_id, $batchLecturerIds)) {
-            return back()->withErrors(['requested_supervisor_id' => 'Giảng viên này không thuộc danh sách giảng viên của đợt.']);
+        // CUSTOM VALIDATION: Check if requested supervisor is in batch (skip for remove_supervisor2)
+        if ($request->request_type !== 'remove_supervisor2') {
+            $batchLecturerIds = $project->batch->lecturers()->pluck('users.id')->toArray();
+            if (! in_array($request->requested_supervisor_id, $batchLecturerIds)) {
+                return back()->withErrors(['requested_supervisor_id' => 'Giảng viên này không thuộc danh sách giảng viên của đợt.']);
+            }
+        }
+
+        // VALIDATION: Ensure supervisor1 != supervisor2
+        if ($request->request_type === 'change_supervisor1' || $request->request_type === 'add_supervisor2') {
+            // Đang đổi/thêm GVHD1 hoặc thêm GVHD2 -> không được trùng với GVHD còn lại
+            if ($request->request_type === 'change_supervisor1' && $request->requested_supervisor_id == $project->supervisor_id2) {
+                return back()->withErrors(['requested_supervisor_id' => 'GVHD chính không được trùng với GVHD phụ hiện tại.'])->withInput();
+            }
+            if ($request->request_type === 'add_supervisor2' && $request->requested_supervisor_id == $project->supervisor_id1) {
+                return back()->withErrors(['requested_supervisor_id' => 'GVHD phụ không được trùng với GVHD chính hiện tại.'])->withInput();
+            }
+        }
+        if ($request->request_type === 'change_supervisor2') {
+            // Đang đổi GVHD2 -> không được trùng với GVHD1
+            if ($request->requested_supervisor_id == $project->supervisor_id1) {
+                return back()->withErrors(['requested_supervisor_id' => 'GVHD phụ không được trùng với GVHD chính hiện tại.'])->withInput();
+            }
         }
 
         // Kiểm tra yêu cầu pending
@@ -131,6 +155,10 @@ class ChangeRequestController extends Controller
         } elseif ($request->request_type === 'change_supervisor2' || $request->request_type === 'add_supervisor2') {
             $supervisorType = 'supervisor2';
             $currentSupervisorId = $project->supervisor_id2;
+        } elseif ($request->request_type === 'remove_supervisor2') {
+            $supervisorType = 'supervisor2';
+            $currentSupervisorId = $project->supervisor_id2;
+            // new_supervisor_id will be null for removal
         }
 
         try {
@@ -162,7 +190,7 @@ class ChangeRequestController extends Controller
                 ]);
             }
 
-            return redirect()->route('student.change-requests.index')
+            return redirect()->route('student.supervisors.index')
                 ->with('success', 'Gửi yêu cầu đổi giảng viên hướng dẫn thành công! Vui lòng đợi admin xem xét.');
 
         } catch (\Exception $e) {

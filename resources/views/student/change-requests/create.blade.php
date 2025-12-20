@@ -1,228 +1,134 @@
-@extends('layouts.student_layout')
+{{-- Modal Yêu cầu thay đổi GVHD --}}
+<div class="modal fade" id="changeRequestModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-person-fill-gear me-2"></i>Yêu cầu thay đổi GVHD</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ route('student.change-requests.store') }}" id="changeRequestForm">
+                @csrf
+                <div class="modal-body">
+                    @if($user->projects && $user->projects->supervisor1)
+                        {{-- Request Type Selection --}}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Loại yêu cầu <span class="text-danger">*</span></label>
+                            <div class="list-group">
+                                <label class="list-group-item d-flex align-items-start gap-2">
+                                    <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor1" required>
+                                    <div class="small">
+                                        <div class="fw-semibold">Đổi GVHD chính</div>
+                                        <div class="text-muted">Hiện tại: {{ $user->projects->supervisor1->display_name }}</div>
+                                    </div>
+                                </label>
+                                @if($user->projects->supervisor2)
+                                    <label class="list-group-item d-flex align-items-start gap-2">
+                                        <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor2" required>
+                                        <div class="small">
+                                            <div class="fw-semibold">Đổi GVHD phụ</div>
+                                            <div class="text-muted">Hiện tại: {{ $user->projects->supervisor2->display_name }}</div>
+                                        </div>
+                                    </label>
+                                    <label class="list-group-item d-flex align-items-start gap-2">
+                                        <input class="form-check-input mt-1" type="radio" name="request_type" value="remove_supervisor2" required>
+                                        <div class="small">
+                                            <div class="fw-semibold">Xóa GVHD phụ</div>
+                                            <div class="text-danger">Sẽ xóa: {{ $user->projects->supervisor2->display_name }}</div>
+                                        </div>
+                                    </label>
+                                @else
+                                    <label class="list-group-item d-flex align-items-start gap-2">
+                                        <input class="form-check-input mt-1" type="radio" name="request_type" value="add_supervisor2" required>
+                                        <div class="small">
+                                            <div class="fw-semibold">Thêm GVHD phụ</div>
+                                            <div class="text-success">Hiện chưa có GVHD phụ</div>
+                                        </div>
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
 
-@section('page-title', 'Tạo yêu cầu đổi GVHD - Sinh viên')
-@section('nav-supervisors', 'active')
+                        {{-- Supervisor Selection --}}
+                        <div class="mb-3" id="supervisorField">
+                            <label for="requested_supervisor_id" class="form-label fw-bold">
+                                Giảng viên mong muốn <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="requested_supervisor_id" name="requested_supervisor_id" required>
+                                <option value="">-- Chọn giảng viên --</option>
+                                @if(isset($lecturers))
+                                    @foreach($lecturers as $lecturer)
+                                        <option value="{{ $lecturer->id }}">{{ $lecturer->display_name ?? $lecturer->username }}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
 
-@section('dashboard-content')
+                        {{-- Reason --}}
+                        <div class="mb-3">
+                            <label for="reason" class="form-label fw-bold">Lý do <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="reason" name="reason" rows="4" required minlength="20" maxlength="1000" placeholder="Nhập lý do chi tiết (tối thiểu 20 ký tự)"></textarea>
+                            <div class="text-end"><small id="charCount" class="text-muted">0 / 1000</small></div>
+                        </div>
 
-<div class="page-header d-flex align-items-center justify-content-between">
-    <div>
-        <h1 class="mb-1"><i class="bi bi-plus-circle me-2"></i>Tạo yêu cầu đổi GVHD</h1>
-        <div class="breadcrumb-text">Gửi yêu cầu thay đổi giảng viên hướng dẫn đến admin</div>
-    </div>
-</div>
-
-@if($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-        <i class="bi bi-exclamation-triangle me-2"></i>
-        <strong>Có lỗi xảy ra:</strong>
-        <ul class="mb-0 mt-2">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
-
-<!-- Back Button -->
-<div class="mb-4">
-    <a href="{{ route('student.change-requests.index') }}" class="btn btn-secondary-clean">
-        <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
-    </a>
-</div>
-
-<!-- Form -->
-<div class="card-clean">
-    <div class="card-header-clean">
-        <div class="section-title"><i class="bi bi-file-earmark-text me-2"></i>Form yêu cầu đổi GVHD</div>
-        <div class="text-muted small">Vui lòng điền đầy đủ và chính xác thông tin</div>
-    </div>
-    <div class="card-body">
-        <form method="POST" action="{{ route('student.change-requests.store') }}">
-            @csrf
-            
-            <!-- Current Project Info -->
-            <div class="alert alert-info mb-4">
-                <h6 class="alert-heading">
-                    <i class="bi bi-info-circle me-2"></i>Thông tin đồ án hiện tại
-                </h6>
-                <div class="row g-2 small">
-                    <div class="col-md-6">
-                        <strong>Tên đồ án:</strong> {{ $user->projects->title }}
-                    </div>
-                    <div class="col-md-6">
-                        <strong>Mã đồ án:</strong> {{ $user->projects->code }}
-                    </div>
-                    @if($user->projects->supervisor1)
-                        <div class="col-md-6">
-                            <strong>GVHD chính:</strong> {{ $user->projects->supervisor1->display_name ?? $user->projects->supervisor1->username }}
+                        <div class="alert alert-warning small mb-0">
+                            <i class="bi bi-info-circle me-1"></i>Yêu cầu sẽ được gửi đến admin để xem xét (1-2 ngày làm việc)
+                        </div>
+                    @else
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Bạn chưa được phân công GVHD
                         </div>
                     @endif
-                    @if($user->projects->supervisor2)
-                        <div class="col-md-6">
-                            <strong>GVHD phụ:</strong> {{ $user->projects->supervisor2->display_name ?? $user->projects->supervisor2->username }}
-                        </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    @if($user->projects && $user->projects->supervisor1)
+                        <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
                     @endif
                 </div>
-            </div>
-            
-            <!-- Request Type Selection -->
-            <div class="mb-3">
-                <label class="form-label fw-bold">
-                    <i class="bi bi-ui-radios me-2 text-primary"></i>Loại yêu cầu <span class="text-danger">*</span>
-                </label>
-                <div class="list-group">
-                    @if($user->projects->supervisor_id1)
-                        <label class="list-group-item d-flex align-items-start gap-3">
-                            <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor1" required>
-                            <div>
-                                <div class="fw-semibold">Đổi GVHD chính</div>
-                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn chính của đồ án</div>
-                                <div class="small text-muted mt-1">Hiện tại: {{ $user->projects->supervisor1->display_name ?? $user->projects->supervisor1->username }}</div>
-                            </div>
-                        </label>
-                    @endif
-                    
-                    @if($user->projects->supervisor_id2)
-                        <label class="list-group-item d-flex align-items-start gap-3">
-                            <input class="form-check-input mt-1" type="radio" name="request_type" value="change_supervisor2" required>
-                            <div>
-                                <div class="fw-semibold">Đổi GVHD phụ</div>
-                                <div class="text-muted small">Thay đổi giảng viên hướng dẫn phụ của đồ án</div>
-                                <div class="small text-muted mt-1">Hiện tại: {{ $user->projects->supervisor2->display_name ?? $user->projects->supervisor2->username }}</div>
-                            </div>
-                        </label>
-                    @endif
-                    
-                    @if(!$user->projects->supervisor_id2)
-                        <label class="list-group-item d-flex align-items-start gap-3">
-                            <input class="form-check-input mt-1" type="radio" name="request_type" value="add_supervisor2" required>
-                            <div>
-                                <div class="fw-semibold">Thêm GVHD phụ</div>
-                                <div class="text-muted small">Thêm giảng viên hướng dẫn phụ mới cho đồ án</div>
-                                <div class="small text-success mt-1"><i class="bi bi-plus-circle me-1"></i>Hiện chưa có GVHD phụ</div>
-                            </div>
-                        </label>
-                    @endif
-                </div>
-            </div>
-            
-            <!-- New Supervisor Selection -->
-            <div class="mb-3">
-                <label for="requested_supervisor_id" class="form-label fw-bold">
-                    <i class="bi bi-person-check me-2 text-primary"></i>Giảng viên mong muốn <span class="text-danger">*</span>
-                </label>
-                <select class="form-select" id="requested_supervisor_id" name="requested_supervisor_id" required>
-                    <option value="">-- Chọn giảng viên --</option>
-                    @foreach($lecturers as $lecturer)
-                        <option value="{{ $lecturer->id }}" {{ old('requested_supervisor_id') == $lecturer->id ? 'selected' : '' }}>
-                            {{ $lecturer->display_name ?? $lecturer->username }}
-                            @if($lecturer->major)
-                                - {{ $lecturer->major }}
-                            @endif
-                        </option>
-                    @endforeach
-                </select>
-                <div class="form-text">
-                    <i class="bi bi-info-circle me-1"></i>
-                    Chọn giảng viên bạn muốn làm GVHD mới
-                </div>
-            </div>
-            
-            <!-- Reason -->
-            <div class="mb-3">
-                <label for="reason" class="form-label fw-bold">
-                    <i class="bi bi-chat-text me-2 text-primary"></i>Lý do đổi GVHD <span class="text-danger">*</span>
-                </label>
-                <textarea class="form-control" id="reason" name="reason" rows="6" 
-                          placeholder="Nhập lý do chi tiết tại sao bạn muốn đổi giảng viên hướng dẫn..."
-                          required minlength="20" maxlength="1000">{{ old('reason') }}</textarea>
-                <div class="form-text">
-                    <i class="bi bi-lightbulb me-1"></i>
-                    Lý do cần rõ ràng, chính đáng (tối thiểu 20 ký tự, tối đa 1000 ký tự)
-                </div>
-                <div class="text-end">
-                    <small id="charCount" class="text-muted">0 / 1000 ký tự</small>
-                </div>
-            </div>
-            
-            <!-- Important Notes -->
-            <div class="alert alert-warning mb-3">
-                <h6 class="alert-heading">
-                    <i class="bi bi-exclamation-triangle me-2"></i>Lưu ý quan trọng
-                </h6>
-                <ul class="mb-0 small">
-                    <li>Yêu cầu sẽ được gửi đến admin để xem xét</li>
-                    <li>Thời gian xử lý: 1-2 ngày làm việc</li>
-                    <li>Nếu được duyệt, GVHD trong đồ án sẽ tự động cập nhật</li>
-                    <li>Chỉ có thể có 1 yêu cầu đang chờ xử lý tại một thời điểm</li>
-                    <li>Bạn có thể hủy yêu cầu nếu còn ở trạng thái "Chờ xử lý"</li>
-                </ul>
-            </div>
-            
-            <!-- Action Buttons -->
-            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-                <a href="{{ route('student.change-requests.index') }}" class="btn btn-secondary-clean">
-                    <i class="bi bi-x-circle me-2"></i>Hủy bỏ
-                </a>
-                <button type="submit" class="btn btn-primary-clean">
-                    <i class="bi bi-send me-2"></i>Gửi yêu cầu
-                </button>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Character counter
-    const reasonInput = document.getElementById('reason');
-    const charCount = document.getElementById('charCount');
-    
-    reasonInput.addEventListener('input', function() {
-        const count = this.value.length;
-        charCount.textContent = `${count} / 1000 ký tự`;
-        
-        if (count < 20) {
-            charCount.style.color = '#dc3545';
-        } else if (count > 900) {
-            charCount.style.color = '#ffc107';
-        } else {
-            charCount.style.color = '#6c757d';
-        }
+    const modal = document.getElementById('changeRequestModal');
+    if (!modal) return;
+
+    const requestTypeInputs = modal.querySelectorAll('input[name="request_type"]');
+    const supervisorField = modal.querySelector('#supervisorField');
+    const supervisorSelect = modal.querySelector('#requested_supervisor_id');
+    const reasonInput = modal.querySelector('#reason');
+    const charCount = modal.querySelector('#charCount');
+
+    // Handle request type change
+    requestTypeInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            if (this.value === 'remove_supervisor2') {
+                supervisorField.style.display = 'none';
+                supervisorSelect.removeAttribute('required');
+            } else {
+                supervisorField.style.display = 'block';
+                supervisorSelect.setAttribute('required', 'required');
+            }
+        });
     });
-    
-    // Form validation
-    document.querySelector('form').addEventListener('submit', function(e) {
-        const reason = document.getElementById('reason').value.trim();
-        const requestType = document.querySelector('input[name="request_type"]:checked');
-        const supervisor = document.getElementById('requested_supervisor_id').value;
-        
-        if (!requestType) {
-            e.preventDefault();
-            alert('Vui lòng chọn loại yêu cầu!');
-            return;
-        }
-        
-        if (!supervisor) {
-            e.preventDefault();
-            alert('Vui lòng chọn giảng viên mong muốn!');
-            return;
-        }
-        
-        if (reason.length < 20) {
-            e.preventDefault();
-            alert('Lý do phải có ít nhất 20 ký tự!');
-            document.getElementById('reason').focus();
-            return;
-        }
-        
-        if (!confirm('Bạn có chắc muốn gửi yêu cầu đổi GVHD này?')) {
-            e.preventDefault();
-        }
+
+    // Character counter
+    if (reasonInput && charCount) {
+        reasonInput.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = `${count} / 1000`;
+            charCount.style.color = count < 20 ? '#dc3545' : (count > 900 ? '#ffc107' : '#6c757d');
+        });
+    }
+
+    // Reset form when modal closes
+    modal.addEventListener('hidden.bs.modal', function() {
+        modal.querySelector('form').reset();
+        if (supervisorField) supervisorField.style.display = 'block';
+        if (supervisorSelect) supervisorSelect.setAttribute('required', 'required');
+        if (charCount) charCount.textContent = '0 / 1000';
     });
 });
 </script>
-
-@endsection

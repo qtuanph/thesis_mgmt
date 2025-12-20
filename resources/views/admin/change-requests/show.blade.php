@@ -34,8 +34,8 @@
         </div>
     @endif
 
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
+    <div class="row">
+        <div class="col-12">
             <div class="card-clean">
                 <div class="card-header-clean">
                     <div class="d-flex justify-content-between align-items-center w-100">
@@ -43,9 +43,9 @@
                         <span class="badge bg-secondary">ID: #{{ str_pad($changeRequest->id, 6, '0', STR_PAD_LEFT) }}</span>
                     </div>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body">
                     <!-- Status Badge -->
-                    <div class="text-center mb-4">
+                    <div class="text-center mb-3">
                         @if($changeRequest->status === 'pending')
                             <span class="badge bg-warning fs-6 px-3 py-2">
                                 <i class="bi bi-clock me-2"></i>CHỜ XỬ LÝ
@@ -61,16 +61,16 @@
                         @endif
                     </div>
 
-                    <div class="row g-4">
+                    <div class="row g-3">
                         <!-- Student & Project Info -->
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-danger mb-3">
+                            <h6 class="fw-bold text-danger mb-2">
                                 <i class="bi bi-person me-2"></i>Thông tin sinh viên & đồ án
                             </h6>
 
-                            <div class="mb-3">
+                            <div class="mb-2">
                                 <label class="form-label fw-semibold text-muted small">SINH VIÊN</label>
-                                <div class="p-3 bg-light rounded-3 border">
+                                <div class="p-2 bg-light rounded border">
                                     <strong>{{ $changeRequest->student->display_name ?? $changeRequest->student->username }}</strong>
                                     <br><small class="text-muted">MSSV: {{ $changeRequest->student->username }}</small>
                                     @if($changeRequest->student->email)
@@ -79,18 +79,18 @@
                                 </div>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="mb-2">
                                 <label class="form-label fw-semibold text-muted small">DỰ ÁN</label>
-                                <div class="p-3 bg-light rounded-3 border">
+                                <div class="p-2 bg-light rounded border">
                                     <strong>{{ $changeRequest->project->title }}</strong>
                                     <br><small class="text-muted">Mã: {{ $changeRequest->project->code }}</small>
                                     <br><small class="text-muted">Đợt: {{ $changeRequest->project->batch->name }}</small>
                                 </div>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="mb-2">
                                 <label class="form-label fw-semibold text-muted small">LÝ DO YÊU CẦU</label>
-                                <div class="p-3 bg-light rounded-3 border">
+                                <div class="p-2 bg-light rounded border">
                                     <p class="mb-0 text-prewrap">{{ $changeRequest->reason }}</p>
                                 </div>
                             </div>
@@ -98,15 +98,15 @@
 
                         <!-- Supervisor Changes -->
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-danger mb-3">
+                            <h6 class="fw-bold text-danger mb-2">
                                 <i class="bi bi-arrow-left-right me-2"></i>Thay đổi giảng viên hướng dẫn
                             </h6>
 
                             <!-- Current Supervisors -->
-                            <div class="mb-4">
+                            <div class="mb-3">
                                 <label class="form-label fw-semibold text-muted small">GVHD HIỆN TẠI</label>
-                                <div class="p-3 bg-danger bg-opacity-10 rounded-3 border border-danger">
-                                    <div class="mb-2">
+                                <div class="p-2 bg-danger bg-opacity-10 rounded border border-danger">
+                                    <div class="mb-1">
                                         <strong>GVHD chính:</strong>
                                         @if($changeRequest->supervisor_type === 'supervisor1')
                                             {{ $changeRequest->oldSupervisor->display_name ?? $changeRequest->oldSupervisor->username ?? 'Chưa có' }}
@@ -126,10 +126,10 @@
                             </div>
 
                             <!-- Requested Supervisors -->
-                            <div class="mb-4">
+                            <div class="mb-3">
                                 <label class="form-label fw-semibold text-muted small">GVHD YÊU CẦU</label>
-                                <div class="p-3 bg-success bg-opacity-10 rounded-3 border border-success">
-                                    <div class="mb-2">
+                                <div class="p-2 bg-success bg-opacity-10 rounded border border-success">
+                                    <div class="mb-1">
                                         <strong>GVHD chính:</strong>
                                         @if($changeRequest->supervisor_type === 'supervisor1')
                                             {{ $changeRequest->newSupervisor->display_name ?? $changeRequest->newSupervisor->username }}
@@ -140,7 +140,11 @@
                                     <div>
                                         <strong>GVHD phụ:</strong>
                                         @if($changeRequest->supervisor_type === 'supervisor2')
-                                            {{ $changeRequest->newSupervisor->display_name ?? $changeRequest->newSupervisor->username }}
+                                            @if($changeRequest->newSupervisor)
+                                                {{ $changeRequest->newSupervisor->display_name ?? $changeRequest->newSupervisor->username }}
+                                            @else
+                                                <span class="text-danger">Xóa GVHD phụ</span>
+                                            @endif
                                         @else
                                             {{ $changeRequest->project->supervisor2->display_name ?? $changeRequest->project->supervisor2->username ?? 'Giữ nguyên' }}
                                         @endif
@@ -149,9 +153,9 @@
                             </div>
 
                             <!-- Request Details -->
-                            <div class="mb-3">
+                            <div class="mb-2">
                                 <label class="form-label fw-semibold text-muted small">THỜI GIAN GỬI</label>
-                                <div class="p-3 bg-light rounded-3 border">
+                                <div class="p-2 bg-light rounded border">
                                     <i class="bi bi-calendar me-2"></i>
                                     {{ $changeRequest->created_at->format('d/m/Y H:i:s') }}
                                     <br><small class="text-muted">{{ $changeRequest->created_at->diffForHumans() }}</small>
@@ -159,9 +163,9 @@
                             </div>
 
                             @if($changeRequest->processed_at)
-                                <div class="mb-3">
+                                <div class="mb-2">
                                     <label class="form-label fw-semibold text-muted small">THỜI GIAN XỬ LÝ</label>
-                                    <div class="p-3 bg-light rounded-3 border">
+                                    <div class="p-2 bg-light rounded border">
                                         <i class="bi bi-calendar-check me-2"></i>
                                         {{ $changeRequest->processed_at->format('d/m/Y H:i:s') }}
                                         <br><small
@@ -173,18 +177,18 @@
                     </div>
 
                     @if($changeRequest->admin_response)
-                        <div class="mt-4 pt-3 border-top">
-                            <h6 class="fw-bold text-danger mb-3">
+                        <div class="mt-3 pt-3 border-top">
+                            <h6 class="fw-bold text-danger mb-2">
                                 <i class="bi bi-chat-text me-2"></i>Phản hồi từ quản trị viên
                             </h6>
-                            <div class="p-3 bg-light rounded-3 border">
+                            <div class="p-2 bg-light rounded border">
                                 <p class="mb-0 text-prewrap">{{ $changeRequest->admin_response }}</p>
                             </div>
                         </div>
                     @endif
 
                     <!-- Action Buttons -->
-                    <div class="mt-4 pt-3 border-top">
+                    <div class="mt-3 pt-3 border-top">
                         <div class="d-flex gap-2">
                             @if($changeRequest->status === 'pending')
                                 <button class="btn btn-primary-clean" onclick="showApproveModal()">

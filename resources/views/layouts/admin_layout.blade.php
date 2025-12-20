@@ -73,16 +73,18 @@
                             </div>
                             <div style="max-height: 400px; overflow-y: auto;">
                                 @forelse(Auth::user()->notifications()->latest()->take(5)->get() as $notification)
-                                    <div class="dropdown-item p-3 border-bottom {{ !$notification->read_at ? 'bg-primary-subtle' : '' }}"
+                                    <div class="dropdown-item p-3 border-bottom {{ !$notification->is_read ? 'bg-primary-subtle' : '' }}"
                                         style="white-space: normal;">
                                         <div class="d-flex justify-content-between align-items-start gap-2">
                                             <a href="{{ route('admin.notifications.show', $notification->id) }}"
                                                 class="text-decoration-none text-dark flex-grow-1">
                                                 <div class="fw-bold small mb-1">{{ $notification->title }}</div>
                                                 <div class="text-muted small text-truncate" style="max-width: 220px;">
-                                                    {{ $notification->message }}</div>
+                                                    {{ $notification->message }}
+                                                </div>
                                                 <div class="text-muted mt-1" style="font-size: 0.7rem;">
-                                                    {{ $notification->created_at->diffForHumans() }}</div>
+                                                    {{ $notification->created_at->diffForHumans() }}
+                                                </div>
                                             </a>
                                             <form action="{{ route('admin.notifications.destroy', $notification->id) }}"
                                                 method="POST">

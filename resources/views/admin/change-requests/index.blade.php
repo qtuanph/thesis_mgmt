@@ -180,7 +180,11 @@
                                             <del>{{ $request->oldSupervisor->display_name ?? 'Chưa có' }}</del>
                                         </div>
                                         <div class="text-success fw-semibold">
-                                            {{ $request->newSupervisor->display_name }}
+                                            @if($request->newSupervisor)
+                                                {{ $request->newSupervisor->display_name }}
+                                            @else
+                                                <span class="text-danger">Xóa GVHD phụ</span>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>

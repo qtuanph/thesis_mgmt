@@ -32,6 +32,16 @@
         </div>
     @endif
 
+    @if($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @foreach($errors->all() as $error)
+                {{ $error }}
+            @endforeach
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
     <div class="card-clean">
         <div class="card-header-clean d-flex justify-content-between align-items-center">
             <div class="section-title"><i class="bi bi-list-ul me-2"></i>Danh sách Học kỳ ({{ $semesters->total() }})</div>

@@ -52,15 +52,17 @@
                 <div class="col-md-4 text-end">
                     <div class="d-grid gap-2">
                         @if($canRequestChange && !$existingRequest)
-                            <a href="{{ route('student.supervisors.change-request') }}" class="btn btn-secondary-clean btn-sm">
+                            <button type="button" class="btn btn-secondary-clean btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#changeRequestModal">
                                 <i class="bi bi-arrow-left-right me-1"></i> Yêu cầu thay đổi GVHD
-                            </a>
+                            </button>
                         @endif
 
                         @if($canAddSupervisor2 && !$project->supervisor2)
-                            <a href="{{ route('student.supervisors.add-supervisor2') }}" class="btn btn-primary-clean btn-sm">
+                            <button type="button" class="btn btn-primary-clean btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#addSupervisor2Modal">
                                 <i class="bi bi-person-plus me-1"></i> Thêm GVHD 2
-                            </a>
+                            </button>
                         @endif
 
                         @if($existingRequest)
@@ -274,6 +276,53 @@
                     - Mỗi đồ án chỉ được gửi 1 yêu cầu thay đổi trong mỗi giai đoạn
                     - Quyết định cuối cùng thuộc về Ban quản lý đào tạo
                 </small>
+            </div>
+        </div>
+    </div>
+
+    {{-- Change Request Modal --}}
+    @include('student.change-requests.create')
+
+    {{-- Add Supervisor 2 Modal --}}
+    <div class="modal fade" id="addSupervisor2Modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Thêm giảng viên hướng dẫn phụ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ route('student.supervisors.add-supervisor2.submit') }}" method="POST">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Chọn giảng viên hướng dẫn phụ cho đồ án của bạn
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Chọn giảng viên <span class="text-danger">*</span></label>
+                            <select class="form-select" name="supervisor_id2" required>
+                                <option value="">-- Chọn giảng viên --</option>
+                                @foreach($lecturers as $lecturer)
+                                    @if($lecturer->id != $project->supervisor_id1)
+                                        <option value="{{ $lecturer->id }}">
+                                            {{ $lecturer->display_name ?? $lecturer->username }}
+                                            @if($lecturer->email)
+                                                ({{ $lecturer->email }})
+                                            @endif
+                                        </option>
+                                    @endif
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Xác nhận thêm
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

@@ -259,9 +259,13 @@ class ProjectController extends Controller
             }
         }
 
+        // Determine status: in_progress if has supervisor, draft if not
+        $status = $request->supervisor_id1 ? 'in_progress' : 'draft';
+
         $project->update([
             'supervisor_id1' => $request->supervisor_id1,
             'supervisor_id2' => $request->supervisor_id2,
+            'status' => $status,
         ]);
 
         return redirect()->route('admin.projects.show', $id)
@@ -312,15 +316,16 @@ class ProjectController extends Controller
             $submissionFiles = [];
             foreach ($project->submissions as $submission) {
                 if ($submission->file_path) {
-                    // Bỏ 'private/' prefix vì local disk root = storage/app/private
-                    $checkPath = str_replace('private/', '', $submission->file_path);
-
-                    if (Storage::disk('local')->exists($checkPath)) {
+                    // FIX: Check directly with the path stored in DB (relative to storage/app)
+                    // Do not strip 'private/' prefix as the file physically resides there.
+                    if (Storage::disk('local')->exists($submission->file_path)) {
                         $submissionFiles[] = [
-                            'path' => $submission->file_path, // Giữ nguyên path có 'private/' để dùng sau
+                            'path' => $submission->file_path,
                             'milestone' => $submission->milestone ? $submission->milestone->name : 'Khác',
                             'original_name' => $submission->original_file_name ?? basename($submission->file_path),
                         ];
+                    } else {
+                        \Illuminate\Support\Facades\Log::warning('MoveToPublic: File not found: '.$submission->file_path);
                     }
                 }
             }
@@ -413,8 +418,12 @@ class ProjectController extends Controller
                     'added_at' => now(),
                 ];
 
+                \Illuminate\Support\Facades\Log::info('DEBUG PUBLIC PROJECT DATA: ', $publicProjectData);
+
                 // TẠO RECORD
                 $publicProject = PublicProject::create($publicProjectData);
+
+                \Illuminate\Support\Facades\Log::info('DEBUG PUBLIC PROJECT CREATED ID: '.$publicProject->id);
 
                 // CẬP NHẬT STATUS
                 $project->update(['status' => 'archived']);
@@ -445,11 +454,14 @@ class ProjectController extends Controller
 
                 DB::commit();
 
+                \Illuminate\Support\Facades\Log::info('DEBUG TRANSACTION COMMITTED SUCCESSFULLY');
+
                 return redirect()->route('admin.projects.show', $id)
                     ->with('success', "✅ Đã chuyển đồ án '{$project->title}' sang thư viện công khai thành công! 
                                 <br><strong>Thông tin:</strong>
                                 <br>• Điểm số: {$project->final_grade}/10
                                 <br>• Sinh viên: {$project->student->username}
+                                <br>• ID Public: {$publicProject->id}
                                 <br>• Đã gộp {$addedFiles} file vào: ".basename($zipFileName).'
                                 <br>• Kích thước: '.round(filesize($zipPath) / 1024 / 1024, 2).' MB
                                 <br><br>Đồ án sẽ hiển thị trong thư viện công khai cho mọi người xem.');

@@ -104,13 +104,23 @@ class RegistrationController extends Controller
 
             $aspiration = $user->aspirations()->where('batch_id', $studentBatch->batch_id)->first();
 
-            // Check if Aspiration has content (Lecturer selected or skipped via Note)
-            $hasSupervisor = $aspiration && ($aspiration->lecturer_id_1 || $aspiration->note);
+            // Check if Aspiration exists (Step 2 completed, even if emptied)
+            $hasSupervisor = $aspiration;
             // Also accept if Project has supervisor directly (legacy)
             $hasSupervisor = $hasSupervisor || $user->projects->supervisor_id1;
 
             if ($hasSupervisor) {
-                // If user wants Step 3 explicitly or default
+                // Check if Topic is filled (Step 3 completed)
+                if ($user->projects->title && $user->projects->title !== 'Chưa đặt tên đề tài') {
+                    // Only redirect if explicit step 3 requested, otherwise show completed
+                    if ($step == 3) {
+                        return redirect()->route('student.register.topic', $user->projects->id);
+                    }
+
+                    return $this->showCompletedRegistration($user);
+                }
+
+                // If not filled, go to Step 3
                 if ($step == 3 || ! $step) {
                     return redirect()->route('student.register.topic', $user->projects->id);
                 }
@@ -455,7 +465,7 @@ class RegistrationController extends Controller
             $project->update([
                 'title' => $request->title,
                 'description' => $request->description,
-                'status' => 'in_progress',
+                // Status remains 'draft' until supervisor is assigned
                 'is_public' => $isPublic,
             ]);
 

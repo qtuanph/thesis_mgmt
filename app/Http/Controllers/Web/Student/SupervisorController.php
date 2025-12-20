@@ -45,129 +45,26 @@ class SupervisorController extends Controller
             ->where('status', 'pending')
             ->first();
 
+        // Get available lecturers for change request modal
+        $lecturers = collect();
+        if ($project->batch) {
+            $lecturers = $project->batch->lecturers()
+                ->where('users.id', '!=', $project->supervisor_id1)
+                ->when($project->supervisor_id2, function ($q) use ($project) {
+                    $q->where('users.id', '!=', $project->supervisor_id2);
+                })
+                ->orderBy('display_name', 'asc')
+                ->get();
+        }
+
         return view('student.supervisors.index', compact(
             'user',
             'project',
             'canRequestChange',
             'canAddSupervisor2',
-            'existingRequest'
+            'existingRequest',
+            'lecturers'
         ));
-    }
-
-    /**
-     * Hiển thị form yêu cầu thay đổi GVHD
-     */
-    public function showChangeRequest(): View|RedirectResponse
-    {
-        $user = Auth::user();
-        $project = $user->projects;
-
-        if (! $project) {
-            return redirect()->route('student.register.index')
-                ->with('warning', 'Bạn chưa có đồ án.');
-        }
-
-        if (! $this->canRequestSupervisorChange($project)) {
-            return back()->with('error', 'Không thể yêu cầu thay đổi GVHD vào thời điểm này.');
-        }
-
-        // Check existing pending request
-        $existingRequest = ChangeRequest::where('project_id', $project->id)
-            ->where('status', 'pending')
-            ->first();
-
-        if ($existingRequest) {
-            return back()->with('warning', 'Bạn đã có yêu cầu thay đổi GVHD đang chờ xử lý.');
-        }
-
-        // Get available lecturers
-        $lecturers = User::whereHas('roles', function ($q) {
-            $q->where('name', 'lecturer');
-        })
-            ->where('id', '!=', $project->supervisor_id1)
-            ->when($project->supervisor_id2, function ($q) use ($project) {
-                $q->where('id', '!=', $project->supervisor_id2);
-            })
-            ->orderBy('display_name', 'asc')
-            ->get();
-
-        return view('student.supervisors.change-request', compact('user', 'project', 'lecturers'));
-    }
-
-    /**
-     * Xử lý yêu cầu thay đổi GVHD với FIXED FIELD NAMES
-     */
-    public function submitChangeRequest(Request $request): RedirectResponse
-    {
-
-        $request->validate([
-            'new_supervisor_id' => 'required|exists:users,id',
-            'reason' => 'required|string|min:20|max:500',
-            'supervisor_type' => 'required|in:supervisor1,supervisor2',
-        ], [
-            'new_supervisor_id.required' => 'Vui lòng chọn giảng viên mới',
-            'reason.required' => 'Vui lòng nhập lý do thay đổi',
-            'reason.min' => 'Lý do phải có ít nhất 20 ký tự',
-            'supervisor_type.required' => 'Vui lòng chọn loại GVHD cần thay đổi',
-        ]);
-
-        $user = Auth::user();
-        $project = $user->projects;
-
-        if (! $project || ! $this->canRequestSupervisorChange($project)) {
-            return back()->with('error', 'Không thể thực hiện yêu cầu này.');
-        }
-
-        // Check existing pending request
-        $existingRequest = ChangeRequest::where('project_id', $project->id)
-            ->where('status', 'pending')
-            ->first();
-
-        if ($existingRequest) {
-            return back()->with('warning', 'Bạn đã có yêu cầu thay đổi GVHD đang chờ xử lý.');
-        }
-
-        // Verify new supervisor is lecturer
-        $newSupervisor = User::whereHas('roles', function ($q) {
-            $q->where('name', 'lecturer');
-        })->findOrFail($request->new_supervisor_id);
-
-        // Get current supervisor ID - FIX FIELD NAMES
-        $currentSupervisorId = $request->supervisor_type === 'supervisor1'
-                             ? $project->supervisor_id1
-                             : $project->supervisor_id2;
-
-        try {
-            // Create change request with FIXED FIELD NAMES
-            $changeRequestData = [
-                'student_id' => $user->id,
-                'project_id' => $project->id,
-                'supervisor_type' => $request->supervisor_type,
-                'old_supervisor_id' => $currentSupervisorId,
-                'new_supervisor_id' => $newSupervisor->id,
-                'reason' => $request->reason,
-                'status' => 'pending',
-            ];
-
-            $changeRequest = ChangeRequest::create($changeRequestData);
-
-            // Create notification for admin
-            Notification::create([
-                'user_id' => 1, // Admin user ID
-                'title' => 'Yêu cầu thay đổi GVHD mới',
-                'message' => "Sinh viên {$user->display_name} ({$user->username}) yêu cầu thay đổi GVHD cho đồ án {$project->code}",
-                'type' => 'warning',
-                'related_id' => $changeRequest->id,
-                'related_type' => 'change_request',
-                'is_read' => false,
-            ]);
-
-            return redirect()->route('student.supervisors.index')
-                ->with('success', 'Đã gửi yêu cầu thay đổi GVHD thành công! Vui lòng chờ phản hồi từ admin.');
-
-        } catch (\Exception $e) {
-            return back()->with('error', 'Có lỗi xảy ra khi gửi yêu cầu: '.$e->getMessage());
-        }
     }
 
     /**

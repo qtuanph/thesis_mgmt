@@ -145,7 +145,7 @@ class UserManagementController extends Controller
             ->where('end_date', '>=', now())
             ->whereHas('semester', function ($q) {
                 $q->where('start_date', '<=', now())
-                  ->where('end_date', '>=', now());
+                    ->where('end_date', '>=', now());
             })
             ->orderBy('start_date', 'desc')
             ->get();
@@ -517,8 +517,12 @@ class UserManagementController extends Controller
                 $project->delete();
                 $msg = 'Đã xóa phân công GVHD và hủy đề tài.';
             } else {
+                // Determine status: in_progress if has supervisor, draft if not
+                $status = $request->supervisor_id1 ? 'in_progress' : 'draft';
+
                 $project->supervisor_id1 = $request->supervisor_id1;
                 $project->supervisor_id2 = $request->supervisor_id2;
+                $project->status = $status;
                 $project->save();
                 $msg = 'Đã cập nhật thông tin GVHD.';
             }

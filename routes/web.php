@@ -295,11 +295,11 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::delete('submissions/{id}', [AdminSubmissionController::class, 'destroy'])->name('submissions.destroy');
 
     // Notifications
-    Route::resource('notifications', AdminNotificationController::class);
     Route::post('notifications/bulk-send', [AdminNotificationController::class, 'bulkSend'])->name('notifications.bulk-send');
     Route::post('notifications/bulk-action', [AdminNotificationController::class, 'bulkAction'])->name('notifications.bulk-action');
     Route::post('notifications/mark-all-read', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
     Route::delete('notifications/destroy-all', [AdminNotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
+    Route::resource('notifications', AdminNotificationController::class);
 
     // Support
     Route::prefix('support')->name('support.')->group(function () {
