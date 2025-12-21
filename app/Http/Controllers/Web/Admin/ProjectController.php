@@ -18,47 +18,47 @@ use Illuminate\Support\Facades\Storage;
 class ProjectController extends Controller
 {
     /**
-     * Display listing of all projects với enhanced filtering
+     * Hiển thị danh sách đồ án với bộ lọc nâng cao
      */
     public function index(Request $request)
     {
         $query = Project::with(['student', 'supervisor1', 'supervisor2', 'batch.semester', 'submissions.milestone']);
 
-        // Default to current semester if not specified
+        // Mặc định lấy học kỳ hiện tại nếu không chọn
         $currentSemester = Semester::where('start_date', '<=', now())
             ->where('end_date', '>=', now())
             ->first();
 
-        // If no current semester found, fallback to the latest one
+        // Nếu không có học kỳ hiện tại, lấy học kỳ mới nhất
         if (! $currentSemester) {
             $currentSemester = Semester::orderBy('start_date', 'desc')->first();
         }
 
         $semesterId = $request->input('semester_id');
 
-        // If no semester request AND no batch request, default to current semester
+        // Nếu request không có semester_id và batch_id, sử dụng học kỳ hiện tại
         if (! $request->has('semester_id') && ! $request->has('batch_id')) {
             $semesterId = $currentSemester ? $currentSemester->id : null;
         }
 
-        // Filter by semester if selected (and no specific batch overrides it implicitly, though we can enforce both)
+        // Lọc theo học kỳ
         if ($semesterId) {
             $query->whereHas('batch', function ($q) use ($semesterId) {
                 $q->where('semester_id', $semesterId);
             });
         }
 
-        // Filter by batch if specified
+        // Lọc theo đợt (Batch)
         if ($request->has('batch_id') && $request->batch_id) {
             $query->where('batch_id', $request->batch_id);
         }
 
-        // Filter by status if specified
+        // Lọc theo trạng thái
         if ($request->has('status') && $request->status) {
             $query->where('status', $request->status);
         }
 
-        // Filter by supervisor
+        // Lọc theo giảng viên hướng dẫn
         if ($request->has('supervisor_id') && $request->supervisor_id) {
             $query->where(function ($q) use ($request) {
                 $q->where('supervisor_id1', $request->supervisor_id)
@@ -66,7 +66,7 @@ class ProjectController extends Controller
             });
         }
 
-        // Search by student name or project title
+        // Tìm kiếm theo tên sinh viên hoặc tên đề tài
         if ($request->has('search') && $request->search) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -79,12 +79,12 @@ class ProjectController extends Controller
             });
         }
 
-        // Sort by Status (Completed -> In Progress) then by newest
+        // Sắp xếp theo Trạng thái (Thứ tự ưu tiên) sau đó đến thời gian tạo
         $projects = $query->orderByRaw("FIELD(status, 'completed', 'graded', 'archived', 'submitted', 'in_progress', 'approved', 'pending', 'draft', 'rejected')")
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        // Get filter options
+        // Lấy dữ liệu cho bộ lọc
         $semesters = Semester::orderBy('start_date', 'desc')->get();
 
         // Batches should be filtered by selected semester
@@ -106,7 +106,7 @@ class ProjectController extends Controller
             'archived' => 'Lưu trữ',
         ];
 
-        // Enhanced statistics
+        // Thống kê nhanh
         $stats = [
             'total' => Project::count(),
             'in_progress' => Project::where('status', 'in_progress')->count(),
@@ -119,7 +119,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * Show detailed view of a project với submissions
+     * Xem chi tiết đồ án kèm danh sách bài nộp
      */
     public function show($id)
     {
@@ -134,7 +134,7 @@ class ProjectController extends Controller
             },
         ])->findOrFail($id);
 
-        // Calculate project statistics
+        // Tính toán thống kê cho đồ án
         $projectStats = [
             'total_submissions' => $project->submissions->count(),
             'graded_submissions' => $project->submissions->whereNotNull('grade')->count(),
@@ -147,7 +147,35 @@ class ProjectController extends Controller
     }
 
     /**
-     * Update project grade - CẬP NHẬT VALIDATION 2 CHỮ SỐ THẬP PHÂN
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, $id)
+    {
+        $project = Project::findOrFail($id);
+
+        // CHECK PERMISSION
+        if (! $project->canEditInfo()) {
+            return back()->with('error', '❌ Không thể sửa thông tin đồ án: Đồ án đã được chấm điểm.');
+        }
+
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'is_public' => 'boolean',
+        ]);
+
+        $project->update([
+            'title' => $request->title,
+            'description' => $request->description,
+            'is_public' => $request->has('is_public'),
+        ]);
+
+        return redirect()->route('admin.projects.show', $id)
+            ->with('success', 'Cập nhật thông tin đồ án thành công!');
+    }
+
+    /**
+     * Cập nhật điểm số cuối cùng cho đồ án
      */
     public function updateGrade(Request $request, $id)
     {
@@ -159,7 +187,7 @@ class ProjectController extends Controller
 
         $project = Project::findOrFail($id);
 
-        // KIỂM TRA MILESTONE "Cập nhật điểm"
+        // Kiểm tra Milestone "Cập nhật điểm"
         $gradingMilestone = Milestone::where('batch_id', $project->batch_id)
             ->whereIn('name', ['Cập nhật điểm', 'Cập nhật điểm từ hội đồng'])
             ->first();
@@ -182,7 +210,7 @@ class ProjectController extends Controller
             }
         }
 
-        // KIỂM TRA ĐỦ 3 BÀI NỘP TRƯỚC KHI CHẤM ĐIỂM
+        // Kiểm tra đủ 3 bài nộp (hoặc điều kiện nộp bài cơ bản) trước khi chấm điểm
         if (! $project->canBeGraded()) {
             $missingSubmissions = $project->missing_submissions;
             $missingText = implode(', ', $missingSubmissions);
@@ -192,17 +220,17 @@ class ProjectController extends Controller
             ])->withInput();
         }
 
-        // ROUND ĐẾN 2 CHỮ SỐ THẬP PHÂN
+        // Làm tròn đến 2 chữ số thập phân
         $finalGrade = round(floatval($request->final_grade), 2);
 
         $project->update([
             'final_grade' => $finalGrade,
         ]);
 
-        // FIX: TỰ ĐỘNG CẬP NHẬT STATUS = 'graded' khi có điểm
+        // Tự động cập nhật trạng thái đồ án khi có điểm (usually 'graded')
         $project->updateStatusBasedOnSubmissions();
 
-        // FIX: CHỈ THÔNG BÁO CHO SINH VIÊN, KHÔNG CHO ADMIN
+        // Tạo thông báo cho sinh viên
         Notification::create([
             'user_id' => $project->student_id,
             'title' => 'Điểm đồ án đã được cập nhật',
@@ -213,7 +241,7 @@ class ProjectController extends Controller
             'is_read' => false,
         ]);
 
-        // THÔNG BÁO CHO GIẢNG VIÊN HƯỚNG DẪN
+        // Thông báo cho giảng viên hướng dẫn
         $supervisors = collect([$project->supervisor1, $project->supervisor2])->filter();
         foreach ($supervisors as $supervisor) {
             Notification::create([
@@ -278,7 +306,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * Update project supervisor
+     * Cập nhật giảng viên hướng dẫn
      */
     public function updateSupervisor(Request $request, $id)
     {
@@ -288,10 +316,16 @@ class ProjectController extends Controller
         ]);
 
         $project = Project::findOrFail($id);
+
+        // CHECK PERMISSION
+        if (! $project->canEditSupervisor()) {
+            return back()->with('error', '❌ Không thể sửa GVHD: Đồ án đã chấm điểm hoặc đã hết hạn phân công.');
+        }
+
         $batch = $project->batch;
         $batchLecturerIds = $batch->lecturers()->pluck('users.id')->toArray();
 
-        // Verify supervisors are lecturers AND in the batch
+        // Kiểm tra giảng viên có thuộc đợt này không
         if ($request->supervisor_id1) {
             if (! in_array($request->supervisor_id1, $batchLecturerIds)) {
                 return back()->withErrors(['supervisor_id1' => 'Giảng viên 1 không thuộc danh sách giảng viên của đợt này.']);
@@ -304,7 +338,7 @@ class ProjectController extends Controller
             }
         }
 
-        // Determine status: in_progress if has supervisor, draft if not
+        // Cập nhật trạng thái: in_progress nếu có GVHD, draft nếu không
         $status = $request->supervisor_id1 ? 'in_progress' : 'draft';
 
         $project->update([
@@ -318,7 +352,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * CHUYỂN DỰ ÁN SANG PUBLIC LIBRARY - FIXED VERSION với ERROR HANDLING
+     * Chuyển đồ án sang Thư viện Công khai
      */
     public function moveToPublic(Request $request, $id)
     {
@@ -454,7 +488,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * Copy project files to public storage
+     * Copy project files to public storage (Utility method)
      */
     private function copyProjectFilesToPublic($project, $publicProject)
     {
@@ -476,16 +510,16 @@ class ProjectController extends Controller
     }
 
     /**
-     * Export projects data
+     * Xuất dữ liệu đồ án
      */
     public function export(Request $request)
     {
-        // TODO: Implement Excel export
+        // TODO: Implement Excel export when requested
         return back()->with('info', 'Chức năng export sẽ được triển khai sau.');
     }
 
     /**
-     * Calculate project completion rate based on submissions
+     * Tính tỷ lệ hoàn thành đồ án dựa trên các cột mốc bắt buộc
      */
     private function calculateCompletionRate($project)
     {
@@ -503,7 +537,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * SEND WARNING NOTIFICATIONS - Gửi cảnh báo cho sinh viên chưa nộp đủ
+     * Gửi thông báo cảnh báo cho sinh viên
      */
     public function sendWarningNotifications(Request $request, $id)
     {
@@ -520,14 +554,14 @@ class ProjectController extends Controller
             return back()->withErrors(['error' => 'Không có deadline sắp tới để gửi cảnh báo']);
         }
 
-        // Tạo thông báo cảnh báo - FIX TYPE
+        // Tạo thông báo cảnh báo
         Notification::create([
             'user_id' => $project->student_id,
             'title' => '⚠️ CẢNH BÁO: Chưa nộp đủ bài đồ án',
             'message' => 'Bạn chưa nộp đủ bài để được chấm điểm! Còn thiếu: '.implode(', ', $missingSubmissions).
                         ". Hạn nộp gần nhất: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')}. ".
                         'Vui lòng nộp bài đầy đủ để tránh ảnh hưởng đến kết quả học tập.',
-            'type' => 'warning', // ĐÚNG TYPE - không dùng 'danger'
+            'type' => 'warning',
             'related_id' => $project->id,
             'related_type' => 'project',
             'is_read' => false,
@@ -537,7 +571,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * BULK SEND WARNINGS - Gửi cảnh báo hàng loạt
+     * Gửi cảnh báo đồ án hàng loạt
      */
     public function bulkSendWarnings(Request $request)
     {
@@ -570,7 +604,7 @@ class ProjectController extends Controller
                                     ". Hạn nộp: {$nextDeadline->name} - {$nextDeadline->end_date->format('d/m/Y')} ".
                                     '(còn '.Carbon::today()->diffInDays($nextDeadline->end_date, false).' ngày). '.
                                     'Hãy nộp bài ngay để không bị trễ hạn!',
-                        'type' => 'warning', // ĐÚNG TYPE - không dùng 'danger'
+                        'type' => 'warning',
                         'related_id' => $project->id,
                         'related_type' => 'project',
                         'is_read' => false,

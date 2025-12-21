@@ -148,6 +148,7 @@
                                     <option value="20" {{ request('limit') == 20 ? 'selected' : '' }}>20 dòng</option>
                                     <option value="50" {{ request('limit') == 50 ? 'selected' : '' }}>50 dòng</option>
                                     <option value="100" {{ request('limit') == 100 ? 'selected' : '' }}>100 dòng</option>
+                                    <option value="200" {{ request('limit') == 200 ? 'selected' : '' }}>200 dòng</option>
                                 </select>
                             </div>
                         </div>

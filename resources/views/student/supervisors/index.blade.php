@@ -44,8 +44,8 @@
                     <p class="text-muted mb-2">Mã đồ án: {{ $project->code }}</p>
                     <p class="text-muted mb-2">Đợt: {{ $project->batch->name }}</p>
                     <p class="text-muted mb-0">Trạng thái:
-                        <span class="badge bg-{{ $project->status === 'in_progress' ? 'primary' : 'secondary' }}">
-                            {{ ucfirst($project->status) }}
+                        <span class="badge bg-{{ $project->status_color }}">
+                            {{ $project->status_display }}
                         </span>
                     </p>
                 </div>
@@ -66,11 +66,11 @@
                         @endif
 
                         @if($existingRequest)
-                            <span class="badge bg-warning fs-6">Yêu cầu đang chờ xử lý</span>
+                            <span class="badge bg-warning text-dark fs-6">Yêu cầu đang chờ xử lý</span>
                         @endif
 
                         @if(!$canRequestChange && !$canAddSupervisor2)
-                            <span class="badge bg-secondary fs-6">Không thể thay đổi GVHD</span>
+                            <span class="badge bg-secondary text-white fs-6">Không thể thay đổi GVHD</span>
                         @endif
                     </div>
                 </div>

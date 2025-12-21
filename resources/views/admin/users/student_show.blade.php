@@ -227,11 +227,14 @@
                                 $currentProject = $user->projects()->latest()->first();
                                 $supervisor1 = $currentProject ? $currentProject->supervisor1 : null;
                                 $supervisor2 = $currentProject ? $currentProject->supervisor2 : null;
+                                // Check restriction
+                                $canEdit = $currentProject ? $currentProject->canEditSupervisor() : true; 
+                                // Nếu chưa có project thì cho phép tạo mới (trừ khi logic nào đó khác chặn, nhưng active batch thường cho phép)
                             @endphp
 
                             <div class="mb-3">
                                 <label class="form-label fs-0875 fw-semibold text-muted">GVHD 1 (Chính)</label>
-                                <select name="supervisor_id1" class="form-select form-select-sm">
+                                <select name="supervisor_id1" class="form-select form-select-sm" {{ !$canEdit ? 'disabled' : '' }}>
                                     <option value="">-- Không phân công --</option>
                                     @foreach($lecturers as $lec)
                                         <option value="{{ $lec->id }}" {{ ($supervisor1 && $supervisor1->id == $lec->id) ? 'selected' : '' }}>
@@ -243,7 +246,7 @@
 
                             <div class="mb-3">
                                 <label class="form-label fs-0875 fw-semibold text-muted">GVHD 2 (Phụ)</label>
-                                <select name="supervisor_id2" class="form-select form-select-sm">
+                                <select name="supervisor_id2" class="form-select form-select-sm" {{ !$canEdit ? 'disabled' : '' }}>
                                     <option value="">-- Không phân công --</option>
                                     @foreach($lecturers as $lec)
                                         <option value="{{ $lec->id }}" {{ ($supervisor2 && $supervisor2->id == $lec->id) ? 'selected' : '' }}>
@@ -254,9 +257,14 @@
                             </div>
 
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-primary-clean btn-sm">
+                                <button type="submit" class="btn btn-primary-clean btn-sm" {{ !$canEdit ? 'disabled' : '' }}>
                                     <i class="bi bi-check-circle me-1"></i> Lưu thay đổi
                                 </button>
+                                @if(!$canEdit)
+                                    <small class="text-danger text-center mt-2">
+                                        <i class="bi bi-lock-fill"></i> Đã khóa (đã chấm điểm hoặc hết hạn phân công)
+                                    </small>
+                                @endif
                             </div>
                         </form>
                     </div>

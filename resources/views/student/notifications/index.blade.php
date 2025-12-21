@@ -78,20 +78,18 @@
 
         <!-- List -->
         <div class="list-group list-group-flush">
-            @forelse($notifications as $notification)
+            @forelse($notifications as $notif)
                 @php
-                    $bgClass = !$notification->is_read ? 'bg-indigo-50' : ''; // Light indigo for unread if available, otherwise bg-light handled by css
-                    // Fallback to project standard if bg-indigo-50 is not defined (using inline style for subtle effect if needed, but let's stick to simple classes)
-                    $bgClass = !$notification->is_read ? 'bg-light' : '';
+                    $bgClass = !$notif->is_read ? 'bg-light' : '';
 
-                    $iconColor = match ($notification->type) {
+                    $iconColor = match ($notif->type) {
                         'success' => 'text-success',
                         'error' => 'text-danger',
                         'warning' => 'text-warning',
                         'danger' => 'text-danger',
                         default => 'text-primary'
                     };
-                    $iconClass = match ($notification->type) {
+                    $iconClass = match ($notif->type) {
                         'success' => 'bi-check-circle-fill',
                         'error' => 'bi-x-circle-fill',
                         'warning' => 'bi-exclamation-triangle-fill',
@@ -109,25 +107,24 @@
                         </div>
                         <div class="col">
                             <div class="d-flex w-100 justify-content-between">
-                                <h6 class="mb-1 fw-bold {{ !$notification->is_read ? 'text-dark' : 'text-muted' }}">
-                                    {{ $notification->title }}
+                                <h6 class="mb-1 fw-bold {{ !$notif->is_read ? 'text-dark' : 'text-muted' }}">
+                                    {{ $notif->title }}
                                 </h6>
-                                <small
-                                    class="text-muted text-nowrap ms-2">{{ $notification->created_at->diffForHumans() }}</small>
+                                <small class="text-muted text-nowrap ms-2">{{ $notif->created_at->diffForHumans() }}</small>
                             </div>
                             <p class="mb-1 text-muted small"
                                 style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                {{ $notification->message }}
+                                {{ $notif->message }}
                             </p>
                         </div>
                         <div class="col-auto">
                             <div class="d-flex gap-1">
-                                <a href="{{ route('student.notifications.show', $notification->id) }}"
+                                <a href="{{ route('student.notifications.show', $notif->id) }}"
                                     class="btn btn-sm btn-light text-secondary rounded-circle" title="Xem chi tiết"
                                     style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <form method="POST" action="{{ route('student.notifications.destroy', $notification->id) }}"
+                                <form method="POST" action="{{ route('student.notifications.destroy', $notif->id) }}"
                                     onsubmit="return confirm('Xóa thông báo này?');">
                                     @csrf
                                     @method('DELETE')
@@ -202,8 +199,8 @@
                             <i class="bi bi-clock me-1"></i> {{ $notification->created_at->format('d/m/Y H:i') }}
                             ({{ $notification->created_at->diffForHumans() }})
                         </div>
-                        <div class="bg-light p-3 rounded-3 text-secondary" style="white-space: pre-wrap;">
-                            {{ $notification->message }}
+                        <div class="bg-light p-3 rounded-3 text-secondary" style="white-space: pre-line;">
+                            {{ $notif->message }}
                         </div>
                     @endif
                 </div>

@@ -156,6 +156,47 @@ class Project extends Model
         return $this->final_grade !== null && $this->final_grade >= 5.0;
     }
 
+    /**
+     * Kiểm tra có được phép sửa GVHD không.
+     * Quy tắc:
+     * 1. Không có điểm (final_grade != null -> false)
+     * 2. Đợt phân công GVHD chưa kết thúc (Milestone check)
+     */
+    public function canEditSupervisor()
+    {
+        // 1. Nếu đã chấm điểm -> Không được sửa
+        if ($this->final_grade !== null) {
+            return false;
+        }
+
+        // 2. Kiểm tra mốc "Phân công giảng viên hướng dẫn"
+        if ($this->batch) {
+            $assignmentMilestone = $this->batch->milestones()
+                ->where('name', \App\Constants\MilestoneName::SUPERVISOR_ASSIGNMENT)
+                ->first();
+
+            // Nếu mốc này tồn tại và đã kết thúc -> Không được sửa nữa
+            // NOTE: Nếu mốc này chưa bắt đầu hoặc đang diễn ra -> Được sửa.
+            // Nếu không tìm thấy mốc này -> Mặc định cho phép sửa (fallback).
+            if ($assignmentMilestone && $assignmentMilestone->hasEnded()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Kiểm tra có được phép sửa thông tin đồ án không (title, description).
+     * Quy tắc:
+     * 1. Không có điểm (final_grade != null -> false)
+     */
+    public function canEditInfo()
+    {
+        // 1. Nếu đã chấm điểm -> Không được sửa thông tin
+        return $this->final_grade === null;
+    }
+
     // --- ACCESSORS (get...Attribute) ---
 
     /**

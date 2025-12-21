@@ -166,12 +166,12 @@
 .badge.bg-success,
 .badge.bg-danger,
 .badge.bg-info,
-.badge.bg-dark {
+.badge.bg-dark,
+.badge.bg-secondary {
   color: #fff !important
 }
 
 .badge.bg-warning,
-.badge.bg-secondary,
 .badge.bg-light {
   color: #111 !important
 }

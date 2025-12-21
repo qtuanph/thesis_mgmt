@@ -256,7 +256,8 @@
                                     <th>Giảng viên</th>
                                     <th>Email</th>
                                     <th>Ngành</th>
-                                    <th>Số lượng hướng dẫn</th>
+                                    <th class="text-center">GVHD Chính</th>
+                                    <th class="text-center">GVHD Phụ</th>
                                     <th width="10%">Thao tác</th>
                                 </tr>
                             </thead>
@@ -271,8 +272,13 @@
                                         <td>{{ $lecturer->email }}</td>
                                         <td>{{ $lecturer->major ?? '--' }}</td>
                                         <td class="text-center">
-                                            <span class="badge bg-info">
-                                                {{ ($lecturer->count_1 ?? 0) + ($lecturer->count_2 ?? 0) }}
+                                            <span class="badge bg-primary">
+                                                {{ ($lecturer->count_1 ?? 0) }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-secondary">
+                                                {{ ($lecturer->count_2 ?? 0) }}
                                             </span>
                                         </td>
                                         <td>

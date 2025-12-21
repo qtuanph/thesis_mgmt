@@ -270,37 +270,12 @@ CREATE TABLE support_messages (
   FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE support_assignments (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  support_request_id INT NOT NULL,
-  assigned_from INT,
-  assigned_to INT,
-  assignment_reason TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (support_request_id) REFERENCES support_requests(id) ON DELETE CASCADE,
-  FOREIGN KEY (assigned_from) REFERENCES users(id) ON DELETE SET NULL,
-  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
-);
+
 
 -- ===============================
 -- 10. YÊU CẦU LỰA CHỌN GIẢNG VIÊN
 -- ===============================
-CREATE TABLE supervisor_requests (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  student_id INT NOT NULL,
-  project_id INT NOT NULL,
-  supervisor_id INT NOT NULL,
-  supervisor_type ENUM('supervisor1','supervisor2') NOT NULL DEFAULT 'supervisor1',
-  message TEXT,
-  status ENUM('pending','approved','rejected') DEFAULT 'pending',
-  lecturer_response TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  responded_at TIMESTAMP NULL,
-  FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
-  FOREIGN KEY (supervisor_id) REFERENCES users(id) ON DELETE CASCADE
-);
+
 
 -- ===============================
 -- 11. GIẢNG VIÊN THUỘC ĐỢT (LECTURER BATCHES)

@@ -305,7 +305,7 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
         Route::get('{support}', [AdminSupportController::class, 'show'])->name('show');
         Route::post('{support}/message', [AdminSupportController::class, 'addMessage'])->name('add-message');
         Route::put('{support}/status', [AdminSupportController::class, 'updateStatus'])->name('update-status');
-        Route::post('{support}/assign', [AdminSupportController::class, 'assignTo'])->name('assign');
+        Route::post('{support}/assign', [AdminSupportController::class, 'assign'])->name('assign');
         Route::put('{support}/priority', [AdminSupportController::class, 'updatePriority'])->name('update-priority');
         Route::post('{support}/auto-assign', [AdminSupportController::class, 'autoAssign'])->name('auto-assign');
         Route::delete('{support}/assignments/{assignment}', [AdminSupportController::class, 'unassign'])->name('unassign');

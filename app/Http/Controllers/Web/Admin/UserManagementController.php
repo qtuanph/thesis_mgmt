@@ -513,6 +513,11 @@ class UserManagementController extends Controller
         $project = $user->projects()->latest()->first();
 
         if ($project) {
+            // CHECK PERMISSION
+            if (! $project->canEditSupervisor()) {
+                return back()->withErrors(['error' => '❌ Không thể sửa GVHD: Đồ án đã chấm điểm hoặc đã hết hạn phân công.']);
+            }
+
             if ($isRemoving) {
                 $project->delete();
                 $msg = 'Đã xóa phân công GVHD và hủy đề tài.';

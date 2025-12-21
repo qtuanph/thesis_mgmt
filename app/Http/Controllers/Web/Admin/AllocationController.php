@@ -12,14 +12,22 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
+/**
+ * Class AllocationController
+ *
+ * Quản lý việc phân công giảng viên hướng dẫn (GVHD) cho sinh viên.
+ * Bao gồm các chức năng: xem bảng phân công, phân công thủ công, và thuật toán phân công tự động.
+ */
 class AllocationController extends Controller
 {
     /**
-     * Display Allocation Board
+     * Hiển thị Bảng Phân Công (Allocation Board)
+     *
+     * @return \Illuminate\View\View
      */
     public function index(Request $request)
     {
-        // Filter only active batches (similar to UserManagement logic)
+        // Lọc các đợt (batches) đang hoạt động (nằm trong thời gian học kỳ và đợt)
         $batches = Batch::with('semester')->orderBy('start_date', 'desc')->get()->filter(function ($batch) {
             $now = now();
             $isBatchActive = $now->between($batch->start_date, $batch->end_date);
@@ -35,16 +43,16 @@ class AllocationController extends Controller
         $stats = [];
 
         if ($batch) {
-            // Get all students in this batch
+            // Lấy danh sách sinh viên thuộc đợt này
             $students = User::whereHas('studentBatches', function ($q) use ($batch) {
                 $q->where('batch_id', $batch->id);
             })->with(['projects' => function ($q) use ($batch) {
-                $q->where('batch_id', $batch->id); // Get project for this batch
+                $q->where('batch_id', $batch->id); // Lấy đồ án thuộc đợt này
             }, 'aspirations' => function ($q) use ($batch) {
                 $q->where('batch_id', $batch->id);
             }])->get();
 
-            // Get lecturers assigned to this batch
+            // Lấy danh sách giảng viên phân công cho đợt này kèm số lượng hướng dẫn
             $lecturers = $batch->lecturers()
                 ->withCount(['superviseProjects1 as assigned1_count' => function ($q) use ($batch) {
                     $q->where('batch_id', $batch->id);
@@ -52,14 +60,14 @@ class AllocationController extends Controller
                     $q->where('batch_id', $batch->id);
                 }])->get();
 
-            // Merge counts
+            // Tổng hợp số lượng hướng dẫn
             foreach ($lecturers as $lec) {
-                $lec->assigned_count = $lec->assigned1_count + $lec->assigned2_count;
+                $lec->assigned_count = $lec->assigned1_count; // Chỉ tính GVHD 1 (Chính)
             }
 
-            // Calculate stats
+            // Tính toán thống kê
             $totalStudents = $students->count();
-            // Assigned = Has Project AND (Has Supervisor 1 OR Has Supervisor 2)
+            // Đã phân công = Đã có đồ án VÀ (có GVHD1 HOẶC GVHD2)
             $assignedStudents = $students->filter(fn ($s) => $s->projects && ($s->projects->supervisor_id1 || $s->projects->supervisor_id2))->count();
 
             $stats = [
@@ -72,18 +80,23 @@ class AllocationController extends Controller
         }
 
         $allocationMilestone = $batch ? $batch->milestones()->where('name', MilestoneName::SUPERVISOR_ASSIGNMENT)->first() : null;
-        $canAllocate = ! $allocationMilestone || $allocationMilestone->isActive(); // If no milestone defined, allow allocation
+        // Cho phép phân công nếu milestone đang active hoặc chưa được định nghĩa
+        $canAllocate = ! $allocationMilestone || $allocationMilestone->isActive();
 
         return view('admin.allocation.index', compact('batches', 'batch', 'students', 'lecturers', 'stats', 'canAllocate', 'allocationMilestone'));
     }
 
     /**
-     * Auto Allocation (Cào bằng / Distribute Evenly)
-     * Logic:
-     * 1. Ưu tiên sinh viên có nguyện vọng trước (theo thời gian đăng ký)
-     * 2. Chia đều giảng viên cho TẤT CẢ sinh viên
-     * 3. Chỉ update supervisor_id1, KHÔNG đổi status của Project
-     * 4. Aspiration status → 'done'
+     * Thuật toán Phân Công Tự Động (Auto Allocation Logic)
+     *
+     * Chiến lược phân công:
+     * 1. Ưu tiên Nguyện vọng (Priority): Xét duyệt sinh viên đăng ký sớm nhất trước.
+     * 2. Cân bằng tải (Load Balancing): Đảm bảo mỗi giảng viên nhận số lượng sinh viên tương đồng nhau (Standard Deviation thấp).
+     * 3. Xử lý GVHD Chính (Phase 1): Phân bổ Supervisor 1 cho tất cả sinh viên chưa có.
+     * 4. Xử lý GVHD Phụ (Phase 2): Phân bổ Supervisor 2 cho sinh viên có nhu cầu hoặc phân ngẫu nhiên để san sẻ tải.
+     *
+     * @param  int  $batchId
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function autoAssign(Request $request, $batchId)
     {
@@ -94,12 +107,12 @@ class AllocationController extends Controller
             return back()->with('error', 'Chưa có giảng viên nào được thêm vào đợt này.');
         }
 
-        // --- 1. CHUẨN BỊ DỮ LIỆU ---
+        // --- 1. CHUẨN BỊ DỮ LIỆU ĐẦU VÀO ---
         $lecturerIds = $lecturers->pluck('id')->toArray();
-        $lecturerLoad1 = array_fill_keys($lecturerIds, 0); // Load GVHD1
-        $lecturerLoad2 = array_fill_keys($lecturerIds, 0); // Load GVHD2
+        $lecturerLoad1 = array_fill_keys($lecturerIds, 0); // Đếm tải GVHD1
+        $lecturerLoad2 = array_fill_keys($lecturerIds, 0); // Đếm tải GVHD2
 
-        // Lấy danh sách SV Active
+        // Lấy danh sách SV Active trong đợt
         $students = User::whereHas('studentBatches', fn ($q) => $q->where('batch_id', $batchId))
             ->where('active', true)
             ->with([
@@ -112,17 +125,18 @@ class AllocationController extends Controller
             return back()->with('error', 'Chưa có sinh viên nào đăng ký đợt này.');
         }
 
-        // Phân loại SV
-        $unassignedStudents1 = collect(); // Cần gán GVHD1
-        $studentsReq2 = collect();        // Có nhu cầu GVHD2
-        $assignments = [];                // Map kết quả tạm: [sv_id => ['lec1' => ..., 'lec2' => ...]]
+        // Phân loại sinh viên vào các nhóm xử lý
+        $unassignedStudents1 = collect(); // Nhóm cần gán GVHD1
+        $studentsReq2 = collect();        // Nhóm có nhu cầu/cần xét GVHD2
+        $assignments = [];                // Mảng lưu kết quả phân công tạm thời: [sv_id => ['lec1' => ..., 'lec2' => ...]]
 
         foreach ($students as $student) {
             $proj = $student->projects;
             $asp = $student->aspirations->first();
 
-            // Check Project hiện tại
+            // Kiểm tra trạng thái Project hiện tại
             if ($proj) {
+                // Đã có GVHD1 chưa?
                 if ($proj->supervisor_id1) {
                     if (isset($lecturerLoad1[$proj->supervisor_id1])) {
                         $lecturerLoad1[$proj->supervisor_id1]++;
@@ -131,18 +145,19 @@ class AllocationController extends Controller
                     $unassignedStudents1->push($student);
                 }
 
+                // Đã có GVHD2 chưa?
                 if ($proj->supervisor_id2) {
                     if (isset($lecturerLoad2[$proj->supervisor_id2])) {
                         $lecturerLoad2[$proj->supervisor_id2]++;
                     }
                 } elseif ($asp && $asp->lecturer_id_2) {
-                    // Chưa có GVHD2 trong project NHƯNG có nguyện vọng -> Đưa vào danh sách xét duyệt
+                    // Chưa có GVHD2 NHƯNG có nguyện vọng -> Đưa vào danh sách xét duyệt
                     $studentsReq2->push($student);
                 }
             } else {
-                // Chưa có project -> Chắc chắn cần GVHD1
+                // Chưa có project -> Chắc chắn cần gán GVHD1 mới
                 $unassignedStudents1->push($student);
-                // Nếu có NV2 -> Cũng cần xét GVHD2
+                // Nếu có NV2 -> Cũng cần xét GVHD2 sau khi gán xong GVHD1
                 if ($asp && $asp->lecturer_id_2) {
                     $studentsReq2->push($student);
                 }
@@ -154,29 +169,36 @@ class AllocationController extends Controller
         // ====================================================
         // PHASE 1: PHÂN BỔ GVHD 1 (Primary Supervisor)
         // ====================================================
+        // Mục tiêu: Gán GVHD1 cho tất cả sinh viên chưa có. Ưu tiên theo nguyện vọng 1, sau đó nguyện vọng 2 (nếu NV1 full), cuối cùng là random cân bằng.
 
+        // Sắp xếp ưu tiên: SV đã đăng ký nguyện vọng xếp trước (theo thời gian), chưa đăng ký xếp sau.
         $unassignedStudents1 = $unassignedStudents1->sortBy(function ($student) {
             $asp = $student->aspirations->first();
 
+            // Prefix '0_' cho có nguyện vọng, '1_' cho không có -> Có nguyện vọng lên đầu
             return $asp ? '0_'.($asp->updated_at ?? '9999') : '1_9999';
         })->values();
 
+        // Tính giới hạn tải cơ bản (Base Limit)
         $totalWorkload1 = array_sum($lecturerLoad1) + $unassignedStudents1->count();
         $lecturerCount = count($lecturerIds);
-        $baseLimit1 = floor($totalWorkload1 / $lecturerCount);
+        $baseLimit1 = floor($totalWorkload1 / $lecturerCount); // Mức trung bình tối thiểu
 
         $remainStudents1 = collect();
 
-        // 1.1 Priority Assignment (NV1 -> NV2)
+        // 1.1 Gán theo Nguyện vọng (Priority Assignment)
         foreach ($unassignedStudents1 as $student) {
             $assignedLecId = null;
             $aspiration = $student->aspirations->first();
 
             if ($aspiration) {
+                // Thử gán NV1 nếu GV chưa quá tải
                 if ($aspiration->lecturer_id_1 && isset($lecturerLoad1[$aspiration->lecturer_id_1]) && $lecturerLoad1[$aspiration->lecturer_id_1] < $baseLimit1) {
                     $assignedLecId = $aspiration->lecturer_id_1;
                     $log[] = "SV {$student->username}: NV1 -> GVHD1 {$assignedLecId}";
-                } elseif ($aspiration->lecturer_id_2 && isset($lecturerLoad1[$aspiration->lecturer_id_2]) && $lecturerLoad1[$aspiration->lecturer_id_2] < $baseLimit1) {
+                }
+                // Nếu NV1 full, thử gán NV2 làm GVHD1
+                elseif ($aspiration->lecturer_id_2 && isset($lecturerLoad1[$aspiration->lecturer_id_2]) && $lecturerLoad1[$aspiration->lecturer_id_2] < $baseLimit1) {
                     $assignedLecId = $aspiration->lecturer_id_2;
                     $log[] = "SV {$student->username}: NV2 -> GVHD1 {$assignedLecId}";
                 }
@@ -189,12 +211,12 @@ class AllocationController extends Controller
                 $assignments[$student->id]['lec1'] = $assignedLecId;
                 $lecturerLoad1[$assignedLecId]++;
             } else {
-                $remainStudents1->push($student);
+                $remainStudents1->push($student); // Không thể gán theo NV, chuyển sang gán cân bằng
             }
         }
 
-        // 1.2 Balance Assignment (Round Robin)
-        asort($lecturerLoad1);
+        // 1.2 Gán cân bằng (Round Robin Assignment) cho các SV còn lại
+        asort($lecturerLoad1); // Sắp xếp GV theo tải tăng dần để gán cho người ít việc nhất trước
         $sortedLec1 = array_values(array_keys($lecturerLoad1));
         $idx1 = 0;
         foreach ($remainStudents1 as $student) {
@@ -204,13 +226,16 @@ class AllocationController extends Controller
             }
             $assignments[$student->id]['lec1'] = $target;
             $lecturerLoad1[$target]++;
-            $log[] = "SV {$student->username}: Balance -> GVHD1 {$target}";
+            $log[] = "SV {$student->username}: Cân bằng tải -> GVHD1 {$target}";
+
+            // Xoay vòng danh sách GV
             $idx1 = ($idx1 + 1) % $lecturerCount;
         }
 
         // ====================================================
         // PHASE 2: PHÂN BỔ GVHD 2 (Secondary Supervisor)
         // ====================================================
+        // Mục tiêu: Đáp ứng nhu cầu NV2 nếu có thể, đồng thời san sẻ tải hướng dẫn phụ.
 
         // Tính Limit riêng cho GVHD2
         $totalWorkload2 = array_sum($lecturerLoad2) + $studentsReq2->count();
@@ -224,15 +249,15 @@ class AllocationController extends Controller
 
         $remainStudents2 = collect();
 
-        // 2.1 Priority Assignment (NV2)
+        // 2.1 Gán theo Nguyện vọng 2 (Priority Phase for Secondary)
         foreach ($studentsReq2 as $student) {
             $asp = $student->aspirations->first();
             $target = $asp->lecturer_id_2;
 
-            // Lấy GVHD1 (Vừa gán hoặc cũ)
+            // Xác định GVHD1 hiện tại của SV (vừa gán ở Phase 1 hoặc đã có từ trước)
             $supervisor1 = $assignments[$student->id]['lec1'] ?? ($student->projects->supervisor_id1 ?? null);
 
-            // Điều kiện: Chưa full Limit2 & Khác GVHD1
+            // Điều kiện gán: GV chưa full Limit2 VÀ GV đó không phải là GVHD1 (tránh trùng)
             if ($target && isset($lecturerLoad2[$target])
                 && $lecturerLoad2[$target] < $baseLimit2
                 && $target != $supervisor1) {
@@ -243,15 +268,15 @@ class AllocationController extends Controller
                 $lecturerLoad2[$target]++;
                 $log[] = "SV {$student->username}: Xét NV2 -> GVHD2 {$target} (Chấp nhận)";
             } else {
-                $remainStudents2->push($student); // Full hoặc trùng -> Đợi phân bù
+                $remainStudents2->push($student); // Nguyện vọng 2 không thành công (full hoặc trùng), chuyển sang phân bù
             }
         }
 
-        // 2.2 Balance Assignment (San sẻ gánh nặng GVHD2)
+        // 2.2 Gán bù/Cân bằng (Balance Assignment) nếu cần thiết
         foreach ($remainStudents2 as $student) {
             $supervisor1 = $assignments[$student->id]['lec1'] ?? ($student->projects->supervisor_id1 ?? null);
 
-            // Tìm GV phù hợp: Load2 thấp nhất VÀ Khác GVHD1
+            // Tìm giảng viên phù hợp nhất: Tải GVHD2 thấp nhất VÀ Khác GVHD1
             asort($lecturerLoad2);
             $found = false;
             foreach ($lecturerLoad2 as $candidateId => $load) {
@@ -269,8 +294,9 @@ class AllocationController extends Controller
         }
 
         // ====================================================
-        // PHASE 3: UPDATE DB
+        // PHASE 3: CẬP NHẬT CƠ SỞ DỮ LIỆU (Database Transaction)
         // ====================================================
+
         $assignedCount = 0;
         DB::beginTransaction();
         try {
@@ -295,7 +321,7 @@ class AllocationController extends Controller
                         $updateData['supervisor_id1'] = $data['lec1'];
                     }
 
-                    // Chỉ update supervisor_id2 nếu CÓ thay đổi (có trong assignments)
+                    // Chỉ update supervisor_id2 nếu CÓ thay đổi (có trong mảng assignments)
                     if (array_key_exists('lec2', $data)) {
                         $updateData['supervisor_id2'] = $data['lec2'];
                     }
@@ -311,14 +337,16 @@ class AllocationController extends Controller
                         'batch_id' => $batchId,
                         'supervisor_id1' => $lec1,
                         'supervisor_id2' => $lec2,
+                        // Tạo mã đồ án tự động
                         'code' => Project::generateCode($batch, $student),
                         'title' => 'Chưa cập nhật tên đề tài',
-                        'description' => 'Được phân công tự động',
+                        'description' => 'Được phân công tự động bởi hệ thống',
                         'status' => 'draft',
                         'is_public' => false,
                     ]);
                 }
 
+                // Cập nhật trạng thái nguyện vọng thành 'done' để không xét lại lần sau
                 if ($aspiration) {
                     \App\Models\Aspiration::where('id', $aspiration->id)->update(['status' => 'done']);
                 } else {
@@ -333,33 +361,34 @@ class AllocationController extends Controller
 
             DB::commit();
 
-            \Illuminate\Support\Facades\Log::info('Auto Allocation Full Logic:', $log);
+            \Illuminate\Support\Facades\Log::info('Auto Allocation Full Logic Executed:', $log);
 
             return back()->with('success', 'Phân công hoàn tất. GVHD1 & GVHD2 đã được cân bằng tải.')->with('auto_assign_log', $log);
 
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return back()->with('error', 'Lỗi: '.$e->getMessage());
+            return back()->with('error', 'Lỗi transaction: '.$e->getMessage());
         }
     }
 
-    // End of autoAssign
+    // Kết thúc logic phân công tự động
 
     /**
      * Auto Allocation with Streaming Response (SSE)
+     * Real-time progress update for UI
      */
     public function autoAssignStream(Request $request, $batchId)
     {
         $batch = Batch::findOrFail($batchId);
 
-        // Disable output buffering
+        // Disable output buffering để stream dữ liệu realtime
         if (ob_get_level()) {
             ob_end_clean();
         }
 
         return response()->stream(function () use ($batch, $batchId) {
-            // 1. Setup
+            // 1. Setup & Pre-check
             $lecturers = $batch->lecturers;
             if ($lecturers->isEmpty()) {
                 $this->sendStreamEvent('error', '❌ Chưa có giảng viên nào trong đợt này! Vui lòng thêm giảng viên vào đợt trước khi phân công tự động.');
@@ -367,7 +396,7 @@ class AllocationController extends Controller
                 return;
             }
 
-            // Calculate Load
+            // Tính toán tải hiện tại (Load Calculation)
             $lecturerIds = $lecturers->pluck('id')->toArray();
             $lecturerLoad = array_fill_keys($lecturerIds, 0);
             $existingLoads = Project::where('batch_id', $batchId)
@@ -380,9 +409,9 @@ class AllocationController extends Controller
                 $lecturerLoad[$lecId] = $cnt;
             }
 
-            // Get Students sorted by priority (ACTIVE Only)
+            // Lấy danh sách sinh viên theo thứ tự ưu tiên (Active Only)
             $students = User::whereHas('studentBatches', fn ($q) => $q->where('batch_id', $batchId))
-                ->where('active', true) // EXCLUDE LOCKED USERS
+                ->where('active', true)
                 ->with([
                     'projects' => fn ($q) => $q->where('batch_id', $batchId),
                     'aspirations' => fn ($q) => $q->where('batch_id', $batchId)->whereIn('status', ['pending', 'draft']),
@@ -391,6 +420,7 @@ class AllocationController extends Controller
                 ->sortBy(function ($student) {
                     $asp = $student->aspirations->first();
 
+                    // Ưu tiên người có nguyện vọng (has aspiration)
                     return $asp ? '0_'.($asp->updated_at ?? '9999') : '1_9999';
                 });
 
@@ -401,9 +431,8 @@ class AllocationController extends Controller
                 return;
             }
 
-            // --- ADDED: STATS REPORTING ---
+            // --- BÁO CÁO THỐNG KÊ (STATS REPORTING) ---
             $lecturerCount = $lecturers->count();
-            // Count students who have at least one aspiration pending/draft for this batch
             $studentsWithAspiration = $students->filter(fn ($s) => $s->aspirations->isNotEmpty())->count();
             $avgLoad = $lecturerCount > 0 ? round($totalStudents / $lecturerCount, 1) : 0;
 
@@ -415,15 +444,15 @@ class AllocationController extends Controller
             usleep(200000);
             $this->sendStreamEvent('info', "• Số SV đã đăng ký nguyện vọng: $studentsWithAspiration");
             usleep(200000);
-            $this->sendStreamEvent('info', "• Tỷ lệ trung bình: ~$avgLoad SV / 1 GV");
+            $this->sendStreamEvent('info', "• Tỷ lệ trung bình ước tính: ~$avgLoad SV / 1 GV");
             usleep(500000);
             $this->sendStreamEvent('start', '🚀 Đang thực hiện thuật toán phân công...', ['total' => $totalStudents]);
             usleep(500000);
             // ------------------------------
 
-            $limit = ceil($totalStudents / count($lecturerIds));
+            $limit = ceil($totalStudents / count($lecturerIds)); // Limit đơn giản cho SSE demo
 
-            // 2. Calculation Phase (Memory)
+            // 2. Calculation Phase (In-Memory Simulation)
             $assignments = [];
             $skippedCount = 0;
             $processed = 0;
@@ -433,7 +462,7 @@ class AllocationController extends Controller
                 // Artificial Delay for UX
                 usleep(50000); // 50ms
 
-                $currentProject = $student->projects; // HasOne - no first()
+                $currentProject = $student->projects;
 
                 if ($currentProject && $currentProject->supervisor_id1) {
                     $skippedCount++;
@@ -448,6 +477,7 @@ class AllocationController extends Controller
                 $assignedLecId = null;
                 $aspiration = $student->aspirations->first();
 
+                // Logic Gán (Simplified for Stream Demo)
                 // Priority 1
                 if ($aspiration) {
                     if ($aspiration->lecturer_id_1 && isset($lecturerLoad[$aspiration->lecturer_id_1]) && $lecturerLoad[$aspiration->lecturer_id_1] < $limit) {
@@ -459,11 +489,11 @@ class AllocationController extends Controller
                     }
                 }
 
-                // Priority 2
+                // Priority 2: Random Balance
                 if (! $assignedLecId) {
                     asort($lecturerLoad);
                     $assignedLecId = array_key_first($lecturerLoad);
-                    $logMsg = 'Gán ngẫu nhiên';
+                    $logMsg = 'Gán ngẫu nhiên (Cân bằng)';
                 }
 
                 if ($assignedLecId) {
@@ -480,7 +510,7 @@ class AllocationController extends Controller
                         'percent' => round(($processed / $totalStudents) * 100),
                     ]);
                 } else {
-                    $this->sendStreamEvent('progress', "SV {$student->username}: Lỗi - Không tìm thấy GV", [
+                    $this->sendStreamEvent('progress', "SV {$student->username}: Lỗi - Không tìm thấy GV phù hợp", [
                         'current' => $processed,
                         'percent' => round(($processed / $totalStudents) * 100),
                     ]);
@@ -488,7 +518,7 @@ class AllocationController extends Controller
             }
 
             // 3. Database Update Phase
-            $this->sendStreamEvent('info', 'Đang lưu '.count($assignments).' phân công vào CSDL...');
+            $this->sendStreamEvent('info', 'Đang lưu '.count($assignments).' phân công vào Database...');
 
             DB::beginTransaction();
             try {
@@ -502,7 +532,7 @@ class AllocationController extends Controller
                     if ($project) {
                         $updateData = [
                             'supervisor_id1' => $lecturerId,
-                            'status' => 'in_progress', // Tự động chuyển sang in_progress khi có GVHD
+                            'status' => 'in_progress',
                         ];
                         if ($aspiration && $aspiration->lecturer_id_2) {
                             $updateData['supervisor_id2'] = $aspiration->lecturer_id_2;
@@ -535,11 +565,11 @@ class AllocationController extends Controller
                 }
 
                 DB::commit();
-                $this->sendStreamEvent('complete', "Hoàn tất! Đã phân công $count sinh viên.", ['reload' => true]);
+                $this->sendStreamEvent('complete', "Hoàn tất! Đã phân công thành công $count sinh viên.", ['reload' => true]);
 
             } catch (\Exception $e) {
                 DB::rollBack();
-                $this->sendStreamEvent('error', 'Lỗi Database: '.$e->getMessage());
+                $this->sendStreamEvent('error', 'Lỗi Database Transaction: '.$e->getMessage());
             }
 
         }, 200, [
@@ -559,6 +589,9 @@ class AllocationController extends Controller
         flush();
     }
 
+    /**
+     * Phân công thủ công (Manual Assignment)
+     */
     public function manualAssign(Request $request, $batchId)
     {
         $batch = Batch::findOrFail($batchId);
@@ -573,7 +606,7 @@ class AllocationController extends Controller
             return back()->withErrors(['error' => 'Vui lòng chọn ít nhất một giảng viên.']);
         }
 
-        // CUSTOM VALIDATION: Check if lecturers belong to this batch
+        // Kiểm tra xem giảng viên có thuộc danh sách giảng viên của đợt này không
         $batchLecturerIds = $batch->lecturers()->pluck('users.id')->toArray();
 
         if ($request->lecturer_id_1 && ! in_array($request->lecturer_id_1, $batchLecturerIds)) {
@@ -583,12 +616,12 @@ class AllocationController extends Controller
             return back()->withErrors(['lecturer_id_2' => 'Giảng viên 2 không thuộc danh sách giảng viên của đợt này.']);
         }
 
-        // Check if student belongs to this batch
+        // Kiểm tra sinh viên có thuộc đợt này không
         $student = User::whereHas('studentBatches', fn ($q) => $q->where('batch_id', $batchId))
             ->findOrFail($request->student_id);
 
         try {
-            // Find existing project or create new
+            // Tìm đồ án đã có hoặc tạo mới
             $project = Project::updateOrCreate(
                 ['student_id' => $student->id, 'batch_id' => $batchId],
                 [
@@ -597,6 +630,7 @@ class AllocationController extends Controller
                 ]
             );
 
+            // Nếu đồ án mới được tạo, cập nhật thêm thông tin mặc định
             if ($project->wasRecentlyCreated) {
                 $project->update([
                     'status' => 'draft',
@@ -611,7 +645,7 @@ class AllocationController extends Controller
     }
 
     /**
-     * Export Allocation to Excel
+     * Xuất danh sách phân công ra file Excel
      */
     public function export(Request $request)
     {
@@ -644,8 +678,6 @@ class AllocationController extends Controller
         $majorName = ($major && $major !== 'all') ? $major : 'ALL';
         $fileName = 'DS_PBGV_'.\Str::slug($batch->name).'_'.\Str::slug($majorName).'.xlsx';
 
-        // Prepare Title Name for Excel (Calculated just for filename logic if needed, or remove if unused)
-        // We pass the raw $major value to the Export class so it can handle the "all" check correctly.
         $exportMajorParam = ($major && $major !== 'all') ? $major : 'all';
 
         return Excel::download(new AllocationExport($students, $exportMajorParam, mb_strtoupper($batch->name, 'UTF-8')), $fileName);

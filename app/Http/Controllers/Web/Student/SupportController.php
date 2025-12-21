@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Web\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
+use App\Models\SupportMessage;
+use App\Models\SupportRequest;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\SupportRequest;
-use App\Models\SupportMessage;
-use App\Models\User;
-
-use App\Models\Notification;
 
 class SupportController extends Controller
 {
@@ -19,19 +18,19 @@ class SupportController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        
+
         $supportRequests = SupportRequest::select('id', 'title', 'description', 'priority', 'status', 'assigned_to', 'created_at')
-                                        ->with('assignedTo:id,username,display_name')
-                                        ->where('student_id', $user->id)
-                                        ->orderBy('created_at', 'desc')
-                                        ->paginate(10);
-        
+            ->with('assignedTo:id,username,display_name')
+            ->where('student_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
         $stats = [
             'total' => SupportRequest::where('student_id', $user->id)->count(),
             'pending' => SupportRequest::where('student_id', $user->id)->whereIn('status', ['pending', 'assigned'])->count(),
-            'resolved' => SupportRequest::where('student_id', $user->id)->where('status', 'resolved')->count()
+            'resolved' => SupportRequest::where('student_id', $user->id)->where('status', 'resolved')->count(),
         ];
-        
+
         return view('student.support.index', compact('supportRequests', 'stats', 'user'));
     }
 
@@ -41,20 +40,20 @@ class SupportController extends Controller
     public function show($id)
     {
         $user = Auth::user();
-        
+
         // LOAD SUPPORT REQUEST với EXPLICIT FIELDS
         $supportRequest = SupportRequest::select('id', 'student_id', 'title', 'description', 'priority', 'category', 'status', 'assigned_to', 'created_at', 'last_activity_at', 'is_urgent', 'resolution_summary')
-                                       ->with('assignedTo:id,username,display_name')
-                                       ->where('student_id', $user->id)
-                                       ->findOrFail($id);
+            ->with('assignedTo:id,username,display_name')
+            ->where('student_id', $user->id)
+            ->findOrFail($id);
 
         // LOAD MESSAGES SEPARATELY để tránh infinite loop
         $messages = SupportMessage::select('id', 'sender_id', 'sender_type', 'message', 'is_solution', 'created_at')
-                                 ->with('sender:id,username,display_name')
-                                 ->where('support_request_id', $id)
-                                 ->where('is_internal', false) // Student can't see internal messages
-                                 ->orderBy('created_at', 'asc')
-                                 ->get();
+            ->with('sender:id,username,display_name')
+            ->where('support_request_id', $id)
+            ->where('is_internal', false) // Student can't see internal messages
+            ->orderBy('created_at', 'asc')
+            ->get();
 
         return view('student.support.show', compact('supportRequest', 'messages', 'user'));
     }
@@ -70,7 +69,7 @@ class SupportController extends Controller
             'priority' => 'required|in:low,medium,high,urgent',
             'category' => 'required|in:technical,academic,project,administrative,other',
             'target_type' => 'required|in:lecturer,admin',
-            'target_id' => 'nullable|exists:users,id'
+            'target_id' => 'nullable|exists:users,id',
         ]);
 
         $user = Auth::user();
@@ -109,14 +108,14 @@ class SupportController extends Controller
                 'assigned_to' => $assignedTo,
                 'assigned_by' => $assignedBy,
                 'is_urgent' => $request->priority === 'urgent',
-                'last_activity_at' => now()
+                'last_activity_at' => now(),
             ]);
 
             // NOTIFICATION LOGIC
             if ($assignedTo) {
                 // GỬI TRỰC TIẾP ĐẾN LECTURER ĐƯỢC CHỌN
                 $userName = $user->display_name ? $user->display_name : $user->username;
-                
+
                 Notification::create([
                     'user_id' => $assignedTo,
                     'title' => 'Yêu cầu hỗ trợ mới từ sinh viên',
@@ -124,11 +123,11 @@ class SupportController extends Controller
                     'type' => 'info',
                     'related_id' => $supportRequest->id,
                     'related_type' => 'support_request',
-                    'is_read' => false
+                    'is_read' => false,
                 ]);
             } else {
                 // FIX: GỬI CHO TẤT CẢ ADMIN - AI CŨNG THẤY ĐƯỢC
-                $adminUsers = User::whereHas('roles', function($q) {
+                $adminUsers = User::whereHas('roles', function ($q) {
                     $q->where('name', 'admin');
                 })->get();
 
@@ -142,20 +141,20 @@ class SupportController extends Controller
                         'type' => 'warning',
                         'related_id' => $supportRequest->id,
                         'related_type' => 'support_request',
-                        'is_read' => false
+                        'is_read' => false,
                     ]);
                 }
             }
 
-            $successMessage = $assignedTo 
-                ? 'Đã gửi yêu cầu hỗ trợ trực tiếp đến giảng viên!' 
+            $successMessage = $assignedTo
+                ? 'Đã gửi yêu cầu hỗ trợ trực tiếp đến giảng viên!'
                 : 'Đã gửi yêu cầu hỗ trợ đến hệ thống. Tất cả admin sẽ nhận được thông báo và xử lý.';
 
             return redirect()->route('student.support.index')
-                            ->with('success', $successMessage);
+                ->with('success', $successMessage);
 
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Lỗi gửi yêu cầu: ' . $e->getMessage()])->withInput();
+            return back()->withErrors(['error' => 'Lỗi gửi yêu cầu: '.$e->getMessage()])->withInput();
         }
     }
 
@@ -165,12 +164,12 @@ class SupportController extends Controller
     public function addMessage(Request $request, $id)
     {
         $request->validate([
-            'message' => 'required|string|max:1000'
+            'message' => 'required|string|max:1000',
         ]);
 
         $user = Auth::user();
         $supportRequest = SupportRequest::where('student_id', $user->id)
-                                       ->findOrFail($id);
+            ->findOrFail($id);
 
         try {
             SupportMessage::create([
@@ -180,7 +179,7 @@ class SupportController extends Controller
                 'message' => $request->message,
                 'is_internal' => false,
                 'is_solution' => false,
-                'created_at' => now()
+                'created_at' => now(),
             ]);
 
             // Update last activity
@@ -189,7 +188,7 @@ class SupportController extends Controller
             // Notify assigned user if exists
             if ($supportRequest->assigned_to) {
                 $userName = $user->display_name ? $user->display_name : $user->username;
-                
+
                 Notification::create([
                     'user_id' => $supportRequest->assigned_to,
                     'title' => 'Tin nhắn mới trong yêu cầu hỗ trợ',
@@ -197,15 +196,15 @@ class SupportController extends Controller
                     'type' => 'info',
                     'related_id' => $supportRequest->id,
                     'related_type' => 'support_request',
-                    'is_read' => false
+                    'is_read' => false,
                 ]);
             }
 
             return redirect()->route('student.support.show', $id)
-                            ->with('success', 'Đã gửi tin nhắn thành công!');
+                ->with('success', 'Đã gửi tin nhắn thành công!');
 
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Lỗi gửi tin nhắn: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Lỗi gửi tin nhắn: '.$e->getMessage()]);
         }
     }
 
@@ -215,18 +214,18 @@ class SupportController extends Controller
     public function create()
     {
         $user = Auth::user();
-        
+
         // Get user's project if exists
         $project = $user->projects;
-        
+
         // FIX: Load lecturers for selection
-        $lecturers = User::whereHas('roles', function($q) {
-                           $q->where('name', 'lecturer');
-                       })
-                       ->select('id', 'username', 'display_name', 'department')
-                       ->orderBy('display_name', 'asc')
-                       ->get();
-        
+        $lecturers = User::whereHas('roles', function ($q) {
+            $q->where('name', 'lecturer');
+        })
+            ->select('id', 'username', 'display_name', 'major')
+            ->orderBy('display_name', 'asc')
+            ->get();
+
         return view('student.support.create', compact('user', 'project', 'lecturers'));
     }
 
@@ -237,7 +236,7 @@ class SupportController extends Controller
     {
         $user = Auth::user();
         $supportRequest = SupportRequest::where('student_id', $user->id)
-                                       ->findOrFail($id);
+            ->findOrFail($id);
 
         // Chỉ cho phép đóng khi đã resolved
         if ($supportRequest->status !== 'resolved') {
@@ -248,7 +247,7 @@ class SupportController extends Controller
             // CHỈ UPDATE STATUS - KHÔNG GỬI MESSAGE
             $supportRequest->update([
                 'status' => 'closed',
-                'last_activity_at' => now()
+                'last_activity_at' => now(),
             ]);
 
             // KHÔNG GỬI MESSAGE - CHỈ TẠO NOTIFICATION
@@ -259,14 +258,14 @@ class SupportController extends Controller
                 'type' => 'success',
                 'related_id' => $supportRequest->id,
                 'related_type' => 'support_request',
-                'is_read' => false
+                'is_read' => false,
             ]);
 
             return redirect()->route('student.support.show', $id)
-                            ->with('success', 'Đã đóng phiếu hỗ trợ thành công! Cảm ơn bạn đã sử dụng dịch vụ.');
+                ->with('success', 'Đã đóng phiếu hỗ trợ thành công! Cảm ơn bạn đã sử dụng dịch vụ.');
 
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Lỗi đóng phiếu: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Lỗi đóng phiếu: '.$e->getMessage()]);
         }
     }
 }

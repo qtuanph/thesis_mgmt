@@ -77,8 +77,13 @@
                     </div>
                 @else
                     <div class="text-center p-3 bg-light rounded-3">
-                        <div class="h1 text-primary mb-2"><i class="bi bi-hourglass-split"></i></div>
-                        <div class="small text-muted">Đang thực hiện • Tiến độ: {{ $projectStats['completion_rate'] }}%</div>
+                        @if($project->status === 'draft' || $project->status === 'pending')
+                            <div class="h1 text-secondary mb-2"><i class="bi bi-hourglass"></i></div>
+                            <div class="small text-muted">Chờ phân công GVHD</div>
+                        @else
+                            <div class="h1 text-primary mb-2"><i class="bi bi-hourglass-split"></i></div>
+                            <div class="small text-muted">Đang thực hiện • Tiến độ: {{ $projectStats['completion_rate'] }}%</div>
+                        @endif
                     </div>
                 @endif
             </div>

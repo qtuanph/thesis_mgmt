@@ -65,6 +65,16 @@
                         <div class="col-md-6">
                             <strong>GVHD chính:</strong>
                             {{ $project->supervisor1?->display_name ?? $project->supervisor1?->username ?? 'Chưa phân công' }}
+                            @if($project->canEditSupervisor())
+                                <button class="btn btn-sm btn-link p-0 ms-2" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#editSupervisorForm">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                            @else
+                                <span class="text-muted ms-2" title="Không thể sửa khi đã chấm điểm hoặc hết hạn phân công">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+                            @endif
                         </div>
                         <div class="col-md-6">
                             <strong>GVHD phụ:</strong>
