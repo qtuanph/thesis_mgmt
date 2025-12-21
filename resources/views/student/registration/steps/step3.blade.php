@@ -33,7 +33,7 @@
                                     class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-lg @error('title') is-invalid @enderror"
                                 id="title" name="title"
-                                value="{{ old('title', $project->title === 'Đang cập nhật đề tài' ? '' : $project->title) }}"
+                                value="{{ old('title', in_array($project->title, ['Đang cập nhật đề tài', 'Chưa đặt tên đề tài']) ? '' : $project->title) }}"
                                 placeholder="Nhập tên đề tài đồ án..." required maxlength="500" minlength="10">
                             @error('title')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -48,7 +48,7 @@
                             <textarea class="form-control @error('description') is-invalid @enderror" id="description"
                                 name="description" rows="8" placeholder="Mô tả mục tiêu, phạm vi và công nghệ sử dụng..."
                                 required
-                                minlength="20">{{ old('description', $project->description === 'Đề tài sẽ được cập nhật sau khi sinh viên điền thông tin' ? '' : $project->description) }}</textarea>
+                                minlength="20">{{ old('description', in_array($project->description, ['Đề tài sẽ được cập nhật sau khi sinh viên điền thông tin', 'Chưa có mô tả']) ? '' : $project->description) }}</textarea>
                             @error('description')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

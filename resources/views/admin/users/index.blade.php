@@ -391,13 +391,13 @@
                                                 <td>
                                                     @php
                                                         // Find current batch for this lecturer
-                                                        $lecturerCurrentBatch = isset($currentBatch) ? $user->batches->first(function($batch) use ($currentBatch) {
+                                                        $lecturerCurrentBatch = isset($currentBatch) ? $user->batches->first(function ($batch) use ($currentBatch) {
                                                             return $currentBatch && $batch->id == $currentBatch->id;
                                                         }) : null;
                                                     @endphp
                                                     @if($lecturerCurrentBatch)
-                                                        <div class="badge bg-info text-white"
-                                                            title="{{ $lecturerCurrentBatch->name }}" data-bs-toggle="tooltip">
+                                                        <div class="badge bg-info text-white" title="{{ $lecturerCurrentBatch->name }}"
+                                                            data-bs-toggle="tooltip">
                                                             {{ $lecturerCurrentBatch->code }}
                                                         </div>
                                                     @else
@@ -443,19 +443,19 @@
                                                         class="btn btn-outline-secondary btn-sm" title="Xem chi tiết">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
-                                                    <button type="button" class="btn btn-outline-primary btn-sm" title="Sửa thông tin"
-                                                        data-bs-toggle="modal" data-bs-target="#editUserModal"
+                                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                                        title="Sửa thông tin" data-bs-toggle="modal" data-bs-target="#editUserModal"
                                                         onclick="openEditModal(
-                                                            {{ $user->id }},
-                                                            '{{ $user->username }}',
-                                                            '{{ $user->email }}',
-                                                            '{{ $user->display_name }}',
-                                                            '{{ $user->phone }}',
-                                                            '{{ $user->major }}',
-                                                            '{{ $user->class }}',
-                                                            {{ $user->active ? 1 : 0 }},
-                                                            '{{ $user->roles->first()->name ?? 'student' }}'
-                                                        )">
+                                                                                    {{ $user->id }},
+                                                                                    '{{ $user->username }}',
+                                                                                    '{{ $user->email }}',
+                                                                                    '{{ $user->display_name }}',
+                                                                                    '{{ $user->phone }}',
+                                                                                    '{{ $user->major }}',
+                                                                                    '{{ $user->class }}',
+                                                                                    {{ $user->active ? 1 : 0 }},
+                                                                                    '{{ $user->roles->first()->name ?? 'student' }}'
+                                                                                )">
                                                         <i class="bi bi-pencil-square"></i>
                                                     </button>
                                                     @if($user->id !== auth()->id())
@@ -480,11 +480,16 @@
                                                             </form>
                                                         @endif
 
-                                                        <button type="button" class="btn btn-outline-danger btn-sm"
-                                                            onclick="deleteUser({{ $user->id }}, '{{ e($user->username) }}')"
-                                                            title="Xóa người dùng">
-                                                            <i class="bi bi-trash"></i>
-                                                        </button>
+                                                        <form method="POST" action="{{ route('admin.users.destroy', $user->id) }}"
+                                                            class="d-inline"
+                                                            onsubmit="return confirm('Bạn có chắc muốn xóa người dùng {{ e($user->username) }}?')">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                                title="Xóa người dùng">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
                                                     @else
                                                         <button class="btn btn-outline-secondary btn-sm" disabled
                                                             title="Không thể thao tác">
@@ -500,36 +505,7 @@
                         </div>
 
                         <script>
-                            function deleteUser(id, username) {
-                                if (!confirm('Bạn có chắc muốn xóa người dùng ' + username + '?')) return;
-
-                                fetch(`/admin/users/${id}`, {
-                                    method: 'DELETE',
-                                    headers: {
-                                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                        'Accept': 'application/json',
-                                        'Content-Type': 'application/json'
-                                    }
-                                })
-                                    .then(response => {
-                                        if (response.ok) {
-                                            // Determine if we need to parse JSON or just assume success if 200 OK
-                                            return response.json();
-                                        }
-                                        return response.json().then(err => { throw err; });
-                                    })
-                                    .then(data => {
-                                        // Success
-                                        alert(data.success || 'Đã xóa người dùng thành công');
-                                        // Remove row
-                                        const row = document.getElementById(`user-row-${id}`);
-                                        if (row) row.remove();
-                                    })
-                                    .catch(error => {
-                                        console.error('Error:', error);
-                                        alert(error.error || 'Có lỗi xảy ra khi xóa người dùng.');
-                                    });
-                            }
+                            // deleteUser function removed - using standard form submission
                         </script>
 
                         <!-- Pagination -->
@@ -676,19 +652,19 @@
                         if (!confirm(`Bạn có chắc muốn HỦY ĐĂNG KÝ ${checkboxes.length} sinh viên khỏi tất cả các đợt?`)) {
                             return;
                         }
-                        
+
                         // Create form for bulk unregister
                         const form = document.createElement('form');
                         form.method = 'POST';
                         form.action = '/admin/batches/bulk-unregister';
-                        
+
                         // CSRF token
                         const csrfInput = document.createElement('input');
                         csrfInput.type = 'hidden';
                         csrfInput.name = '_token';
                         csrfInput.value = '{{ csrf_token() }}';
                         form.appendChild(csrfInput);
-                        
+
                         // Add student IDs
                         checkboxes.forEach(checkbox => {
                             const input = document.createElement('input');
@@ -697,7 +673,7 @@
                             input.value = checkbox.value;
                             form.appendChild(input);
                         });
-                        
+
                         document.body.appendChild(form);
                         form.submit();
                         return;
@@ -743,6 +719,6 @@
                 }
             </script>
 
-    @include('admin.users.edit_modal')
+            @include('admin.users.edit_modal')
 
 @endsection

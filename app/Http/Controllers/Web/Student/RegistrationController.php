@@ -446,6 +446,14 @@ class RegistrationController extends Controller
 
         $user = Auth::user();
 
+        if ($request->title === 'Chưa đặt tên đề tài') {
+            return back()->withErrors(['title' => 'Vui lòng thay đổi tên đề tài, không để mặc định.'])->withInput();
+        }
+
+        if ($request->description === 'Chưa có mô tả') {
+            return back()->withErrors(['description' => 'Vui lòng nhập mô tả chi tiết, không để mặc định.'])->withInput();
+        }
+
         $project = Project::where('student_id', $user->id)
             ->whereIn('status', ['draft', 'in_progress'])
             ->findOrFail($projectId);
